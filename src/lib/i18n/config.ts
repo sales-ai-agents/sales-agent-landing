@@ -10,6 +10,8 @@ export const DEFAULT_LOCALE: UiLocale = "uk";
 
 export const X_DEFAULT_HREFLANG = "x-default";
 
+export const X_DEFAULT_LOCALE: Locale = "en";
+
 interface LocaleMeta {
   readonly hreflang: string;
   readonly ogLocale: string;

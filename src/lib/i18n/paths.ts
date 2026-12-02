@@ -1,5 +1,12 @@
 import { SITE_URL } from "@/lib/site";
-import { DEFAULT_LOCALE, LOCALES, LOCALE_META, X_DEFAULT_HREFLANG, type Locale } from "./config";
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_META,
+  X_DEFAULT_HREFLANG,
+  X_DEFAULT_LOCALE,
+  type Locale,
+} from "./config";
 
 export const BLOG_BASE_PATH = "/blog";
 
@@ -43,7 +50,11 @@ export const rssPath = (locale: Locale): string => `${blogPath(locale)}/rss.xml`
 export const languageAlternates = (
   urlFor: (locale: Locale) => string,
   locales: readonly Locale[] = LOCALES
-): Record<string, string> => ({
-  ...Object.fromEntries(locales.map((locale) => [LOCALE_META[locale].hreflang, urlFor(locale)])),
-  [X_DEFAULT_HREFLANG]: urlFor(DEFAULT_LOCALE),
-});
+): Record<string, string> => {
+  const fallbackLocale = locales.includes(X_DEFAULT_LOCALE) ? X_DEFAULT_LOCALE : DEFAULT_LOCALE;
+
+  return {
+    ...Object.fromEntries(locales.map((locale) => [LOCALE_META[locale].hreflang, urlFor(locale)])),
+    [X_DEFAULT_HREFLANG]: urlFor(fallbackLocale),
+  };
+};
