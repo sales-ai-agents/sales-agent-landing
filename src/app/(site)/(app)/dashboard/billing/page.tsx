@@ -76,7 +76,9 @@ const BillingPage = () => {
         <Alert variant="warning" className="flex items-center gap-3">
           <TriangleAlert aria-hidden="true" />
           <AlertDescription className="text-foreground">
-            Додайте спосіб оплати, щоб не втратити доступ після завершення Trial
+            {billing.expired
+              ? "Пробний період завершився. Оберіть тариф, щоб відновити доступ"
+              : "Додайте спосіб оплати, щоб не втратити доступ після завершення Trial"}
           </AlertDescription>
           <Button size="sm" onClick={scrollToPlans}>
             Обрати тариф
@@ -89,6 +91,7 @@ const BillingPage = () => {
       <PlanOverviewSection
         currentPlan={currentPlan}
         isTrial={isTrial}
+        expired={billing.expired}
         daysLeft={billing.days_left}
         expiresAt={billing.expires_at}
         planMinutes={currentPlan?.minutes ?? billing.minutes}

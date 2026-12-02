@@ -43,7 +43,7 @@ const PlanMini = () => {
     if (!isTrial) return currentTitle ?? billing.current;
     if (daysLeft != null && daysLeft >= 0)
       return `${daysLeft} ${pluralizeDays(daysLeft)} безкоштовно`;
-    return "Пробний період";
+    return billing.expired ? "Пробний період завершено" : "Пробний період";
   })();
   return (
     <div className="bg-primary flex flex-col gap-1 rounded-3xl p-4">

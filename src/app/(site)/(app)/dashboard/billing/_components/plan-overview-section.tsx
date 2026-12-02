@@ -18,6 +18,7 @@ import type { BillingPlan } from "@dashboard/types";
 interface PlanOverviewSectionProps {
   currentPlan?: BillingPlan;
   isTrial: boolean;
+  expired: boolean;
   daysLeft: number | null;
   expiresAt: string | null;
   planMinutes: number;
@@ -41,6 +42,7 @@ const PERCENT = 100;
 interface PlanNowProps {
   currentPlan?: BillingPlan;
   isTrial: boolean;
+  expired: boolean;
   daysLeft: number | null;
   expiresAt: string | null;
   planMinutes: number;
@@ -51,6 +53,7 @@ interface PlanNowProps {
 const PlanNow = ({
   currentPlan,
   isTrial,
+  expired,
   daysLeft,
   expiresAt,
   planMinutes,
@@ -73,10 +76,14 @@ const PlanNow = ({
         : `${currentPlan ? `$${currentPlan.price_usd} / місяць` : `${formatNumber(planMinutes)} хв / міс`}`}
     </span>
     <div className="flex flex-wrap items-center gap-2">
-      <Badge variant="success">Активний</Badge>
+      {expired ? (
+        <Badge variant="destructive">Неактивний</Badge>
+      ) : (
+        <Badge variant="success">Активний</Badge>
+      )}
       {expiresAt && (
         <span className="text-muted-foreground text-sm">
-          {isTrial || !autoCharge ? "Активний до" : "Наступне списання"}{" "}
+          {expired ? "Завершився" : isTrial || !autoCharge ? "Активний до" : "Наступне списання"}{" "}
           {formatDateShort(expiresAt)}
         </span>
       )}
@@ -90,6 +97,7 @@ const PlanNow = ({
 export const PlanOverviewSection = ({
   currentPlan,
   isTrial,
+  expired,
   daysLeft,
   expiresAt,
   planMinutes,
@@ -116,6 +124,7 @@ export const PlanOverviewSection = ({
       <PlanNow
         currentPlan={currentPlan}
         isTrial={isTrial}
+        expired={expired}
         daysLeft={hasDaysLeft ? daysLeft : null}
         expiresAt={expiresAt}
         planMinutes={planMinutes}
