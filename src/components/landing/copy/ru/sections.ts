@@ -22,6 +22,11 @@ export const RU_HERO: HeroCopy = {
     { icon: "link", label: "Интеграция с CRM" },
     { icon: "phone", label: "Звонки 24/7" },
   ],
+  claudePill: {
+    tag: "Новое",
+    title: "Calls4U теперь в Claude.",
+    text: "Агент настраивается из чата примерно за минуту",
+  },
 };
 
 export const RU_DEMO: DemoSectionCopy = {

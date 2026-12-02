@@ -44,7 +44,7 @@ export default async function HomePage({ params }: HomePageProps) {
     <LandingShell animated>
       <LandingNav />
       <main id="top">
-        <HeroSection copy={copy.hero} />
+        <HeroSection copy={copy.hero} locale={locale} />
         <DemoSection copy={copy.demo} />
         <NumbersSection copy={copy.numbers} />
         <ScenariosSection copy={copy.scenarios} />

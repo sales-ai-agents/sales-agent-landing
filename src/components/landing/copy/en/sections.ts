@@ -22,6 +22,11 @@ export const EN_HERO: HeroCopy = {
     { icon: "link", label: "CRM integration" },
     { icon: "phone", label: "Calls 24/7" },
   ],
+  claudePill: {
+    tag: "New",
+    title: "Calls4U is now in Claude.",
+    text: "Set up an agent from the chat in about a minute",
+  },
 };
 
 export const EN_DEMO: DemoSectionCopy = {

@@ -158,11 +158,6 @@ export const RU_BLOG_PAGES: BlogPagesCopy = {
     ctaText:
       "Введите номер на главной — агент позвонит за 20 секунд и покажет, как звучит разговор с вашими клиентами.",
     ctaButton: "Запустить тестовый звонок",
-    claudeKicker: "Интеграция",
-    claudeTitle: "Calls4U в Claude",
-    claudeText:
-      "Просматривайте звонки, настраивайте агентов и запускайте обзвоны прямо из чата Claude.",
-    claudeButton: "Как подключить",
   },
   article: {
     crumbsLabel: "Навигационная цепочка",

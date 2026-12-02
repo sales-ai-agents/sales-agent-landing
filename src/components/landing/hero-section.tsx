@@ -1,3 +1,4 @@
+import { ClaudePill } from "@/components/landing/claude-pill";
 import { trackProps } from "@/components/landing/click-tracking";
 import { SIGN_UP_URL } from "@/components/landing/data";
 import type { HeroCopy } from "@/components/landing/copy/types";
@@ -5,6 +6,8 @@ import { HeroCallCard } from "@/components/landing/hero-call-card";
 import { HeroWave } from "@/components/landing/hero-wave";
 import { PlayIcon, StrokeIcon } from "@/components/landing/icons";
 import { Arrow, CountValue, countLetters, SplitLetters } from "@/components/landing/typography";
+import type { Locale } from "@/lib/i18n/config";
+import { claudePath } from "@/lib/i18n/paths";
 
 const getLineOffsets = (lines: readonly string[]): number[] =>
   lines.reduce<number[]>(
@@ -15,7 +18,12 @@ const getLineOffsets = (lines: readonly string[]): number[] =>
     []
   );
 
-export function HeroSection({ copy }: { copy: HeroCopy }) {
+interface HeroSectionProps {
+  copy: HeroCopy;
+  locale: Locale;
+}
+
+export function HeroSection({ copy, locale }: HeroSectionProps) {
   const [first, second, third] = copy.titleLines;
   const [firstOffset, secondOffset, thirdOffset] = getLineOffsets(copy.titleLines);
 
@@ -87,6 +95,7 @@ export function HeroSection({ copy }: { copy: HeroCopy }) {
                   </span>
                 ))}
               </div>
+              <ClaudePill copy={copy.claudePill} href={claudePath(locale)} />
             </div>
           </div>
           <HeroCallCard />

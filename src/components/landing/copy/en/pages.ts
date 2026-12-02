@@ -157,10 +157,6 @@ export const EN_BLOG_PAGES: BlogPagesCopy = {
     ctaText:
       "Enter your number on the home page and the agent will call in 20 seconds to show how a conversation with your customers sounds.",
     ctaButton: "Start a test call",
-    claudeKicker: "Integration",
-    claudeTitle: "Calls4U for Claude",
-    claudeText: "Review calls, set up agents and start campaigns right from the Claude chat.",
-    claudeButton: "How to connect",
   },
   article: {
     crumbsLabel: "Breadcrumb",

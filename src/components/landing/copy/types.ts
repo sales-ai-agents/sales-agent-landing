@@ -26,6 +26,12 @@ export interface SeoCopy {
   readonly breadcrumbHome: string;
 }
 
+export interface ClaudePillCopy {
+  readonly tag: string;
+  readonly title: string;
+  readonly text: string;
+}
+
 export interface HeroCopy {
   readonly srTitle: string;
   readonly titleLines: readonly [string, string, string];
@@ -37,6 +43,7 @@ export interface HeroCopy {
   readonly signUp: string;
   readonly listenDemo: string;
   readonly chips: readonly { readonly icon: StrokeIconName; readonly label: string }[];
+  readonly claudePill: ClaudePillCopy;
 }
 
 export interface DemoSectionCopy extends SectionIntro {
@@ -271,10 +278,6 @@ export interface BlogIndexCopy {
   readonly ctaAccent: string;
   readonly ctaText: string;
   readonly ctaButton: string;
-  readonly claudeKicker: string;
-  readonly claudeTitle: string;
-  readonly claudeText: string;
-  readonly claudeButton: string;
 }
 
 export interface BlogArticleCopy {
