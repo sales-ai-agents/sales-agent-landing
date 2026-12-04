@@ -10,11 +10,16 @@ import {
 import { Badge, Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { ChatChannel, ChatChannelStatus } from "@dashboard/types";
-import { CHANNEL_KIND_LABELS, getChannelHandle } from "../../_lib/text-channel";
+import {
+  CHANNEL_KIND_LABELS,
+  getChannelErrorLabel,
+  getChannelHandle,
+} from "../../_lib/text-channel";
 
 interface ConnectedChannelProps {
   channel: ChatChannel;
-  isDisconnecting: boolean;
+  isBusy: boolean;
+  onEnable: (channel: ChatChannel) => void;
   onDisconnect: (channel: ChatChannel) => void;
 }
 
@@ -54,7 +59,8 @@ const STATUS_VIEWS: Record<ChatChannelStatus, StatusView> = {
 
 export const ConnectedChannel = ({
   channel,
-  isDisconnecting,
+  isBusy,
+  onEnable,
   onDisconnect,
 }: ConnectedChannelProps) => {
   const {
@@ -63,6 +69,7 @@ export const ConnectedChannel = ({
     containerClassName,
     iconClassName,
   } = STATUS_VIEWS[channel.status];
+  const reason = channel.status === "active" ? null : getChannelErrorLabel(channel);
 
   return (
     <li
@@ -77,17 +84,24 @@ export const ConnectedChannel = ({
             @{getChannelHandle(channel)} · {CHANNEL_KIND_LABELS[channel.kind]}
           </span>
         </Badge>
+        {reason && <p className="text-muted-foreground text-xs">{reason}</p>}
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={isDisconnecting}
-        onClick={() => onDisconnect(channel)}
-      >
-        {isDisconnecting && <Loader2 className="animate-spin" aria-hidden="true" />}
-        Відключити
-      </Button>
+      <div className="flex items-center gap-2">
+        {channel.status === "disabled" && (
+          <Button type="button" size="sm" disabled={isBusy} onClick={() => onEnable(channel)}>
+            Увімкнути
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isBusy}
+          onClick={() => onDisconnect(channel)}
+        >
+          Відключити
+        </Button>
+      </div>
     </li>
   );
 };

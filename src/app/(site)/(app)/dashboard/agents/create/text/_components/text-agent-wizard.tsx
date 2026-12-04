@@ -42,7 +42,7 @@ export const TextAgentWizard = () => {
   const { getValues, trigger, control, handleSubmit: submitForm } = form;
   const values = useWatch({ control });
   const { agentId, ensureAgentId } = useChatAgentDraft();
-  const { activeChannels, isReady: isTelegramReady } = useTelegramConnection(agentId);
+  const { channels, isReady: isTelegramReady } = useTelegramConnection(agentId);
   const { submit, isPending } = useSubmitChatAgent(ensureAgentId);
   const unfilledPlaceholders = useUnfilledPlaceholders([
     values.instructions ?? "",
@@ -95,7 +95,7 @@ export const TextAgentWizard = () => {
             <StepConnect form={form} agentId={agentId} ensureAgentId={ensureDraftAgentId} />
           )}
           {currentStepKey === "instructions" && <StepInstructions form={form} />}
-          {currentStepKey === "review" && <StepReview form={form} channels={activeChannels} />}
+          {currentStepKey === "review" && <StepReview form={form} channels={channels} />}
         </Card>
         <div className="flex items-center justify-between gap-3">
           <Button type="button" variant="ghost" onClick={handleBack} disabled={isPending}>

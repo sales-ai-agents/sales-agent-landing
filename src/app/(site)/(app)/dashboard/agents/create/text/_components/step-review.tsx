@@ -29,6 +29,7 @@ export const StepReview = ({ form, channels }: StepReviewProps) => {
   const { name, template, instructions, firstMessage } = form.getValues();
   const { data: templateData } = useChatTemplates();
   const handles = channels.map(getChannelHandle).filter(Boolean);
+  const isPaused = channels.length > 0 && channels.every((channel) => channel.status !== "active");
   const templateTitle =
     templateData?.templates.find((item) => item.id === template)?.title ?? CUSTOM_TEMPLATE_LABEL;
 
@@ -60,6 +61,12 @@ export const StepReview = ({ form, channels }: StepReviewProps) => {
             <SummaryRow label="Шаблон">{templateTitle}</SummaryRow>
             <SummaryRow label="Інструкція">{instructions.length} символів</SummaryRow>
           </dl>
+          {isPaused && (
+            <p className="text-warning text-sm">
+              Telegram на паузі, тож агента буде створено неактивним. Увімкнути його можна на
+              сторінці агентів.
+            </p>
+          )}
           {handles.length > 0 && (
             <div className="border-border flex gap-3 rounded-2xl border p-4">
               <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-lg">

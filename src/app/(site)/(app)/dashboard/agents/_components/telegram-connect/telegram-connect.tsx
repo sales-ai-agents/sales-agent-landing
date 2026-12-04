@@ -9,7 +9,12 @@ import { Alert, AlertDescription, AlertTitle, Skeleton, buttonVariants } from "@
 import { CHAT_ERROR_MESSAGES } from "@/lib/error-messages";
 import { handleMutationError } from "@/lib/mutation-error";
 import { cn } from "@/lib/utils";
-import { useChat, useChatAgent, useDeleteChatChannel } from "@dashboard/hooks";
+import {
+  useChat,
+  useChatAgent,
+  useDeleteChatChannel,
+  useUpdateChatChannel,
+} from "@dashboard/hooks";
 import type { ChatChannel } from "@dashboard/types";
 import { getConnectedChannels } from "../../_lib/chat-agent";
 import { BusinessConnect } from "./business-connect";
@@ -53,6 +58,7 @@ export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: Telegram
   const { data: chat, isLoading, error } = useChat();
   const { data: agent } = useChatAgent(agentId);
   const deleteChannel = useDeleteChatChannel();
+  const updateChannel = useUpdateChatChannel();
   const [method, setMethod] = useState<ConnectMethod | null>(null);
 
   const handleDisconnect = (channel: ChatChannel): void => {
@@ -61,6 +67,18 @@ export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: Telegram
       onError: (mutationError) => handleMutationError(mutationError, CHAT_ERROR_MESSAGES),
     });
   };
+
+  const handleEnable = (channel: ChatChannel): void => {
+    updateChannel.mutate(
+      { channelId: channel.id, enabled: true },
+      {
+        onSuccess: () => toast.success("Агента активовано"),
+        onError: (mutationError) => handleMutationError(mutationError, CHAT_ERROR_MESSAGES),
+      }
+    );
+  };
+
+  const isBusy = deleteChannel.isPending || updateChannel.isPending;
 
   if (isLoading) return <Skeleton className="h-40 w-full rounded-2xl" />;
 
@@ -81,7 +99,8 @@ export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: Telegram
           <ConnectedChannel
             key={channel.id}
             channel={channel}
-            isDisconnecting={deleteChannel.isPending && deleteChannel.variables === channel.id}
+            isBusy={isBusy}
+            onEnable={handleEnable}
             onDisconnect={handleDisconnect}
           />
         ))}

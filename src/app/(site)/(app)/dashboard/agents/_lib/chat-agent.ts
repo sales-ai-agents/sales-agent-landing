@@ -1,10 +1,10 @@
 import type { ChatAgent, ChatChannel } from "@dashboard/types";
 
-export const getActiveChannels = (channels: ChatChannel[]): ChatChannel[] =>
-  channels.filter((channel) => channel.status === "active");
-
 export const getConnectedChannels = (channels: ChatChannel[]): ChatChannel[] =>
   channels.filter((channel) => channel.status !== "pending");
+
+export const hasUsableChannel = (channels: ChatChannel[]): boolean =>
+  channels.some((channel) => channel.status === "active" || channel.status === "disabled");
 
 export const isChatAgentActive = (agent: ChatAgent): boolean => agent.status === "active";
 
