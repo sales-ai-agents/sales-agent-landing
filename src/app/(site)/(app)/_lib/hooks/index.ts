@@ -52,6 +52,22 @@ export { usePreviewContacts, useUploadContacts } from "./use-upload-contacts";
 export { useVoices } from "./use-voices";
 export { useAgentTemplates } from "./use-agent-templates";
 export {
+  useChat,
+  useCreateBusinessLink,
+  useConnectChatBot,
+  useUpdateChatChannel,
+  useDeleteChatChannel,
+} from "./use-chat";
+export {
+  useChatAgents,
+  useChatAgent,
+  useCreateChatAgent,
+  useUpdateChatAgent,
+  useDeleteChatAgent,
+  useSetChatAgentEnabled,
+} from "./use-chat-agents";
+export { useChatTemplates } from "./use-chat-templates";
+export {
   useWebhooks,
   useCreateWebhook,
   useUpdateWebhook,

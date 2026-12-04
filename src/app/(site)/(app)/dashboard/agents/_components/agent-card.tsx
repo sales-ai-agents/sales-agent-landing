@@ -14,6 +14,7 @@ import { VoiceWave } from "@/components/dashboard";
 import { cn, formatMinutesUsed, formatNumber, formatTimeSaved } from "@/lib/utils";
 import type { Agent } from "@dashboard/types";
 import { AgentIdentity } from "./agent-identity";
+import { AgentMetric } from "./agent-metric";
 
 export interface AgentCardProps {
   agent: Agent;
@@ -35,25 +36,21 @@ const CAN_TEST_REASON_LABELS: Record<string, string> = {
 const WAVE_BARS = 40;
 const PERCENT = 100;
 
-const Metric = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex flex-col gap-1">
-    <span className="caption text-muted-foreground">{label}</span>
-    <b className="font-heading text-2xl">{value}</b>
-  </div>
-);
-
 const AgentMetrics = ({ stats }: { stats: Agent["stats"] }) => {
   const efficiency = stats?.efficiency_pct;
   const minutesShare = stats?.minutes_share_pct;
   return (
     <>
       <div className="grid grid-cols-3 gap-3">
-        <Metric label="Усього дзвінків" value={formatNumber(stats?.total_calls ?? 0)} />
-        <Metric
+        <AgentMetric label="Усього дзвінків" value={formatNumber(stats?.total_calls ?? 0)} />
+        <AgentMetric
           label="Ефективність"
           value={efficiency != null ? `${Math.round(efficiency)}%` : "—"}
         />
-        <Metric label="Заощаджено часу" value={formatTimeSaved(stats?.talk_minutes_saved ?? 0)} />
+        <AgentMetric
+          label="Заощаджено часу"
+          value={formatTimeSaved(stats?.talk_minutes_saved ?? 0)}
+        />
       </div>
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-sm">

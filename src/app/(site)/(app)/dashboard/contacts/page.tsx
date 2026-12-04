@@ -195,7 +195,7 @@ const ContactsPage = () => {
         <PageEmpty
           icon={Users}
           title="Контактів ще немає"
-          description={<p>Додайте перший контакт, щоб почати</p>}
+          description={<p>Додайте перший контакт</p>}
           action={emptyActions}
         />
       ) : (

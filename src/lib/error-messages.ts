@@ -75,6 +75,28 @@ export const AGENT_ERROR_MESSAGES: ErrorMessageMap = {
     "Обдзвін відкривається після підтвердження юрособи. Вхідні та тестові дзвінки працюють.",
 };
 
+export const CHAT_ERROR_MESSAGES: ErrorMessageMap = {
+  plan_required: "Підключити Telegram можна на тарифі PRO+. Оновіть тариф, щоб продовжити.",
+  business_unavailable:
+    "Підключення через Telegram Business тимчасово недоступне. Оберіть «Свій бот».",
+  invalid_token: "Не схоже на токен бота. Скопіюйте його з @BotFather ще раз.",
+  bot_taken: "Цей бот уже підключений до іншого акаунта.",
+  telegram_unavailable: "Telegram не відповів. Спробуйте ще раз.",
+  not_configured: "Чат-бот тимчасово недоступний. Зверніться до підтримки.",
+  not_connected: "Telegram ще не підключений або не дав боту права відповідати.",
+  not_found: "Не знайдено. Можливо, його вже видалили.",
+  agent_not_found: "Агента не знайдено.",
+  invalid_json: "Некоректні дані запиту.",
+  invalid_settings: "Некоректні налаштування каналу.",
+  invalid_days: "Некоректний період статистики.",
+  invalid_name: "Вкажіть ім'я агента.",
+  invalid_template: "Обраного шаблону не існує.",
+  invalid_instructions: "Перевірте інструкцію: вона порожня або задовга.",
+  invalid_first_message: "Перевірте перше повідомлення: воно порожнє або задовге.",
+  unfilled_placeholders: "Заповніть усі місця в [дужках] в інструкції та першому повідомленні.",
+  too_many_agents: "Досягнуто ліміт текстових агентів.",
+};
+
 export const CAMPAIGN_ERROR_MESSAGES: ErrorMessageMap = {
   agent_not_found: "Агента не знайдено.",
   agent_has_no_instructions: "Додайте агенту інструкції, щоб запустити обдзвін.",

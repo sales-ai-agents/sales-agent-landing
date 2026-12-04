@@ -28,6 +28,11 @@ export const API_ENDPOINTS = {
   APP_CALL_RESULTS_SEEN: `${API_BASE}/app/call-results/seen`,
   APP_CALLS_EXPORT: `${API_BASE}/app/calls/export`,
   APP_AGENTS: `${API_BASE}/app/agents`,
+  APP_CHAT: `${API_BASE}/app/chat`,
+  APP_CHAT_BUSINESS_LINK: `${API_BASE}/app/chat/business-link`,
+  APP_CHAT_BOT: `${API_BASE}/app/chat/bot`,
+  APP_CHAT_AGENTS: `${API_BASE}/app/chat/agents`,
+  APP_CHAT_TEMPLATES: `${API_BASE}/app/chat/templates`,
   APP_CAMPAIGNS: `${API_BASE}/app/campaigns`,
   APP_CAMPAIGNS_CONTROL: `${API_BASE}/app/campaigns/control`,
   APP_VERIFICATION: `${API_BASE}/app/verification`,
@@ -105,6 +110,12 @@ export const apiUrl = {
     if (params.days !== undefined) sp.set("days", String(params.days));
 
     return `${url}?${sp.toString()}`;
+  },
+  chatChannel: (id: number) => `${API_ENDPOINTS.APP_CHAT}/channels/${id}`,
+  chatAgent: (id: number | string) => `${API_ENDPOINTS.APP_CHAT_AGENTS}/${id}`,
+  chatAgents: (days?: number) => {
+    const url = API_ENDPOINTS.APP_CHAT_AGENTS;
+    return days === undefined ? url : `${url}?days=${days}`;
   },
   contact: (id: number | string) => `${API_ENDPOINTS.APP_CONTACTS}/${id}`,
   contactBase: (id: number | string) => `${API_ENDPOINTS.APP_CONTACT_BASES}/${id}`,

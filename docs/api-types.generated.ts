@@ -2889,6 +2889,1822 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/app/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Чат-бот — стан і канали
+         * @description `allowed` — чи можна підключати на поточному тарифі (інакше показуй пропозицію PRO+). `business_available` — чи увімкнений спільний бот (інакше кнопку Telegram Business не малюй, лише «Свій бот»).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            allowed?: boolean;
+                            /** @example proplus */
+                            required_plan?: string;
+                            business_available?: boolean;
+                            /** @description спільний бот для Telegram Business, без @ */
+                            bot_username?: string;
+                            channels?: components["schemas"]["ChatChannel"][];
+                            usage?: {
+                                bot_replies_this_month?: number;
+                                monthly_reply_cap?: number;
+                            };
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/business-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Посилання для підключення Telegram Business
+         * @description Відкрий `link` (t.me/<бот>?start=c4u_<код>, діє 30 хв, одноразове). Людина тисне Start — її Telegram прив'язується до акаунта, і бот пише їй кроки (`steps` — той самий текст для екрана). Далі вона додає бота в Налаштування → Telegram для бізнесу → Чат-боти, і канал стає `active` сам. Опитуй `GET /app/chat` (або `GET /app/chat/agents/{id}`), щоб побачити це.
+         *
+         *     З `text_agent_id` Telegram стає каналом цього текстового агента. Кожен інший Telegram за новим посиланням — ще один канал (у кабінеті їх може бути кілька, кожен зі своїм агентом); той самий Telegram повторно — переходить до вказаного агента. Кнопка у фронті відкриває саме `link`, а не просто бота: без коду бот не знає, чий це Telegram.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @description текстовий агент, до якого прив'язати Telegram; порожньо — без агента */
+                        text_agent_id?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            link?: string;
+                            bot_username?: string;
+                            expires_in_min?: number;
+                            steps?: string[];
+                        };
+                    };
+                };
+                /** @description `invalid_json` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `plan_required` (з `required_plan`) — чат-бот на тарифі PRO+ */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `agent_not_found` — такого текстового агента немає */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `business_unavailable` — спільний бот не налаштований на сервері */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Підключити власного бота
+         * @description Токен з @BotFather. Перевіряємо його, ставимо вебхук на наш сервер і зберігаємо токен зашифрованим (назад не віддаємо). Бот має бути новим або вільним: якщо його вебхук вів кудись іще, там він перестане працювати. Той самий бот повторно — оновлює токен.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 123456789:AA… */
+                        token: string;
+                        /** @description текстовий агент, який відповідатиме в цьому боті */
+                        text_agent_id?: number;
+                        /** @description застаріле, для каналів без текстового агента: голосовий агент, чиїми знаннями відповідати */
+                        agent_id?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            channel?: components["schemas"]["ChatChannel"];
+                        };
+                    };
+                };
+                /** @description `invalid_json` · `invalid_token` — не схоже на токен або Telegram його не прийняв */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `plan_required` (з `required_plan`) */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `agent_not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `bot_taken` — цей бот уже підключений до іншого акаунта */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `telegram_unavailable` — Telegram не відповів або не прийняв вебхук; спробуй ще раз */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_configured` — на сервері не налаштовано підпис вебхуків чи шифрування */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/channels/{channel_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Відключити канал
+         * @description Переписка лишається в кабінеті. Для Telegram Business бота треба прибрати й у самому Telegram — `hint` з цим текстом.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    channel_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            hint?: string;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Налаштувати канал
+         * @description Будь-яке з полів. `enabled: false` — бот перестає відповідати (канал лишається підключеним), `true` — знову відповідає.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    channel_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description перевести канал до іншого текстового агента */
+                        text_agent_id?: number;
+                        /** @description застаріле: голосовий агент для каналу без текстового */
+                        agent_id?: number;
+                        enabled?: boolean;
+                        settings?: components["schemas"]["ChatSettings"];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            channel?: components["schemas"]["ChatChannel"];
+                        };
+                    };
+                };
+                /** @description `invalid_json` · `invalid_settings` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `plan_required` — увімкнути можна лише на PRO+ */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_found` · `agent_not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_connected` — Telegram ще не підключений або не дав права відповідати */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/app/chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Розмови
+         * @description Свіжі зверху (за останнім повідомленням клієнта).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    channel_id?: number;
+                    status?: "bot" | "human" | "closed";
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            items?: components["schemas"]["ChatConversation"][];
+                            total?: number;
+                        };
+                    };
+                };
+                /** @description `invalid_status` (з `statuses`) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Розмова з повідомленнями */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversation_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK, повідомлення від старих до нових (до 300 останніх) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            conversation?: components["schemas"]["ChatConversation"];
+                            messages?: components["schemas"]["ChatMessage"][];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/conversations/{conversation_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Відповісти клієнту з кабінету
+         * @description Повідомлення йде клієнту в Telegram (від імені власника або його бота), а бот замовкає в цій розмові на години паузи з налаштувань.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversation_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        text: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            conversation?: components["schemas"]["ChatConversation"];
+                        };
+                    };
+                };
+                /** @description `invalid_json` · `empty_text` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `channel_inactive` — канал вимкнено чи відключено · `chat_closed` — клієнт заблокував бота */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `send_failed` — Telegram не прийняв повідомлення */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/conversations/{conversation_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Бот, помовч у цій розмові */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversation_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @description порожньо — з налаштувань каналу */
+                        hours?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            conversation?: components["schemas"]["ChatConversation"];
+                        };
+                    };
+                };
+                /** @description `invalid_json` · `invalid_hours` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/conversations/{conversation_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Повернути розмову боту
+         * @description Бот одразу відповість на повідомлення клієнта, що лишились без відповіді після нашої останньої репліки (`requeued` — скільки їх).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    conversation_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            requeued?: number;
+                            conversation?: components["schemas"]["ChatConversation"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Аналітика чату
+         * @description Увесь кабінет або, з `text_agent_id`, один текстовий агент.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                    text_agent_id?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            stats?: components["schemas"]["ChatStats"] & {
+                                bot_replies_this_month?: number;
+                                monthly_reply_cap?: number;
+                            };
+                        };
+                    };
+                };
+                /** @description `invalid_days` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `agent_not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Шаблони текстового агента
+         * @description «Консультант» і «Підтримка». Текст з сервера, щоб фронт не тримав другу копію. Поля в [дужках] людина заповнює — зберегти агента з незаповненими не вийде (`unfilled_placeholders`).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            templates?: {
+                                /** @enum {string} */
+                                id?: "consultant" | "support";
+                                title?: string;
+                                subtitle?: string;
+                                icon?: string;
+                                instructions?: string;
+                                first_message?: string;
+                                tips?: string[];
+                            }[];
+                            placeholder_pattern?: string;
+                            name_max?: number;
+                            instructions_max?: number;
+                            first_message_max?: number;
+                            /** @description скільки хвилин роботи людини рахуємо за одну відповідь бота («Заощаджено часу») */
+                            minutes_per_reply?: number;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Текстові агенти
+         * @description З каналами (Telegram-акаунтами) і статистикою за `days` днів (графік по днях). Голосові агенти — окремо, `GET /app/agents`. Створювати й правити агентів можна на будь-якому тарифі; підключати Telegram — на PRO+ (`allowed`).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            items?: components["schemas"]["ChatAgent"][];
+                            total?: number;
+                            /** @description чи можна підключати Telegram на поточному тарифі */
+                            allowed?: boolean;
+                            max_agents?: number;
+                        };
+                    };
+                };
+                /** @description `invalid_days` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        put?: never;
+        /**
+         * Створити текстового агента
+         * @description Далі — підключити йому Telegram: `POST /app/chat/business-link` з `text_agent_id` або `POST /app/chat/bot` з `text_agent_id`. З `template` і без `instructions` / `first_message` беруться тексти шаблону — але з [дужками], тож без правок буде `unfilled_placeholders`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChatAgentInput"] & Record<string, never>;
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            agent?: components["schemas"]["ChatAgent"];
+                        };
+                    };
+                };
+                /** @description `invalid_json` · `invalid_name` · `invalid_template` (з `templates`) · `invalid_instructions` · `invalid_first_message` (з `max`) · `unfilled_placeholders` (з `placeholders`) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `agent_not_found` — такого голосового агента для `booking_agent_id` немає */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `too_many_agents` (з `max`) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/chat/agents/{agent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Текстовий агент */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                };
+                header?: never;
+                path: {
+                    agent_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            agent?: components["schemas"]["ChatAgent"];
+                        };
+                    };
+                };
+                /** @description `invalid_days` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Видалити текстового агента
+         * @description Разом з його каналами (бот перестає відповідати). Переписка лишається в кабінеті. Для Telegram Business бота треба прибрати й у самому Telegram — `hint`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agent_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            hint?: string;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Змінити текстового агента
+         * @description Будь-яке з полів. Пауза й активація — на каналі, `PATCH /app/chat/channels/{id}` з `enabled`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    agent_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChatAgentInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            agent?: components["schemas"]["ChatAgent"];
+                        };
+                    };
+                };
+                /** @description `invalid_json` · `invalid_name` · `invalid_template` · `invalid_instructions` · `invalid_first_message` · `unfilled_placeholders` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `not_found` · `agent_not_found` (голосовий агент для `booking_agent_id`) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/admin/cold-mail/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Шаблони холодних листів
+         * @description Під `X-Admin-Token`. Холодна розсилка бізнесам (ліди з парсера) — через наші скриньки SMTP, НЕ через Resend. У відповіді ще `variables` (підстановки) і `niches` (ключі ніш).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `templates`: id, name, niche ('' — для всіх ніш), subject, html */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Створити або змінити шаблон
+         * @description Під `X-Admin-Token`. Без `id` — новий, з `id` — правка. Підстановки в темі й HTML: `{{company}}`, `{{niche}}`, `{{website}}`, `{{unsubscribe_url}}`. `{{company}}` — очищена назва («BeautyRay» з «BeautyRay - косметологія, …»); якщо чистої немає — «вашого бізнесу», тож став її після «для», «контакти» тощо. Без `{{unsubscribe_url}}` у HTML підвал «Відписатися» дописується сам. Шаблон обирається під час надсилання: під нішу ліда, інакше загальний.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        id?: number;
+                        name: string;
+                        /** @description ключ ніші; порожньо — для всіх */
+                        niche?: string;
+                        subject: string;
+                        html: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description `template` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `invalid_json` · `name_subject_html_required` · `invalid_niche` (з `niches`) · `unknown_variables` (з `variables`) · `unfilled_placeholders` (з `placeholders`) — лишились мітки на кшталт DEMO_LINK чи [Назва бізнесу] */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not_found` — немає шаблону з таким id */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/cold-mail/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Видалити шаблон
+         * @description Під `X-Admin-Token`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    template_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/cold-mail/templates/{template_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Як виглядатиме лист
+         * @description Під `X-Admin-Token`. `?lead_id=` — для конкретного ліда, інакше для прикладу.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    lead_id?: number;
+                };
+                header?: never;
+                path: {
+                    template_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `subject`, `html`, `text` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/cold-mail/templates/{template_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Тестовий лист на свою адресу
+         * @description Під `X-Admin-Token`. Тема з позначкою «[ТЕСТ]». Іде з першої скриньки й не рахується в кампанії. Шли на свою адресу, не на ліда.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    template_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        to: string;
+                        /** @description підставити дані цього ліда */
+                        lead_id?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description `inbox` — з якої скриньки пішло */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `invalid_json` · `invalid_email` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_ready` з `reason`: `unsubscribe_secret_missing` · `smtp_not_configured` */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `send_failed` з `detail` — поштовий сервер відмовив */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/cold-mail/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Скільки лідів піде
+         * @description Під `X-Admin-Token`. За нішами: адрес із поштою (без відписаних і недійсних) і чи є для ніші шаблон. `?niches=beauty,legal`; без нього — усі.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    niches?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `niches`: [{niche, emails, has_template}] */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `invalid_niche` (з `niches`) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/cold-mail/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Кампанії зі статистикою
+         * @description Під `X-Admin-Token`. `status`: draft · running · paused · done. Лічильники: queued, sent, failed, skipped, unsubscribed (з тих, кому надіслали), bounced.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `campaigns` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Створити кампанію (чернетку з чергою)
+         * @description Під `X-Admin-Token`. Ставить у чергу по одному листу на адресу — лише ліди з поштою, не відписані й з шаблоном для своєї ніші. **НЕ запускає**: для цього `POST /admin/cold-mail/campaigns/{campaign_id}/start`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @description порожньо — усі ніші */
+                        niches?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description `campaign_id`, `queued`, `status: draft` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `invalid_json` · `name_required` · `invalid_niche` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `empty_audience` — нікому слати (немає пошти чи шаблону, або всі відписані) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/cold-mail/campaigns/{campaign_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Запустити кампанію
+         * @description Під `X-Admin-Token`. Далі робітник шле сам: лише будні в робочі години за Києвом (COLD_MAIL_HOURS), не більше COLD_MAIL_DAILY_PER_INBOX листів на скриньку за добу, з паузою між листами. Перед кожним листом ще раз перевіряє чорний список.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaign_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `status: running` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `not_ready` (з `reason`) · `nothing_queued` */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/cold-mail/campaigns/{campaign_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Поставити кампанію на паузу
+         * @description Під `X-Admin-Token`. Продовжити — тим самим `…/start`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaign_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `status: paused` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * «Відписатися» з холодного листа
+         * @description Посилання з листа (`?e=пошта&t=підпис`). GET лише показує сторінку з кнопкою «Відписатися» — відписує POST (сканери посилань у пошті відкривають GET самі). Після POST адреса в чорному списку назавжди.
+         */
+        get: {
+            parameters: {
+                query: {
+                    e: string;
+                    t: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description сторінка «Готово» */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description посилання недійсне */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Відписка в один клік (RFC 8058)
+         * @description Так відписує сам поштовик (кнопка «Відписатися» в Gmail). Ті самі `e` і `t`.
+         */
+        post: {
+            parameters: {
+                query: {
+                    e: string;
+                    t: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description посилання недійсне */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/number-pool": {
         parameters: {
             query?: never;
@@ -5127,7 +6943,9 @@ export interface paths {
                             ok?: boolean;
                             notifications?: {
                                 /**
-                                 * @description `call_result` — **працює**: лист / Telegram власнику одразу після дзвінка, де треба діяти — новий запис, просить передзвонити, заявка, оплата. Тема — заголовок картки, у тілі — ті самі поля, що в кабінеті. Про відмови й недозвони не пишемо: вони лише в стрічці.
+                                 * @description `chat` — **працює**: чат-бот PRO+ — новий контакт, запис, клієнт просить людину, клієнт питає те, чого немає в інструкції (бот при цьому продовжує розмову), бот не відповів клієнту (не частіше разу на 6 год на розмову).
+                                 *
+                                 *     `call_result` — **працює**: лист / Telegram власнику одразу після дзвінка, де треба діяти — новий запис, просить передзвонити, заявка, оплата. Тема — заголовок картки, у тілі — ті самі поля, що в кабінеті. Про відмови й недозвони не пишемо: вони лише в стрічці.
                                  *
                                  *     `limit_exhausted` — **працює**: лист на 80 % витрачених хвилин і ще один, коли вони скінчились (на тріалі це 20 хвилин, тож приходить швидко). Поріг і частота перевірки — на сервері.
                                  *
@@ -5136,7 +6954,7 @@ export interface paths {
                                  *     `telegram` має бути ЧИСЛОВИЙ chat_id і бот має бути запущений людиною — «@нік» ботом не розвʼязати, такі сповіщення мовчки не підуть. `email` порожній = пишемо на пошту акаунта.
                                  * @enum {string}
                                  */
-                                kind?: "escalation" | "limit_exhausted" | "call_result";
+                                kind?: "escalation" | "limit_exhausted" | "call_result" | "chat";
                                 email_enabled?: boolean;
                                 telegram_enabled?: boolean;
                                 email?: string;
@@ -5171,7 +6989,7 @@ export interface paths {
                     "application/json": {
                         notifications: {
                             /** @enum {string} */
-                            kind: "escalation" | "limit_exhausted" | "call_result";
+                            kind: "escalation" | "limit_exhausted" | "call_result" | "chat";
                             email_enabled?: boolean;
                             telegram_enabled?: boolean;
                             email?: string;
@@ -6916,7 +8734,7 @@ export interface paths {
                                 balance_usd?: number;
                                 /** @description тариф включає чат-бота (Pro+) */
                                 chatbot?: boolean;
-                                /** @description Тариф видно, але купити ще не можна (Pro+ — поки немає чат-бота). Кнопку малювати «Незабаром»; checkout на нього відповість `plan_unavailable`. */
+                                /** @description Тариф видно, але купити ще не можна. Кнопку малювати «Незабаром»; checkout на нього відповість `plan_unavailable`. Зараз таких тарифів немає (Pro+ у продажу з 27.11.2026). */
                                 coming_soon?: boolean;
                             }[];
                             /** @description скільки зараз на балансі */
@@ -7395,7 +9213,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description `unknown_plan` — невідомий тариф · `plan_unavailable` — тариф зараз не продається: Pro+ (`coming_soon: true`, чекає чат-бота) або знятий з продажу BUSINESS (його можуть лише продовжити ті, у кого він уже є). */
+                /** @description `unknown_plan` — невідомий тариф · `plan_unavailable` — тариф зараз не продається: знятий з продажу BUSINESS (його можуть лише продовжити ті, у кого він уже є) або тариф із `coming_soon: true`. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -9189,6 +11007,168 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ChatStats: {
+            days?: number;
+            /** @description діалогів, що почались за `days` днів */
+            conversations?: number;
+            /** @description діалогів за весь час («Усього діалогів») */
+            conversations_total?: number;
+            leads?: number;
+            bookings?: number;
+            /** @description діалогів, що закінчились контактом або записом */
+            converted?: number;
+            /** @description «Ефективність»: converted / conversations × 100, за `days` днів; 0, якщо діалогів не було */
+            efficiency_pct?: number;
+            /** @description «Заощаджено часу», хвилин: відповіді бота × `minutes_per_reply` (2) з `GET /app/chat/templates`. Це оцінка, не вимір */
+            time_saved_min?: number;
+            handoffs?: number;
+            messages_in?: number;
+            bot_replies?: number;
+            owner_replies?: number;
+            /** @description повідомлень клієнтів без відповіді бота (пауза, ліміт, збій) */
+            unanswered?: number;
+            avg_first_reply_sec?: number | null;
+            /** @description по днях за Києвом, від найстарішого до сьогодні (`days` елементів) — для графіка. Немає, якщо days > 92 */
+            series?: {
+                /** @example 2026-12-04 */
+                date?: string;
+                conversations?: number;
+                bot_replies?: number;
+            }[];
+        };
+        /** @description Текстовий агент чат-бота. Окремо від голосових (`/app/agents`), у списку голосових його немає. */
+        ChatAgent: {
+            id?: number;
+            /** @enum {string} */
+            kind?: "text";
+            /** @description ім'я, яким бот представляється («Ліза») */
+            name?: string;
+            /**
+             * @description з якого шаблону створено — лише для екрана
+             * @enum {string}
+             */
+            template?: "" | "consultant" | "support";
+            instructions?: string;
+            /** @description «Перше повідомлення»: бот починає з нього першу відповідь у новій розмові (злегка підлаштовуючи під питання) і одразу відповідає по суті */
+            first_message?: string;
+            /** @description голосовий агент, через чий календар бот записує на вільний час; 0 — не записує, лише бере контакт */
+            booking_agent_id?: number;
+            /**
+             * @description active — хоч один його канал підключений і увімкнений
+             * @enum {string}
+             */
+            status?: "active" | "inactive";
+            /** @description Telegram-акаунти й боти цього агента; пауза/активація — `PATCH /app/chat/channels/{id}` з `enabled` */
+            channels?: components["schemas"]["ChatChannel"][];
+            stats?: components["schemas"]["ChatStats"];
+            created_at?: string;
+            updated_at?: string;
+        };
+        ChatAgentInput: {
+            name?: string;
+            /** @enum {string} */
+            template?: "" | "consultant" | "support";
+            /** @description без незаповнених [дужок] з шаблону */
+            instructions?: string;
+            /** @description без незаповнених [дужок] */
+            first_message?: string;
+            /** @description id голосового агента або 0 */
+            booking_agent_id?: number;
+        };
+        ChatSettings: {
+            /** @description нагадати людині, що замовкла після питання бота */
+            followups?: boolean;
+            /** @description кожне число — одне нагадування через стільки годин тиші після попереднього повідомлення бота (напр. [4, 8]). Лише якщо бот щось спитав, лише вдень (9–21 за Києвом) і в межах доби від останнього повідомлення клієнта */
+            followup_hours?: number[];
+            /** @description Telegram Business: писати власнику в бот про контакти, записи й «покличте людину» */
+            notify_owner?: boolean;
+            /** @description скільки бот мовчить у розмові, де власник написав сам; null — за замовчуванням (12) */
+            owner_pause_hours?: number | null;
+        };
+        ChatChannel: {
+            id?: number;
+            /** @enum {string} */
+            kind?: "tg_business" | "tg_bot";
+            /**
+             * @description pending — Telegram ще не підключився; disabled — вимкнено або Telegram відключив бота
+             * @enum {string}
+             */
+            status?: "pending" | "active" | "disabled" | "error";
+            connected?: boolean;
+            /** @description текстовий агент, який відповідає в цьому Telegram (`GET /app/chat/agents`); 0 — канал підключено до появи текстових агентів, відповідає голосовий агент з `agent_id` */
+            text_agent_id?: number;
+            /** @description лише для каналів без text_agent_id: голосовий агент, чиїми знаннями відповідати; 0 — перший активний */
+            agent_id?: number;
+            /** @description tg_business: Telegram дозволив боту відповідати */
+            can_reply?: boolean;
+            tg_username?: string;
+            bot_username?: string;
+            settings?: components["schemas"]["ChatSettings"];
+            /**
+             * @example no_reply_rights
+             * @example disconnected
+             * @example business_connection_invalid
+             * @example paused_by_owner
+             */
+            last_error?: string;
+            created_at?: string;
+        };
+        ChatConversation: {
+            id?: number;
+            channel_id?: number;
+            /** @enum {string} */
+            channel_kind?: "tg_business" | "tg_bot";
+            customer_name?: string;
+            customer_username?: string;
+            /**
+             * @description human — бот мовчить до paused_until; closed — клієнт заблокував
+             * @enum {string}
+             */
+            status?: "bot" | "human" | "closed";
+            /** @description UTC, «YYYY-MM-DD HH:MM:SS» */
+            paused_until?: string;
+            /** @enum {string} */
+            pause_reason?: "" | "owner" | "handoff" | "manual" | "blocked";
+            lead_name?: string;
+            lead_phone?: string;
+            booking_id?: number;
+            handoffs?: number;
+            last_inbound_at?: string;
+            last_outbound_at?: string;
+            created_at?: string;
+            /** @description лише в списку */
+            last_text?: string;
+            /** @enum {string} */
+            last_author?: "customer" | "bot" | "owner";
+            /** @description лише в списку */
+            unanswered?: number;
+            first_reply_sec?: number | null;
+            followups_sent?: number;
+        };
+        ChatMessage: {
+            id?: number;
+            /** @enum {string} */
+            direction?: "in" | "out";
+            /** @enum {string} */
+            author?: "customer" | "bot" | "owner";
+            /**
+             * @description voice — текст уже розшифрований
+             * @enum {string}
+             */
+            kind?: "text" | "voice" | "photo" | "sticker" | "other" | "followup";
+            text?: string;
+            /** @enum {string} */
+            status?: "pending" | "done" | "skipped" | "failed";
+            created_at?: string;
+            /**
+             * @example paused
+             * @example owner_replied
+             * @example monthly_cap
+             * @example plan
+             * @example send_failed
+             */
+            skip_reason?: string;
+        };
         Ok: {
             /** @constant */
             ok?: true;
@@ -9210,8 +11190,11 @@ export interface components {
             note?: string;
             /** @description дзвінок, у якому записали; порожньо для ручного запису */
             call_id?: string;
-            /** @enum {string} */
-            source?: "call" | "manual";
+            /**
+             * @description chat — записався в Telegram-чаті (чат-бот PRO+)
+             * @enum {string}
+             */
+            source?: "call" | "manual" | "chat";
             /** @enum {string} */
             status?: "booked" | "cancelled";
             created_at?: string;

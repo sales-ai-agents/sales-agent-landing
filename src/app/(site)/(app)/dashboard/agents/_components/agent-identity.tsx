@@ -1,4 +1,4 @@
-import { Bot } from "lucide-react";
+import { Bot, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -7,10 +7,20 @@ interface AgentIdentityProps {
   id: number | string;
   isActive: boolean;
   revision?: number;
+  icon?: LucideIcon;
+  idPrefix?: string;
   className?: string;
 }
 
-export const AgentIdentity = ({ name, id, isActive, revision, className }: AgentIdentityProps) => (
+export const AgentIdentity = ({
+  name,
+  id,
+  isActive,
+  revision,
+  icon: Icon = Bot,
+  idPrefix = "agent",
+  className,
+}: AgentIdentityProps) => (
   <div className={cn("flex items-center gap-3", className)}>
     <span
       className={cn(
@@ -18,12 +28,12 @@ export const AgentIdentity = ({ name, id, isActive, revision, className }: Agent
         isActive ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
       )}
     >
-      <Bot className="size-5" aria-hidden="true" />
+      <Icon className="size-5" aria-hidden="true" />
     </span>
     <div className="flex min-w-0 flex-1 flex-col">
       <h3 className="font-heading truncate text-xl">{name}</h3>
       <span className="caption text-muted-foreground">
-        {`agent_${id}`}
+        {`${idPrefix}_${id}`}
         {revision !== undefined && revision > 0 && (
           <>
             {" "}
@@ -37,7 +47,9 @@ export const AgentIdentity = ({ name, id, isActive, revision, className }: Agent
         Активний
       </Badge>
     ) : (
-      <Badge variant="muted">Неактивний</Badge>
+      <Badge variant="muted" dot>
+        Неактивний
+      </Badge>
     )}
   </div>
 );

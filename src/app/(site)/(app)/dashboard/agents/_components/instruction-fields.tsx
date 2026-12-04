@@ -8,6 +8,7 @@ import { useAgentTemplates } from "@dashboard/hooks";
 import type { AgentTemplate } from "@dashboard/types";
 import type { CallTypeId } from "@/lib/call-config/schema";
 import { CALL_TYPE_IDS } from "@/lib/call-config/schema";
+import { countPlaceholders } from "../_lib/placeholders";
 import { TemplatePicker } from "./template-picker";
 
 export interface InstructionValues {
@@ -22,15 +23,6 @@ interface InstructionFieldsProps {
   onChange: (values: InstructionValues) => void;
   onCallTypeChange?: (callType: CallTypeId | null) => void;
 }
-
-const countPlaceholders = (text: string, pattern: string | undefined): number => {
-  if (!pattern) return 0;
-  try {
-    return text.match(new RegExp(pattern, "g"))?.length ?? 0;
-  } catch {
-    return 0;
-  }
-};
 
 export const InstructionFields = ({
   values,

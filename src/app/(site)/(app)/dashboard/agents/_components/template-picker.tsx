@@ -3,24 +3,42 @@
 import { CalendarDays, Package, TrendingUp, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { AgentTemplate, AgentTemplateIcon } from "@dashboard/types";
 
-const TEMPLATE_ICONS: Record<AgentTemplateIcon, LucideIcon> = {
+const TEMPLATE_ICONS: Record<string, LucideIcon> = {
   calendar: CalendarDays,
   package: Package,
   "trending-up": TrendingUp,
 };
 
-interface TemplatePickerProps {
-  templates: AgentTemplate[];
-  selectedId: string | null;
-  onSelect: (template: AgentTemplate) => void;
+interface TemplateOption {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon?: string;
 }
 
-export const TemplatePicker = ({ templates, selectedId, onSelect }: TemplatePickerProps) => (
-  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="group" aria-label="Шаблони агента">
+interface TemplatePickerProps<TTemplate extends TemplateOption> {
+  templates: TTemplate[];
+  selectedId: string | null;
+  onSelect: (template: TTemplate) => void;
+  getIcon?: (template: TTemplate) => LucideIcon;
+  className?: string;
+}
+
+export const TemplatePicker = <TTemplate extends TemplateOption>({
+  templates,
+  selectedId,
+  onSelect,
+  getIcon,
+  className,
+}: TemplatePickerProps<TTemplate>) => (
+  <div
+    className={cn("grid grid-cols-1 gap-3 sm:grid-cols-3", className)}
+    role="group"
+    aria-label="Шаблони агента"
+  >
     {templates.map((template) => {
-      const Icon = TEMPLATE_ICONS[template.icon] ?? CalendarDays;
+      const Icon = getIcon?.(template) ?? TEMPLATE_ICONS[template.icon ?? ""] ?? CalendarDays;
       const isSelected = template.id === selectedId;
       return (
         <button

@@ -121,6 +121,15 @@ tags:
       `GET /app/stats` (використано / ліміт / лишилось / бонусні),
       `GET /app/billing/plans` (тариф, строк, пакети, автосписання),
       `GET /app/billing/history`, `GET /app/billing/payment-method`.
+  - name: chat
+    description: >
+      Чат-бот PRO+ у Telegram. Два способи підключення: Telegram Business
+      (наш бот відповідає від імені власника в його чатах; застосунок Telegram вимагає
+      для цього Premium) і
+      власний бот клієнта з @BotFather. Знання — з агента (та сама інструкція,
+      що й для дзвінків), запис — у той самий журнал, контакти — у «Контакти» й
+      CRM. Бот мовчить у розмові, де власник написав сам або клієнт попросив
+      людину. Доступно на тарифі `proplus`: `allowed` у `GET /app/chat`.
   - name: landing
     description: >
       Форми лендінгу. Без токена, з браузера, CORS відкритий.
@@ -2080,6 +2089,821 @@ paths:
           description: "`email_not_verified` — пробний акаунт без підтвердженої пошти. Не про гроші: веди на підтвердження (`POST /auth/email-code` → `/auth/email-confirm`), а не на тарифи."
           content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
 
+  /app/chat:
+    get:
+      tags: [chat]
+      summary: Чат-бот — стан і канали
+      description: >
+        `allowed` — чи можна підключати на поточному тарифі (інакше показуй
+        пропозицію PRO+). `business_available` — чи увімкнений спільний бот
+        (інакше кнопку Telegram Business не малюй, лише «Свій бот»).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  allowed: { type: boolean }
+                  required_plan: { type: string, examples: [proplus] }
+                  business_available: { type: boolean }
+                  bot_username:
+                    { type: string, description: "спільний бот для Telegram Business, без @" }
+                  channels: { type: array, items: { $ref: "#/components/schemas/ChatChannel" } }
+                  usage:
+                    type: object
+                    properties:
+                      bot_replies_this_month: { type: integer }
+                      monthly_reply_cap: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /app/chat/business-link:
+    post:
+      tags: [chat]
+      summary: Посилання для підключення Telegram Business
+      description: >
+        Відкрий `link` (t.me/<бот>?start=c4u_<код>, діє 30 хв, одноразове).
+        Людина тисне Start — її Telegram прив'язується до акаунта, і бот пише
+        їй кроки (`steps` — той самий текст для екрана). Далі вона додає бота в
+        Налаштування → Telegram для бізнесу → Чат-боти, і канал стає
+        `active` сам. Опитуй `GET /app/chat` (або `GET /app/chat/agents/{id}`), щоб побачити це.
+
+
+        З `text_agent_id` Telegram стає каналом цього текстового агента. Кожен
+        інший Telegram за новим посиланням — ще один канал (у кабінеті їх може
+        бути кілька, кожен зі своїм агентом); той самий Telegram повторно —
+        переходить до вказаного агента. Кнопка у фронті відкриває саме `link`,
+        а не просто бота: без коду бот не знає, чий це Telegram.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text_agent_id:
+                  {
+                    type: integer,
+                    description: "текстовий агент, до якого прив'язати Telegram; порожньо — без агента",
+                  }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  link: { type: string }
+                  bot_username: { type: string }
+                  expires_in_min: { type: integer }
+                  steps: { type: array, items: { type: string } }
+        "400":
+          description: "`invalid_json`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402":
+          description: "`plan_required` (з `required_plan`) — чат-бот на тарифі PRO+"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "404":
+          description: "`agent_not_found` — такого текстового агента немає"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "503":
+          description: "`business_unavailable` — спільний бот не налаштований на сервері"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/bot:
+    post:
+      tags: [chat]
+      summary: Підключити власного бота
+      description: >
+        Токен з @BotFather. Перевіряємо його, ставимо вебхук на наш сервер і
+        зберігаємо токен зашифрованим (назад не віддаємо). Бот має бути новим
+        або вільним: якщо його вебхук вів кудись іще, там він перестане
+        працювати. Той самий бот повторно — оновлює токен.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, examples: ["123456789:AA…"] }
+                text_agent_id:
+                  { type: integer, description: "текстовий агент, який відповідатиме в цьому боті" }
+                agent_id:
+                  {
+                    type: integer,
+                    description: "застаріле, для каналів без текстового агента: голосовий агент, чиїми знаннями відповідати",
+                  }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  channel: { $ref: "#/components/schemas/ChatChannel" }
+        "400":
+          description: "`invalid_json` · `invalid_token` — не схоже на токен або Telegram його не прийняв"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402":
+          description: "`plan_required` (з `required_plan`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "404":
+          description: "`agent_not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`bot_taken` — цей бот уже підключений до іншого акаунта"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "502":
+          description: "`telegram_unavailable` — Telegram не відповів або не прийняв вебхук; спробуй ще раз"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "503":
+          description: "`not_configured` — на сервері не налаштовано підпис вебхуків чи шифрування"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/channels/{channel_id}:
+    patch:
+      tags: [chat]
+      summary: Налаштувати канал
+      description: >
+        Будь-яке з полів. `enabled: false` — бот перестає відповідати (канал
+        лишається підключеним), `true` — знову відповідає.
+      parameters:
+        - { name: channel_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text_agent_id:
+                  { type: integer, description: "перевести канал до іншого текстового агента" }
+                agent_id:
+                  {
+                    type: integer,
+                    description: "застаріле: голосовий агент для каналу без текстового",
+                  }
+                enabled: { type: boolean }
+                settings: { $ref: "#/components/schemas/ChatSettings" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  channel: { $ref: "#/components/schemas/ChatChannel" }
+        "400":
+          description: "`invalid_json` · `invalid_settings`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402":
+          description: "`plan_required` — увімкнути можна лише на PRO+"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "404":
+          description: "`not_found` · `agent_not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`not_connected` — Telegram ще не підключений або не дав права відповідати"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    delete:
+      tags: [chat]
+      summary: Відключити канал
+      description: >
+        Переписка лишається в кабінеті. Для Telegram Business бота треба
+        прибрати й у самому Telegram — `hint` з цим текстом.
+      parameters:
+        - { name: channel_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  hint: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/conversations:
+    get:
+      tags: [chat]
+      summary: Розмови
+      description: Свіжі зверху (за останнім повідомленням клієнта).
+      parameters:
+        - { name: channel_id, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string, enum: [bot, human, closed] } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, maximum: 100 } }
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  items: { type: array, items: { $ref: "#/components/schemas/ChatConversation" } }
+                  total: { type: integer }
+        "400":
+          description: "`invalid_status` (з `statuses`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /app/chat/conversations/{conversation_id}:
+    get:
+      tags: [chat]
+      summary: Розмова з повідомленнями
+      parameters:
+        - { name: conversation_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK, повідомлення від старих до нових (до 300 останніх)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  conversation: { $ref: "#/components/schemas/ChatConversation" }
+                  messages: { type: array, items: { $ref: "#/components/schemas/ChatMessage" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/conversations/{conversation_id}/reply:
+    post:
+      tags: [chat]
+      summary: Відповісти клієнту з кабінету
+      description: >
+        Повідомлення йде клієнту в Telegram (від імені власника або його бота),
+        а бот замовкає в цій розмові на години паузи з налаштувань.
+      parameters:
+        - { name: conversation_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 4000 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  conversation: { $ref: "#/components/schemas/ChatConversation" }
+        "400":
+          description: "`invalid_json` · `empty_text`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`channel_inactive` — канал вимкнено чи відключено · `chat_closed` — клієнт заблокував бота"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "502":
+          description: "`send_failed` — Telegram не прийняв повідомлення"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/conversations/{conversation_id}/pause:
+    post:
+      tags: [chat]
+      summary: Бот, помовч у цій розмові
+      parameters:
+        - { name: conversation_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hours:
+                  {
+                    type: number,
+                    minimum: 1,
+                    maximum: 168,
+                    description: "порожньо — з налаштувань каналу",
+                  }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  conversation: { $ref: "#/components/schemas/ChatConversation" }
+        "400":
+          description: "`invalid_json` · `invalid_hours`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/conversations/{conversation_id}/resume:
+    post:
+      tags: [chat]
+      summary: Повернути розмову боту
+      description: >
+        Бот одразу відповість на повідомлення клієнта, що лишились без
+        відповіді після нашої останньої репліки (`requeued` — скільки їх).
+      parameters:
+        - { name: conversation_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  requeued: { type: integer }
+                  conversation: { $ref: "#/components/schemas/ChatConversation" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/stats:
+    get:
+      tags: [chat]
+      summary: Аналітика чату
+      description: Увесь кабінет або, з `text_agent_id`, один текстовий агент.
+      parameters:
+        - {
+            name: days,
+            in: query,
+            schema: { type: integer, default: 30, minimum: 1, maximum: 365 },
+          }
+        - { name: text_agent_id, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  stats:
+                    allOf:
+                      - { $ref: "#/components/schemas/ChatStats" }
+                      - type: object
+                        properties:
+                          bot_replies_this_month: { type: integer }
+                          monthly_reply_cap: { type: integer }
+        "400":
+          description: "`invalid_days`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`agent_not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/templates:
+    get:
+      tags: [chat]
+      summary: Шаблони текстового агента
+      description: >
+        «Консультант» і «Підтримка». Текст з сервера, щоб фронт не тримав
+        другу копію. Поля в [дужках] людина заповнює — зберегти агента з
+        незаповненими не вийде (`unfilled_placeholders`).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  templates:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, enum: [consultant, support] }
+                        title: { type: string }
+                        subtitle: { type: string }
+                        icon: { type: string }
+                        instructions: { type: string }
+                        first_message: { type: string }
+                        tips: { type: array, items: { type: string } }
+                  placeholder_pattern: { type: string }
+                  name_max: { type: integer }
+                  instructions_max: { type: integer }
+                  first_message_max: { type: integer }
+                  minutes_per_reply:
+                    {
+                      type: integer,
+                      description: "скільки хвилин роботи людини рахуємо за одну відповідь бота («Заощаджено часу»)",
+                    }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /app/chat/agents:
+    get:
+      tags: [chat]
+      summary: Текстові агенти
+      description: >
+        З каналами (Telegram-акаунтами) і статистикою за `days` днів (графік
+        по днях). Голосові агенти — окремо, `GET /app/agents`. Створювати й
+        правити агентів можна на будь-якому тарифі; підключати Telegram — на
+        PRO+ (`allowed`).
+      parameters:
+        - { name: days, in: query, schema: { type: integer, default: 7, minimum: 1, maximum: 92 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  items: { type: array, items: { $ref: "#/components/schemas/ChatAgent" } }
+                  total: { type: integer }
+                  allowed:
+                    {
+                      type: boolean,
+                      description: "чи можна підключати Telegram на поточному тарифі",
+                    }
+                  max_agents: { type: integer }
+        "400":
+          description: "`invalid_days`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [chat]
+      summary: Створити текстового агента
+      description: >
+        Далі — підключити йому Telegram: `POST /app/chat/business-link` з
+        `text_agent_id` або `POST /app/chat/bot` з `text_agent_id`. З
+        `template` і без `instructions` / `first_message` беруться тексти
+        шаблону — але з [дужками], тож без правок буде `unfilled_placeholders`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/ChatAgentInput" }
+                - { type: object, required: [name] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  agent: { $ref: "#/components/schemas/ChatAgent" }
+        "400":
+          description: "`invalid_json` · `invalid_name` · `invalid_template` (з `templates`) · `invalid_instructions` · `invalid_first_message` (з `max`) · `unfilled_placeholders` (з `placeholders`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`agent_not_found` — такого голосового агента для `booking_agent_id` немає"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`too_many_agents` (з `max`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/chat/agents/{agent_id}:
+    get:
+      tags: [chat]
+      summary: Текстовий агент
+      parameters:
+        - { name: agent_id, in: path, required: true, schema: { type: integer } }
+        - { name: days, in: query, schema: { type: integer, default: 7, minimum: 1, maximum: 92 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  agent: { $ref: "#/components/schemas/ChatAgent" }
+        "400":
+          description: "`invalid_days`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    patch:
+      tags: [chat]
+      summary: Змінити текстового агента
+      description: Будь-яке з полів. Пауза й активація — на каналі, `PATCH /app/chat/channels/{id}` з `enabled`.
+      parameters:
+        - { name: agent_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatAgentInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  agent: { $ref: "#/components/schemas/ChatAgent" }
+        "400":
+          description: "`invalid_json` · `invalid_name` · `invalid_template` · `invalid_instructions` · `invalid_first_message` · `unfilled_placeholders`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found` · `agent_not_found` (голосовий агент для `booking_agent_id`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    delete:
+      tags: [chat]
+      summary: Видалити текстового агента
+      description: >
+        Разом з його каналами (бот перестає відповідати). Переписка лишається
+        в кабінеті. Для Telegram Business бота треба прибрати й у самому
+        Telegram — `hint`.
+      parameters:
+        - { name: agent_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  hint: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /admin/cold-mail/templates:
+    get:
+      tags: [cold-mail]
+      summary: Шаблони холодних листів
+      description: >
+        Під `X-Admin-Token`. Холодна розсилка бізнесам (ліди з парсера) — через наші
+        скриньки SMTP, НЕ через Resend. У відповіді ще `variables` (підстановки) і
+        `niches` (ключі ніш).
+      responses:
+        "200": { description: "`templates`: id, name, niche ('' — для всіх ніш), subject, html" }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+    post:
+      tags: [cold-mail]
+      summary: Створити або змінити шаблон
+      description: >
+        Під `X-Admin-Token`. Без `id` — новий, з `id` — правка. Підстановки в темі й
+        HTML: `{{company}}`, `{{niche}}`, `{{website}}`, `{{unsubscribe_url}}`.
+        `{{company}}` — очищена назва («BeautyRay» з «BeautyRay - косметологія, …»);
+        якщо чистої немає — «вашого бізнесу», тож став її після «для», «контакти» тощо.
+        Без `{{unsubscribe_url}}` у HTML підвал «Відписатися» дописується сам.
+        Шаблон обирається під час надсилання: під нішу ліда, інакше загальний.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, subject, html]
+              properties:
+                id: { type: integer }
+                name: { type: string }
+                niche: { type: string, description: "ключ ніші; порожньо — для всіх" }
+                subject: { type: string }
+                html: { type: string }
+      responses:
+        "200": { description: "`template`" }
+        "400":
+          description: "`invalid_json` · `name_subject_html_required` · `invalid_niche` (з `niches`) · `unknown_variables` (з `variables`) · `unfilled_placeholders` (з `placeholders`) — лишились мітки на кшталт DEMO_LINK чи [Назва бізнесу]"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "404":
+          description: "`not_found` — немає шаблону з таким id"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /admin/cold-mail/templates/{template_id}:
+    delete:
+      tags: [cold-mail]
+      summary: Видалити шаблон
+      description: Під `X-Admin-Token`.
+      parameters:
+        - { name: template_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: OK }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /admin/cold-mail/templates/{template_id}/preview:
+    get:
+      tags: [cold-mail]
+      summary: Як виглядатиме лист
+      description: Під `X-Admin-Token`. `?lead_id=` — для конкретного ліда, інакше для прикладу.
+      parameters:
+        - { name: template_id, in: path, required: true, schema: { type: integer } }
+        - { name: lead_id, in: query, schema: { type: integer } }
+      responses:
+        "200": { description: "`subject`, `html`, `text`" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /admin/cold-mail/templates/{template_id}/test:
+    post:
+      tags: [cold-mail]
+      summary: Тестовий лист на свою адресу
+      description: >
+        Під `X-Admin-Token`. Тема з позначкою «[ТЕСТ]». Іде з першої скриньки й не
+        рахується в кампанії. Шли на свою адресу, не на ліда.
+      parameters:
+        - { name: template_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to]
+              properties:
+                to: { type: string }
+                lead_id: { type: integer, description: "підставити дані цього ліда" }
+      responses:
+        "200": { description: "`inbox` — з якої скриньки пішло" }
+        "400":
+          description: "`invalid_json` · `invalid_email`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`not_ready` з `reason`: `unsubscribe_secret_missing` · `smtp_not_configured`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "502":
+          description: "`send_failed` з `detail` — поштовий сервер відмовив"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /admin/cold-mail/audience:
+    get:
+      tags: [cold-mail]
+      summary: Скільки лідів піде
+      description: >
+        Під `X-Admin-Token`. За нішами: адрес із поштою (без відписаних і
+        недійсних) і чи є для ніші шаблон. `?niches=beauty,legal`; без нього — усі.
+      parameters:
+        - { name: niches, in: query, schema: { type: string } }
+      responses:
+        "200": { description: "`niches`: [{niche, emails, has_template}]" }
+        "400":
+          description: "`invalid_niche` (з `niches`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /admin/cold-mail/campaigns:
+    get:
+      tags: [cold-mail]
+      summary: Кампанії зі статистикою
+      description: >
+        Під `X-Admin-Token`. `status`: draft · running · paused · done. Лічильники:
+        queued, sent, failed, skipped, unsubscribed (з тих, кому надіслали), bounced.
+      responses:
+        "200": { description: "`campaigns`" }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+    post:
+      tags: [cold-mail]
+      summary: Створити кампанію (чернетку з чергою)
+      description: >
+        Під `X-Admin-Token`. Ставить у чергу по одному листу на адресу — лише ліди
+        з поштою, не відписані й з шаблоном для своєї ніші. **НЕ запускає**: для цього
+        `POST /admin/cold-mail/campaigns/{campaign_id}/start`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                niches: { type: array, items: { type: string }, description: "порожньо — усі ніші" }
+      responses:
+        "200": { description: "`campaign_id`, `queued`, `status: draft`" }
+        "400":
+          description: "`invalid_json` · `name_required` · `invalid_niche`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`empty_audience` — нікому слати (немає пошти чи шаблону, або всі відписані)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /admin/cold-mail/campaigns/{campaign_id}/start:
+    post:
+      tags: [cold-mail]
+      summary: Запустити кампанію
+      description: >
+        Під `X-Admin-Token`. Далі робітник шле сам: лише будні в робочі години за
+        Києвом (COLD_MAIL_HOURS), не більше COLD_MAIL_DAILY_PER_INBOX листів на
+        скриньку за добу, з паузою між листами. Перед кожним листом ще раз
+        перевіряє чорний список.
+      parameters:
+        - { name: campaign_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: "`status: running`" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`not_ready` (з `reason`) · `nothing_queued`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /admin/cold-mail/campaigns/{campaign_id}/pause:
+    post:
+      tags: [cold-mail]
+      summary: Поставити кампанію на паузу
+      description: Під `X-Admin-Token`. Продовжити — тим самим `…/start`.
+      parameters:
+        - { name: campaign_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: "`status: paused`" }
+        "404":
+          description: "`not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
+  /unsubscribe:
+    get:
+      tags: [cold-mail]
+      summary: «Відписатися» з холодного листа
+      description: >
+        Посилання з листа (`?e=пошта&t=підпис`). GET лише показує сторінку з кнопкою
+        «Відписатися» — відписує POST (сканери посилань у пошті відкривають GET самі).
+        Після POST адреса в чорному списку назавжди.
+      parameters:
+        - { name: e, in: query, required: true, schema: { type: string } }
+        - { name: t, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: "сторінка «Готово»" }
+        "400": { description: "посилання недійсне" }
+    post:
+      tags: [cold-mail]
+      summary: Відписка в один клік (RFC 8058)
+      description: Так відписує сам поштовик (кнопка «Відписатися» в Gmail). Ті самі `e` і `t`.
+      parameters:
+        - { name: e, in: query, required: true, schema: { type: string } }
+        - { name: t, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: ok }
+        "400": { description: "посилання недійсне" }
+
   /admin/number-pool:
     get:
       tags: [admin]
@@ -3318,8 +4142,15 @@ paths:
                       properties:
                         kind:
                           type: string
-                          enum: [escalation, limit_exhausted, call_result]
+                          enum: [escalation, limit_exhausted, call_result, chat]
                           description: >
+                            `chat` — **працює**: чат-бот PRO+ — новий
+                            контакт, запис, клієнт просить людину, клієнт
+                            питає те, чого немає в інструкції (бот при цьому
+                            продовжує розмову), бот не відповів клієнту (не
+                            частіше разу на 6 год на розмову).
+
+
                             `call_result` — **працює**: лист / Telegram
                             власнику одразу після дзвінка, де треба діяти —
                             новий запис, просить передзвонити, заявка,
@@ -3375,7 +4206,7 @@ paths:
                     type: object
                     required: [kind]
                     properties:
-                      kind: { type: string, enum: [escalation, limit_exhausted, call_result] }
+                      kind: { type: string, enum: [escalation, limit_exhausted, call_result, chat] }
                       email_enabled: { type: boolean }
                       telegram_enabled: { type: boolean }
                       email: { type: string, maxLength: 160 }
@@ -4655,9 +5486,10 @@ paths:
                         coming_soon:
                           type: boolean
                           description: >
-                            Тариф видно, але купити ще не можна (Pro+ — поки
-                            немає чат-бота). Кнопку малювати «Незабаром»;
-                            checkout на нього відповість `plan_unavailable`.
+                            Тариф видно, але купити ще не можна. Кнопку
+                            малювати «Незабаром»; checkout на нього відповість
+                            `plan_unavailable`. Зараз таких тарифів немає
+                            (Pro+ у продажу з 27.11.2026).
                   balance_usd: { type: number, description: "скільки зараз на балансі" }
         "401": { description: не авторизований }
 
@@ -4986,9 +5818,9 @@ paths:
         "400":
           description: >
             `unknown_plan` — невідомий тариф · `plan_unavailable` — тариф
-            зараз не продається: Pro+ (`coming_soon: true`, чекає чат-бота)
-            або знятий з продажу BUSINESS (його можуть лише продовжити ті,
-            у кого він уже є).
+            зараз не продається: знятий з продажу BUSINESS (його можуть
+            лише продовжити ті, у кого він уже є) або тариф із
+            `coming_soon: true`.
         "401": { description: не авторизований }
         "502": { description: "payment_provider_error — рахунок не створився" }
         "503":
@@ -6102,6 +6934,193 @@ components:
                   retry_after: { type: integer }
 
   schemas:
+    ChatStats:
+      type: object
+      properties:
+        days: { type: integer }
+        conversations: { type: integer, description: "діалогів, що почались за `days` днів" }
+        conversations_total:
+          { type: integer, description: "діалогів за весь час («Усього діалогів»)" }
+        leads: { type: integer }
+        bookings: { type: integer }
+        converted: { type: integer, description: "діалогів, що закінчились контактом або записом" }
+        efficiency_pct:
+          {
+            type: number,
+            description: "«Ефективність»: converted / conversations × 100, за `days` днів; 0, якщо діалогів не було",
+          }
+        time_saved_min:
+          {
+            type: integer,
+            description: "«Заощаджено часу», хвилин: відповіді бота × `minutes_per_reply` (2) з `GET /app/chat/templates`. Це оцінка, не вимір",
+          }
+        handoffs: { type: integer }
+        messages_in: { type: integer }
+        bot_replies: { type: integer }
+        owner_replies: { type: integer }
+        unanswered:
+          {
+            type: integer,
+            description: "повідомлень клієнтів без відповіді бота (пауза, ліміт, збій)",
+          }
+        avg_first_reply_sec: { type: [number, "null"] }
+        series:
+          type: array
+          description: "по днях за Києвом, від найстарішого до сьогодні (`days` елементів) — для графіка. Немає, якщо days > 92"
+          items:
+            type: object
+            properties:
+              date: { type: string, examples: ["2026-12-04"] }
+              conversations: { type: integer }
+              bot_replies: { type: integer }
+    ChatAgent:
+      type: object
+      description: Текстовий агент чат-бота. Окремо від голосових (`/app/agents`), у списку голосових його немає.
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [text] }
+        name: { type: string, description: "ім'я, яким бот представляється («Ліза»)" }
+        template:
+          {
+            type: string,
+            enum: ["", consultant, support],
+            description: "з якого шаблону створено — лише для екрана",
+          }
+        instructions: { type: string }
+        first_message:
+          {
+            type: string,
+            description: "«Перше повідомлення»: бот починає з нього першу відповідь у новій розмові (злегка підлаштовуючи під питання) і одразу відповідає по суті",
+          }
+        booking_agent_id:
+          {
+            type: integer,
+            description: "голосовий агент, через чий календар бот записує на вільний час; 0 — не записує, лише бере контакт",
+          }
+        status:
+          {
+            type: string,
+            enum: [active, inactive],
+            description: "active — хоч один його канал підключений і увімкнений",
+          }
+        channels:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/ChatChannel" },
+            description: "Telegram-акаунти й боти цього агента; пауза/активація — `PATCH /app/chat/channels/{id}` з `enabled`",
+          }
+        stats: { $ref: "#/components/schemas/ChatStats" }
+        created_at: { type: string }
+        updated_at: { type: string }
+    ChatAgentInput:
+      type: object
+      properties:
+        name: { type: string, maxLength: 80 }
+        template: { type: string, enum: ["", consultant, support] }
+        instructions:
+          { type: string, maxLength: 6000, description: "без незаповнених [дужок] з шаблону" }
+        first_message: { type: string, maxLength: 500, description: "без незаповнених [дужок]" }
+        booking_agent_id: { type: integer, description: "id голосового агента або 0" }
+    ChatSettings:
+      type: object
+      properties:
+        followups: { type: boolean, description: "нагадати людині, що замовкла після питання бота" }
+        followup_hours:
+          {
+            type: array,
+            maxItems: 2,
+            items: { type: number, minimum: 1, maximum: 23 },
+            description: "кожне число — одне нагадування через стільки годин тиші після попереднього повідомлення бота (напр. [4, 8]). Лише якщо бот щось спитав, лише вдень (9–21 за Києвом) і в межах доби від останнього повідомлення клієнта",
+          }
+        notify_owner:
+          {
+            type: boolean,
+            description: "Telegram Business: писати власнику в бот про контакти, записи й «покличте людину»",
+          }
+        owner_pause_hours:
+          {
+            type: [number, "null"],
+            minimum: 1,
+            maximum: 168,
+            description: "скільки бот мовчить у розмові, де власник написав сам; null — за замовчуванням (12)",
+          }
+    ChatChannel:
+      type: object
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [tg_business, tg_bot] }
+        status:
+          {
+            type: string,
+            enum: [pending, active, disabled, error],
+            description: "pending — Telegram ще не підключився; disabled — вимкнено або Telegram відключив бота",
+          }
+        connected: { type: boolean }
+        text_agent_id:
+          {
+            type: integer,
+            description: "текстовий агент, який відповідає в цьому Telegram (`GET /app/chat/agents`); 0 — канал підключено до появи текстових агентів, відповідає голосовий агент з `agent_id`",
+          }
+        agent_id:
+          {
+            type: integer,
+            description: "лише для каналів без text_agent_id: голосовий агент, чиїми знаннями відповідати; 0 — перший активний",
+          }
+        can_reply: { type: boolean, description: "tg_business: Telegram дозволив боту відповідати" }
+        tg_username: { type: string }
+        bot_username: { type: string }
+        settings: { $ref: "#/components/schemas/ChatSettings" }
+        last_error:
+          {
+            type: string,
+            examples: [no_reply_rights, disconnected, business_connection_invalid, paused_by_owner],
+          }
+        created_at: { type: string }
+    ChatConversation:
+      type: object
+      properties:
+        id: { type: integer }
+        channel_id: { type: integer }
+        channel_kind: { type: string, enum: [tg_business, tg_bot] }
+        customer_name: { type: string }
+        customer_username: { type: string }
+        status:
+          {
+            type: string,
+            enum: [bot, human, closed],
+            description: "human — бот мовчить до paused_until; closed — клієнт заблокував",
+          }
+        paused_until: { type: string, description: "UTC, «YYYY-MM-DD HH:MM:SS»" }
+        pause_reason: { type: string, enum: ["", owner, handoff, manual, blocked] }
+        lead_name: { type: string }
+        lead_phone: { type: string }
+        booking_id: { type: integer }
+        handoffs: { type: integer }
+        last_inbound_at: { type: string }
+        last_outbound_at: { type: string }
+        created_at: { type: string }
+        last_text: { type: string, description: "лише в списку" }
+        last_author: { type: string, enum: [customer, bot, owner] }
+        unanswered: { type: integer, description: "лише в списку" }
+        first_reply_sec: { type: [number, "null"] }
+        followups_sent: { type: integer }
+    ChatMessage:
+      type: object
+      properties:
+        id: { type: integer }
+        direction: { type: string, enum: [in, out] }
+        author: { type: string, enum: [customer, bot, owner] }
+        kind:
+          {
+            type: string,
+            enum: [text, voice, photo, sticker, other, followup],
+            description: "voice — текст уже розшифрований",
+          }
+        text: { type: string }
+        status: { type: string, enum: [pending, done, skipped, failed] }
+        created_at: { type: string }
+        skip_reason:
+          { type: string, examples: [paused, owner_replied, monthly_cap, plan, send_failed] }
     Ok:
       type: object
       properties:
@@ -6122,7 +7141,12 @@ components:
         note: { type: string }
         call_id:
           { type: string, description: "дзвінок, у якому записали; порожньо для ручного запису" }
-        source: { type: string, enum: [call, manual] }
+        source:
+          {
+            type: string,
+            enum: [call, manual, chat],
+            description: "chat — записався в Telegram-чаті (чат-бот PRO+)",
+          }
         status: { type: string, enum: [booked, cancelled] }
         created_at: { type: string }
 

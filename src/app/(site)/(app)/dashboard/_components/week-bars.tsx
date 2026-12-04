@@ -1,9 +1,13 @@
 import { cn } from "@/lib/utils";
-import type { DayStats } from "@dashboard/types";
 const WEEK_LENGTH = 7;
 const PERCENT = 100;
 const MIN_BAR_PERCENT = 6;
-export const WeekBars = ({ days }: { days: DayStats[] }) => {
+interface WeekBarsDay {
+  date: string;
+  calls: number;
+}
+
+export const WeekBars = ({ days }: { days: WeekBarsDay[] }) => {
   const recent = days.slice(-WEEK_LENGTH);
   const max = Math.max(1, ...recent.map((day) => day.calls));
   const peakIndex = recent.findIndex((day) => day.calls === max);

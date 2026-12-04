@@ -1,4 +1,6 @@
 export type * from "./agent";
+export type * from "./chat";
+export type * from "./chat-agent";
 export type * from "./contact-base";
 export type * from "./number";
 export type * from "./contact";
