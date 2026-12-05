@@ -15,6 +15,7 @@ export const SITE_SOCIAL = {
   instagram: "https://www.instagram.com/calls4u.ai/",
   crunchbase: "https://www.crunchbase.com/organization/calls4u",
   g2: "https://www.g2.com/products/calls4u/reviews",
+  productHunt: "https://www.producthunt.com/products/calls4u",
 } as const;
 
 export const SITE_SAME_AS = [
@@ -23,6 +24,7 @@ export const SITE_SAME_AS = [
   SITE_SOCIAL.instagram,
   SITE_SOCIAL.crunchbase,
   SITE_SOCIAL.g2,
+  SITE_SOCIAL.productHunt,
 ] as const;
 
 export const BRAND_ALTERNATE_NAMES = [
