@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
+import { getCookieConsentCopy } from "@/components/cookie-consent/cookie-consent-copy";
+import { CookieSettingsButton } from "@/components/cookie-consent/cookie-settings-button";
 import { COMPANY_INFO, LEGAL_PAGE_LIST } from "@/lib/constants";
 import { SITE_CONTACT } from "@/lib/site";
 
 const LINK_CLASS_NAME = "text-sm text-white/90 transition-colors hover:text-white";
+const BUTTON_CLASS_NAME = `${LINK_CLASS_NAME} cursor-pointer text-left`;
 
 export function LegalFooter() {
   return (
@@ -21,6 +24,12 @@ export function LegalFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton
+                label={getCookieConsentCopy("uk").settingsLink}
+                className={BUTTON_CLASS_NAME}
+              />
+            </li>
           </ul>
         </nav>
         <div>

@@ -1,4 +1,7 @@
 import Script from "next/script";
+import { CookieConsentBanner } from "@/components/cookie-consent/cookie-consent-banner";
+import { buildConsentScript } from "@/lib/cookie-consent";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
@@ -6,9 +9,15 @@ type AnalyticsStrategy = "afterInteractive" | "lazyOnload";
 
 interface GoogleAnalyticsProps {
   strategy?: AnalyticsStrategy;
+  locale?: Locale;
+  bannerClassName?: string;
 }
 
-export function GoogleAnalytics({ strategy = "afterInteractive" }: GoogleAnalyticsProps) {
+export function GoogleAnalytics({
+  strategy = "afterInteractive",
+  locale = DEFAULT_LOCALE,
+  bannerClassName,
+}: GoogleAnalyticsProps) {
   if (!GA_ID) return null;
 
   return (
@@ -16,21 +25,7 @@ export function GoogleAnalytics({ strategy = "afterInteractive" }: GoogleAnalyti
       <Script
         id="google-analytics-consent"
         strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('consent', 'default', {
-              analytics_storage: 'denied',
-              ad_storage: 'denied',
-              ad_user_data: 'denied',
-              ad_personalization: 'denied',
-              wait_for_update: 500,
-            });
-            gtag('set', 'ads_data_redaction', true);
-            gtag('set', 'url_passthrough', true);
-          `,
-        }}
+        dangerouslySetInnerHTML={{ __html: buildConsentScript() }}
       />
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy={strategy} />
       <Script
@@ -45,6 +40,7 @@ export function GoogleAnalytics({ strategy = "afterInteractive" }: GoogleAnalyti
           `,
         }}
       />
+      <CookieConsentBanner locale={locale} className={bannerClassName} />
     </>
   );
 }

@@ -1,5 +1,7 @@
 import Image from "next/image";
 
+import { getCookieConsentCopy } from "@/components/cookie-consent/cookie-consent-copy";
+import { CookieSettingsButton } from "@/components/cookie-consent/cookie-settings-button";
 import { AnchorLink } from "@/components/landing/anchor-link";
 import { trackProps } from "@/components/landing/click-tracking";
 import { getLandingCopy } from "@/components/landing/copy";
@@ -69,6 +71,10 @@ export function LandingFooter({ locale, basePath = "" }: LandingFooterProps) {
                 {footer.documents[doc.id]}
               </a>
             ))}
+            <CookieSettingsButton
+              label={getCookieConsentCopy(locale).settingsLink}
+              className="foot-link"
+            />
             {footer.documentsNote ? <small>{footer.documentsNote}</small> : null}
           </div>
           <div>
