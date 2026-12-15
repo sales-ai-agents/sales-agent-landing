@@ -11586,10 +11586,10 @@ export interface components {
             /** @description Чи можна натиснути «Тестувати» (`POST /app/agents/test-call`). Ті самі перевірки, що й у самому дзвінку, крім хвилинного інтервалу між тестами — `429 too_soon` фронт показує після натискання. */
             can_test?: boolean;
             /**
-             * @description Чому не можна — для підказки на сірій кнопці. `no_instructions` — «Додайте інструкції агенту»; `minutes_exhausted` / `plan_expired` — ті самі стани, що `blocked_reason` у `/app/stats`. `null`, коли `can_test: true`.
+             * @description Чому не можна — для підказки на сірій кнопці. `no_instructions` — «Додайте інструкції агенту»; `minutes_exhausted` / `plan_expired` — ті самі стани, що `blocked_reason` у `/app/stats`; `daily_limit` — вичерпано добовий ліміт дзвінків. `null`, коли `can_test: true`.
              * @enum {string|null}
              */
-            can_test_reason?: "no_instructions" | "minutes_exhausted" | "plan_expired" | "calls_blocked" | "email_not_verified" | null;
+            can_test_reason?: "no_instructions" | "minutes_exhausted" | "plan_expired" | "calls_blocked" | "email_not_verified" | "daily_limit" | null;
             /** @description "HH:MM"; порожньо = загальні години */
             schedule_start?: string;
             schedule_end?: string;

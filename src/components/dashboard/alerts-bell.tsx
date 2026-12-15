@@ -31,7 +31,7 @@ const LINK_PATHS: Record<string, string> = {
   "calls?status=attention": "/dashboard/call-logs?status=attention",
   integrations: "/dashboard/integrations",
   billing: "/dashboard/billing",
-  balance: "/dashboard/billing/balance",
+  balance: "/dashboard/balance",
   profile: "/dashboard/settings",
 };
 

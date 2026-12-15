@@ -1,5 +1,6 @@
 import { Check, Minus, PhoneForwarded, TriangleAlert, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
 export type ResultTone = "ok" | "fw" | "no" | "err";
 
@@ -22,9 +23,9 @@ interface ResultBadgeProps {
 export const ResultBadge = ({ tone, label, className }: ResultBadgeProps) => {
   const { variant, icon: Icon } = TONES[tone];
   return (
-    <Badge variant={variant} className={className} title={label}>
+    <Badge variant={variant} className={cn("max-w-full", className)} title={label}>
       <Icon aria-hidden="true" />
-      {label}
+      <span className="truncate">{label}</span>
     </Badge>
   );
 };

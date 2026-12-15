@@ -39,7 +39,7 @@ export const CallResultCell = ({ call }: CallResultCellProps) => {
   const isUnseenAction = result.action_required && call.result_seen === false;
 
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex max-w-full min-w-0 items-center gap-2">
       <ResultBadge tone={RESULT_TONES[result.type]} label={result.title} />
       {isUnseenAction && (
         <>

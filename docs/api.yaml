@@ -7793,12 +7793,14 @@ components:
               plan_expired,
               calls_blocked,
               email_not_verified,
+              daily_limit,
               null,
             ]
           description: >
             Чому не можна — для підказки на сірій кнопці. `no_instructions` —
             «Додайте інструкції агенту»; `minutes_exhausted` / `plan_expired`
-            — ті самі стани, що `blocked_reason` у `/app/stats`. `null`, коли
+            — ті самі стани, що `blocked_reason` у `/app/stats`;
+            `daily_limit` — вичерпано добовий ліміт дзвінків. `null`, коли
             `can_test: true`.
         schedule_start: { type: string, description: '"HH:MM"; порожньо = загальні години' }
         schedule_end: { type: string }

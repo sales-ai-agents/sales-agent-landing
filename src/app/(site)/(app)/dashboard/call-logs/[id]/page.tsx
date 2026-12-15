@@ -28,7 +28,7 @@ import { SlaIndicator } from "../_components/sla-indicator";
 import { formatBilledMinutes } from "../_lib/utils";
 
 const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="flex flex-col items-start gap-1.5">
+  <div className="flex min-w-0 flex-col items-start gap-1.5">
     <span className="caption text-muted-foreground">{label}</span>
     {children}
   </div>

@@ -17,6 +17,7 @@ export type CanTestReason =
   | "plan_expired"
   | "calls_blocked"
   | "email_not_verified"
+  | "daily_limit"
   | null;
 
 export interface Agent {

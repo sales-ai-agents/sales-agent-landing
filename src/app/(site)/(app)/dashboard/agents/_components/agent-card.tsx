@@ -12,7 +12,7 @@ import {
 } from "@/components/ui";
 import { VoiceWave } from "@/components/dashboard";
 import { cn, formatMinutesUsed, formatNumber, formatTimeSaved } from "@/lib/utils";
-import type { Agent } from "@dashboard/types";
+import type { Agent, CanTestReason } from "@dashboard/types";
 import { AgentIdentity } from "./agent-identity";
 import { AgentMetric } from "./agent-metric";
 
@@ -24,13 +24,20 @@ export interface AgentCardProps {
 }
 
 const TEST_TOOLTIP_READY = "Дзвінок надійде на ваш номер - клієнтам ми не телефонуватимемо";
+const TEST_TOOLTIP_UNAVAILABLE = "Тестовий дзвінок зараз недоступний";
 
-const CAN_TEST_REASON_LABELS: Record<string, string> = {
+const CAN_TEST_REASON_LABELS: Record<NonNullable<CanTestReason>, string> = {
   no_instructions: "Додайте інструкції агенту, щоб здійснити тестовий дзвінок",
   minutes_exhausted: "Хвилини вичерпано — поповніть рахунок",
   plan_expired: "Строк тарифу вийшов — продовжіть підписку",
   calls_blocked: "Дзвінки зупинені — зверніться до підтримки",
   email_not_verified: "Підтвердіть пошту в налаштуваннях профілю",
+  daily_limit: "Добовий ліміт дзвінків вичерпано — спробуйте завтра",
+};
+
+const getTestTooltip = ({ can_test, can_test_reason }: Agent): string => {
+  if (can_test) return TEST_TOOLTIP_READY;
+  return (can_test_reason && CAN_TEST_REASON_LABELS[can_test_reason]) || TEST_TOOLTIP_UNAVAILABLE;
 };
 
 const WAVE_BARS = 40;
@@ -101,11 +108,7 @@ const TestButton = ({
 export const AgentCard = ({ agent, onToggle, onTest, onStartCampaign }: AgentCardProps) => {
   const isActive = agent.is_active;
   const canTest = agent.can_test ?? false;
-  const testReason = agent.can_test_reason ?? null;
-  const tooltip = canTest
-    ? TEST_TOOLTIP_READY
-    : ((testReason && CAN_TEST_REASON_LABELS[testReason]) ??
-      CAN_TEST_REASON_LABELS.no_instructions);
+  const tooltip = getTestTooltip(agent);
 
   return (
     <Card className="flex flex-col gap-5 p-6">
