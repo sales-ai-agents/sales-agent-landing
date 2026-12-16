@@ -23,7 +23,7 @@ const VERIFICATION_ACTION: BlockAction = {
 };
 
 const EMAIL_ACTION: BlockAction = {
-  href: "/dashboard/settings",
+  href: "/dashboard/settings#s-me",
   label: "Підтвердити пошту",
 };
 

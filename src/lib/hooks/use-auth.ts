@@ -179,8 +179,15 @@ export const usePasswordResetConfirm = () => {
 };
 
 export const useEmailCode = () => {
+  const queryClient = useQueryClient();
+
   return useMutation<EmailCodeResponse, ApiError, void>({
     mutationFn: () => apiPost<EmailCodeResponse>(API_ENDPOINTS.AUTH_EMAIL_CODE),
+    onSuccess: (response) => {
+      if (response.already_verified) {
+        queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+      }
+    },
   });
 };
 

@@ -3,18 +3,29 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Button, Input, Label } from "@/components/ui";
+import { Badge, Button, Input, Label } from "@/components/ui";
 import { useUpdateProfile } from "@/lib/hooks";
 import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
 import { handleMutationError } from "@/lib/mutation-error";
+import { EmailVerificationAlert } from "./email-verification-alert";
 import { SettingsSection } from "./settings-section";
 
 interface ProfileSectionProps {
   initialName: string;
   initialEmail: string;
+  emailVerified?: boolean;
 }
 
-export const Profile = ({ initialName, initialEmail }: ProfileSectionProps) => {
+const EmailStatusBadge = ({ emailVerified }: { emailVerified?: boolean }) => {
+  if (emailVerified === undefined) return null;
+  return (
+    <Badge variant={emailVerified ? "success" : "warning"}>
+      {emailVerified ? "Пошту підтверджено" : "Пошту не підтверджено"}
+    </Badge>
+  );
+};
+
+export const Profile = ({ initialName, initialEmail, emailVerified }: ProfileSectionProps) => {
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
 
@@ -35,7 +46,12 @@ export const Profile = ({ initialName, initialEmail }: ProfileSectionProps) => {
   };
 
   return (
-    <SettingsSection title="Інформація профілю" description="Оновіть дані вашого акаунту">
+    <SettingsSection
+      title="Інформація профілю"
+      description="Оновіть дані вашого акаунту"
+      action={<EmailStatusBadge emailVerified={emailVerified} />}
+    >
+      {emailVerified === false && <EmailVerificationAlert email={initialEmail} />}
       <div className="flex flex-col gap-2">
         <Label htmlFor="profile-name">Повне ім&apos;я</Label>
         <Input id="profile-name" value={name} onChange={(e) => setName(e.target.value)} />

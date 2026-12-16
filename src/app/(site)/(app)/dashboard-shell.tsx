@@ -19,6 +19,7 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (window.location.hash) return;
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
 

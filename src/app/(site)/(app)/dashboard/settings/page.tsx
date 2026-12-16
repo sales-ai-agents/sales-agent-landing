@@ -1,6 +1,6 @@
 "use client";
 
-import { useMe } from "@/lib/hooks";
+import { useMe, useScrollToHash } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { PageError, PageHead, PageLoading } from "@/components/dashboard";
 import { Business } from "./_components/business";
@@ -31,6 +31,8 @@ const SECTIONS = [
 
 const SettingsPage = () => {
   const { data: account, isLoading, error, refetch } = useMe();
+
+  useScrollToHash(!isLoading && !error);
 
   if (isLoading) return <PageLoading message="Завантажуємо налаштування..." />;
   if (error) return <PageError message={error.message} onRetry={refetch} />;
@@ -90,7 +92,11 @@ const SettingsPage = () => {
             <ConnectedAssistants />
           </div>
           <div id="s-me" className={ANCHOR_CLASS}>
-            <Profile initialName={account?.name ?? ""} initialEmail={account?.email ?? ""} />
+            <Profile
+              initialName={account?.name ?? ""}
+              initialEmail={account?.email ?? ""}
+              emailVerified={account?.email_verified}
+            />
           </div>
           <div id="s-pass" className={cn(ANCHOR_CLASS, "flex flex-col gap-6")}>
             <Password />

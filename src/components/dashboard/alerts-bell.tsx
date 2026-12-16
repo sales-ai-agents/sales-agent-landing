@@ -32,7 +32,7 @@ const LINK_PATHS: Record<string, string> = {
   integrations: "/dashboard/integrations",
   billing: "/dashboard/billing",
   balance: "/dashboard/balance",
-  profile: "/dashboard/settings",
+  profile: "/dashboard/settings#s-me",
 };
 
 const AlertRow = ({ item, onNavigate }: { item: AlertItem; onNavigate: () => void }) => {
