@@ -82,6 +82,7 @@ export const API_ENDPOINTS = {
 
   // Support
   APP_SUPPORT_CHAT: `${API_BASE}/app/support-chat`,
+  APP_CUSTDEV: `${API_BASE}/app/custdev`,
 
   // Landing page (public)
   DEMO_CALL: `${API_BASE}/demo-call`,

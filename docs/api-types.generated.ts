@@ -76,6 +76,15 @@ export interface paths {
                         company?: string;
                         /** @description Окремий необов'язковий чекбокс, за замовчуванням ПОРОЖНІЙ. Пишеться лише явне true; відсутнє поле = не погодився. */
                         marketing_consent?: boolean;
+                        /** @description Необов'язково: мітки, з якими людина відкрила сайт (`?utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…`). Збережи їх при першому заході на сайт (наприклад, у sessionStorage) і передай при реєстрації — так видно, з якої реклами чи розсилки прийшов акаунт. Переходи з листів нашої розсилки сервер бачить і сам (кука після /webhook/go), тож для них це поле не обов'язкове. */
+                        utm?: {
+                            source?: string;
+                            medium?: string;
+                            campaign?: string;
+                            content?: string;
+                        };
+                        /** @description необов'язково: document.referrer першого заходу */
+                        referrer?: string;
                     };
                 };
             };
@@ -248,6 +257,15 @@ export interface paths {
                         /** @description лише GitHub — код із редіректу */
                         code?: string;
                         name?: string;
+                        /** @description Необов'язково: мітки, з якими людина відкрила сайт (`?utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…`). Збережи їх при першому заході на сайт (наприклад, у sessionStorage) і передай при першому вході (створенні акаунта) — так видно, з якої реклами чи розсилки прийшов акаунт. Переходи з листів нашої розсилки сервер бачить і сам (кука після /webhook/go), тож для них це поле не обов'язкове. */
+                        utm?: {
+                            source?: string;
+                            medium?: string;
+                            campaign?: string;
+                            content?: string;
+                        };
+                        /** @description необов'язково: document.referrer першого заходу */
+                        referrer?: string;
                     };
                 };
             };
@@ -2529,6 +2547,15 @@ export interface paths {
                             pool_used?: number;
                             /** @description Чи активна кнопка «Отримати номер». false при `can_add: true` — це PRO з п'ятьма нашими номерами: свій номер підключити можна, ще один наш — ні. */
                             can_claim?: boolean;
+                            /** @description Пробний акаунт без жодного номера отримує наш номер САМ при цьому ж запиті (крок «Номер для вхідних» майстра агента): він уже є в `numbers`, обирати його можна одразу. Лише раз на акаунт і лише поки йде пробний період — з його кінцем номер повертається до нас. `null` — нічого не робили (не тріал, номер уже є або вже був). `email_not_verified` — спершу підтвердити пошту; `pool_empty` — вільних немає, спробуємо при наступному запиті. */
+                            auto_number?: {
+                                /** @enum {string} */
+                                status?: "assigned" | "email_not_verified" | "pool_empty" | "number_limit";
+                                /** @description лише при assigned */
+                                id?: number;
+                                /** @description лише при assigned */
+                                phone?: string;
+                            } | null;
                             numbers?: {
                                 id?: number;
                                 /** @description завжди у вигляді +380XXXXXXXXX */
@@ -2784,11 +2811,13 @@ export interface paths {
          *     Ці дзвінки агент уже не приймає: людина чує від оператора «номер
          *     не обслуговується», як на будь-якому вільному номері.
          *
-         *     **Тріал без оплати:** номер, узятий на тріалі, повертається в пул
-         *     через 7 днів після кінця тріалу, якщо тариф так і не оплатили
-         *     (за добу — лист власнику). Охолодження тоді 7 днів. Зарезервовані
-         *     під акаунт (тестові/демо) і номери тих, хто платив, не чіпаються.
-         *     У кабінеті такий номер просто зникає зі списку.
+         *     **Тріал без оплати:** номер діє, поки йде пробний період. З його
+         *     кінцем, якщо тариф так і не оплатили, номер повертається в пул (за
+         *     добу до того — лист власнику). Охолодження тоді 7 днів, але коли
+         *     вільних номерів немає, такий номер одразу віддаємо новому клієнту.
+         *     Зарезервовані під акаунт (тестові/демо) і номери тих, хто платив, не
+         *     чіпаються. У кабінеті такий номер просто зникає зі списку.
+         *     Пробний акаунт отримує номер і сам — див. `auto_number` у `GET /app/numbers`.
          *
          *
          *     **Що працює одразу після видачі:** вхідні на номер приймає агент,
@@ -3768,7 +3797,7 @@ export interface paths {
         put?: never;
         /**
          * Створити текстового агента
-         * @description Далі — підключити йому Telegram: `POST /app/chat/business-link` з `text_agent_id` або `POST /app/chat/bot` з `text_agent_id`. З `template` і без `instructions` / `first_message` беруться тексти шаблону — але з [дужками], тож без правок буде `unfilled_placeholders`.
+         * @description Далі — підключити йому Telegram: `POST /app/chat/business-link` з `text_agent_id` або `POST /app/chat/bot` з `text_agent_id`. З `template` і без `instructions` / `first_message` беруться тексти шаблону — але з [дужками], тож без правок буде `unfilled_placeholders`. Без `template` досить одного `name`: агент створиться з порожньою інструкцією, тексти додаються потім `PATCH`. Поки інструкції немає, бот не вигадує фактів — на кожне питання кличе власника.
          */
         post: {
             parameters: {
@@ -3795,7 +3824,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description `invalid_json` · `invalid_name` · `invalid_template` (з `templates`) · `invalid_instructions` · `invalid_first_message` (з `max`) · `unfilled_placeholders` (з `placeholders`) */
+                /** @description `invalid_json` · `invalid_name` · `invalid_template` (з `templates`) · `invalid_instructions` · `invalid_first_message` (з `max` і `reason`: `too_long` | `not_string`) · `unfilled_placeholders` (з `placeholders`) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3959,7 +3988,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description `invalid_json` · `invalid_name` · `invalid_template` · `invalid_instructions` · `invalid_first_message` · `unfilled_placeholders` */
+                /** @description `invalid_json` · `invalid_name` · `invalid_template` · `invalid_instructions` (`reason`: `too_long` | `not_string` | `empty` — наявну інструкцію не можна стерти) · `invalid_first_message` · `unfilled_placeholders` */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4391,7 +4420,7 @@ export interface paths {
         };
         /**
          * Кампанії зі статистикою
-         * @description Під `X-Admin-Token`. `status`: draft · running · paused · done. Лічильники: queued, sent, failed, skipped, unsubscribed (з тих, кому надіслали), bounced.
+         * @description Під `X-Admin-Token`. `status`: draft · running · paused · done. Лічильники: queued, sent, failed, skipped, unsubscribed (з тих, кому надіслали), bounced, clicked (листів, з яких переходили на сайт; сканери посилань поштовиків теж рахуються — це верхня межа), signups (акаунтів, зареєстрованих після переходу з листа цієї кампанії).
          */
         get: {
             parameters: {
@@ -4699,6 +4728,50 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/go": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Перехід із листа розсилки на сайт
+         * @description Сюди ведуть посилання на calls4u.ai у листах (COLD_MAIL_TRACK_LINKS). Рахуємо перехід (email_sends.clicked_at / clicks), кладемо в браузер підписану куку `c4u_src` на 90 днів (номер листа + utm) і перекидаємо на `u`. Реєстрація поштою чи через Google записує цю куку в акаунт (signup_send_id). Фронту нічого робити не треба: кука на домені .calls4u.ai і йде в /auth/register та /auth/social сама. Підпис `t` не зійшовся чи адреса не наша — просто на головну, без куки.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description номер листа */
+                    s: number;
+                    /** @description куди вело посилання (лише calls4u.ai) */
+                    u: string;
+                    /** @description підпис */
+                    t: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description на `u` (або на головну, якщо підпис не той) */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6951,7 +7024,7 @@ export interface paths {
                                  *
                                  *     `escalation` — агент не встиг зреагувати в межах SLA. Перемикач зберігається, але подій поки немає: не обіцяй цей лист у тексті екрана.
                                  *
-                                 *     `telegram` має бути ЧИСЛОВИЙ chat_id і бот має бути запущений людиною — «@нік» ботом не розвʼязати, такі сповіщення мовчки не підуть. `email` порожній = пишемо на пошту акаунта.
+                                 *     `telegram` має бути ЧИСЛОВИЙ chat_id і бот має бути запущений людиною — «@нік» ботом не розвʼязати, тому PATCH такий відхиляє (`invalid_telegram`). `email` порожній = пишемо на пошту акаунта.
                                  * @enum {string}
                                  */
                                 kind?: "escalation" | "limit_exhausted" | "call_result" | "chat";
@@ -7011,7 +7084,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description `nothing_to_update` · `unknown_kind` (з полем `kind`) · `invalid_json` */
+                /** @description `nothing_to_update` · `unknown_kind` (з полем `kind`) · `invalid_telegram` — не числовий chat_id, напр. «@нік» (з `kind`) · `invalid_email` (з `kind`) · `invalid_json`. Якщо хоч один тип не пройшов, не зберігається нічого. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -7827,6 +7900,118 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/agent-templates/from-site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Заповнити шаблон інструкції з сайту клієнта
+         * @description Кнопка «Заповнити з сайту» на кроці «Інструкція для агента». Людина
+         *     вставляє адресу свого сайту (`salon.ua` теж годиться) і обирає шаблон.
+         *     Ми читаємо головну й до 3 сторінок на кшталт «Ціни», «Послуги»,
+         *     «Контакти» і заповнюємо поля в [дужках] фактами з сайту. Триває
+         *     10–30 секунд — покажи «Читаємо ваш сайт…».
+         *
+         *     **Нічого не зберігає.** `instructions` і `report_fields` ідуть у поля
+         *     форми, як після кліку на плитку шаблону. Людина перечитує й править,
+         *     агента створює звичайний `POST /app/agents`.
+         *
+         *     **Чого на сайті немає — лишається в [дужках]**, список у `missing`.
+         *     Лічильник «залишилось N» працює як завжди. Цін і графіка, яких немає
+         *     на сайті, ми не вигадуємо.
+         *
+         *     `facts` — що ще знайшли на сайті (доставка, оплата…). Вони вже
+         *     дописані в кінець `instructions` блоком «ЩЕ З САЙТУ», окремо
+         *     показувати не обов'язково.
+         *
+         *     Помилки — не аварія, а «заповніть вручну»: `site_unreachable` (сайт не
+         *     відкрився), `site_empty` (сайт малюється скриптом і тексту немає),
+         *     `social_not_supported` (Instagram, Facebook, Telegram — вставте адресу
+         *     сайту), `fill_failed` (не вийшло — спробуйте ще раз або заповніть самі).
+         *     Не більше 10 разів на годину.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example salon-krasy.com.ua */
+                        url: string;
+                        /**
+                         * @description id з GET /app/agent-templates
+                         * @default booking
+                         */
+                        template_id?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            /** @example booking */
+                            template_id?: string;
+                            /** @description шаблон із фактами; незнайдене — у [дужках] */
+                            instructions?: string;
+                            report_fields?: string;
+                            /** @enum {string} */
+                            call_direction?: "inbound" | "outbound";
+                            /** @description назва з сайту, може бути порожньою */
+                            company?: string;
+                            facts?: string[];
+                            /** @description незаповнені поля в порядку появи, з повторами */
+                            missing?: string[];
+                            /** @description які сторінки прочитали */
+                            pages?: string[];
+                        };
+                    };
+                };
+                /** @description invalid_json, invalid_url, unknown_template, social_not_supported, private_address */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description site_unreachable, site_empty, fill_failed — заповніть вручну */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                429: components["responses"]["TooMany"];
+                /** @description llm_unavailable — модель недоступна, спробуйте пізніше */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -11003,10 +11188,592 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/app/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Розмова з помічником (для екрана)
+         * @description Без `thread_id` — остання розмова (або `thread_id: null`, якщо ще не
+         *     було). Лише повідомлення людини й відповіді помічника, без службових.
+         *     Якщо `pending` не null — покажіть картку з кнопками (див. `POST /app/assistant/confirm`).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    thread_id?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            thread_id?: number | null;
+                            messages?: {
+                                /** @enum {string} */
+                                role?: "user" | "assistant";
+                                text?: string;
+                            }[];
+                            pending?: components["schemas"]["AssistantPending"];
+                            daily_limit?: number;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `thread_not_found` — чужа або видалена розмова */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Написати помічнику
+         * @description Сервер сам веде розмову: шліть лише нове повідомлення й `thread_id`
+         *     з попередньої відповіді (без нього — остання розмова).
+         *     Відповідь може йти до хвилини: помічник за один раз робить кілька
+         *     кроків (подивитись шаблони → створити агента → відповісти).
+         *
+         *     `actions` — що помічник уже зробив: оновіть відповідні списки
+         *     (`create_agent` → агенти, `id` — новий агент). `pending` — дія чекає
+         *     кнопки. Якщо поки висить `pending` людина пише «так» / «ні» — це те
+         *     саме, що кнопка; будь-який інший текст — скасування цієї дії.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        message: string;
+                        thread_id?: number;
+                    };
+                };
+            };
+            responses: {
+                200: components["responses"]["AssistantTurn"];
+                /** @description `invalid_json` · `empty_message` · `message_too_long` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `thread_not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `daily_limit` — вичерпано повідомлень на сьогодні (`limit`) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Почати заново (стерти всі розмови з помічником) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            removed?: number;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/assistant/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Кнопка «Підтвердити» / «Скасувати» на картці дії
+         * @description `pending_id` — `pending.id` з картки: стара картка (друга вкладка,
+         *     подвійний клік) не підтвердить новішу дію — буде 409.
+         *     Після кнопки помічник продовжує і відповідає так само, як на `POST /app/assistant`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        thread_id: number;
+                        pending_id: string;
+                        approve: boolean;
+                    };
+                };
+            };
+            responses: {
+                200: components["responses"]["AssistantTurn"];
+                /** @description `invalid_json` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                /** @description `thread_not_found` */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `nothing_to_confirm` — картка вже неактуальна */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description `daily_limit` */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/custdev": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Чи показувати банер «Що завадило почати?»
+         * @description Для банера в кабінеті. `show: true` — з першого дня після реєстрації,
+         *     поки акаунт жодного разу не платив і не має тарифу, ще не відповідав і
+         *     не закривав банер останні 7 днів. Лист із тим самим питанням іде
+         *     пізніше — після пробного періоду (2 дні). Варіанти беріть
+         *     із відповіді, а не з коду фронту: коди стабільні, підписи можуть
+         *     змінитись. Те саме питання приходить листом (див. `GET /custdev`).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            show?: boolean;
+                            question?: string;
+                            options?: {
+                                /** @enum {string} */
+                                code?: "price" | "voice" | "setup" | "integration" | "not_now" | "other";
+                                label?: string;
+                            }[];
+                            /** @description Скільки хвилин нарахуємо за 15-хвилинну розмову */
+                            bonus_minutes?: number;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        put?: never;
+        /**
+         * Відповісти на «Що завадило почати?» або закрити банер
+         * @description Один голос на акаунт: повторна відповідь перезаписує попередню.
+         *     `wants_call: true` разом із `contact` — адмін отримає в Telegram запит
+         *     на 15-хвилинну розмову й посилання, яким після дзвінка нарахує бонус.
+         *
+         *     Хрестик на банері — `{"dismiss": true}` без `answer`: банер ховається
+         *     на `snooze_days` днів (7), потім `GET` знову дасть `show: true`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Закрити банер без відповіді */
+                        dismiss?: boolean;
+                        /** @enum {string} */
+                        answer?: "price" | "voice" | "setup" | "integration" | "not_now" | "other";
+                        comment?: string;
+                        wants_call?: boolean;
+                        /** @description Телефон або Telegram */
+                        contact?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok?: boolean;
+                            /** @description Лише для `dismiss` */
+                            snooze_days?: number;
+                        };
+                    };
+                };
+                /** @description `invalid_json` · `bad_answer` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/custdev": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Сторінка за посиланням із листа (HTML)
+         * @description Не для фронту кабінету: на неї ведуть посилання з листа
+         *     `?t=<підпис>&a=<код варіанта>`. Сама нічого не записує — відповідь
+         *     записує скрипт сторінки (`POST /custdev/answer`), щоб поштові сканери,
+         *     які відкривають усі посилання з листа, не «відповідали» за людину.
+         */
+        get: {
+            parameters: {
+                query: {
+                    t: string;
+                    a?: "price" | "voice" | "setup" | "integration" | "not_now" | "other";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description HTML-сторінка */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+                /** @description Недійсний підпис посилання */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/html": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/custdev/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Запис відповіді зі сторінки листа
+         * @description JSON `{t, a}` зі скрипта сторінки або форма `t, a, comment, wants_call, contact` (тоді відповідь — HTML).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `{ok: true}` або HTML-подяка */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `bad_answer` */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `bad_token` */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/custdev/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Підтвердження бонусу за розмову (HTML, для адміна)
+         * @description Посилання приходить адміну в Telegram. GET лише показує кнопку, нараховує POST.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description HTML */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Недійсний підпис */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Нарахувати бонусні хвилини за розмову — один раз */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description HTML: нараховано або вже нараховано раніше */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Недійсний підпис */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Запис не знайдено */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/custdev": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Зведення кастдеву
+         * @description Під `X-Admin-Token`. Те саме зведення щопонеділка приходить адмінам у Telegram.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description `summary`: invites, answers, counts по варіантах, calls, comments */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description `admin_api_disabled` — ADMIN_API_TOKEN не задано */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Дія, що чекає кнопки «Підтвердити» (дзвінок, обдзвін, зміна чи видалення) */
+        AssistantPending: {
+            /** @description Передайте як `pending_id` */
+            id?: string;
+            /** @description test_call, start_campaign, update_agent, … */
+            tool?: string;
+            /** @description «Тестовий дзвінок» */
+            title?: string;
+            details?: {
+                key?: string;
+                label?: string;
+                value?: string;
+            }[];
+        } | null;
         ChatStats: {
             days?: number;
             /** @description діалогів, що почались за `days` днів */
@@ -11586,10 +12353,10 @@ export interface components {
             /** @description Чи можна натиснути «Тестувати» (`POST /app/agents/test-call`). Ті самі перевірки, що й у самому дзвінку, крім хвилинного інтервалу між тестами — `429 too_soon` фронт показує після натискання. */
             can_test?: boolean;
             /**
-             * @description Чому не можна — для підказки на сірій кнопці. `no_instructions` — «Додайте інструкції агенту»; `minutes_exhausted` / `plan_expired` — ті самі стани, що `blocked_reason` у `/app/stats`; `daily_limit` — вичерпано добовий ліміт дзвінків. `null`, коли `can_test: true`.
+             * @description Чому не можна — для підказки на сірій кнопці. `no_instructions` — «Додайте інструкції агенту»; `minutes_exhausted` / `plan_expired` — ті самі стани, що `blocked_reason` у `/app/stats`. `null`, коли `can_test: true`.
              * @enum {string|null}
              */
-            can_test_reason?: "no_instructions" | "minutes_exhausted" | "plan_expired" | "calls_blocked" | "email_not_verified" | "daily_limit" | null;
+            can_test_reason?: "no_instructions" | "minutes_exhausted" | "plan_expired" | "calls_blocked" | "email_not_verified" | null;
             /** @description "HH:MM"; порожньо = загальні години */
             schedule_start?: string;
             schedule_end?: string;
@@ -11693,6 +12460,32 @@ export interface components {
             content: {
                 "application/json": components["schemas"]["Error"] & {
                     retry_after?: number;
+                };
+            };
+        };
+        /** @description Відповідь помічника */
+        AssistantTurn: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    ok?: boolean;
+                    thread_id?: number;
+                    /** @description Текст помічника; може бути порожнім, якщо є лише `pending` */
+                    reply?: string;
+                    /** @description Що вже зроблено за цей хід */
+                    actions?: {
+                        /** @description create_agent, list_calls, … */
+                        tool?: string;
+                        /** @description «Створити агента» */
+                        title?: string;
+                        ok?: boolean;
+                        /** @description Новий об'єкт (агент після create_agent) */
+                        id?: number;
+                        error?: string;
+                    }[];
+                    pending?: components["schemas"]["AssistantPending"];
                 };
             };
         };

@@ -15,3 +15,4 @@ export type * from "./notification";
 export type * from "./audit";
 export type * from "./campaign";
 export type * from "./verification";
+export type * from "./custdev";

@@ -139,6 +139,16 @@ tags:
       Блог для сайту: опубліковані статті, RSS. Без токена, CORS відкритий,
       відповіді кешовані (ETag). Нова стаття з'являється після «Опублікувати»
       в Telegram — бекенд сам смикає revalidation сайту (див. docs/blog.md).
+  - name: assistant
+    description: >
+      Помічник у кабінеті: людина пише «створи агента для мого барбершопу»,
+      і ШІ робить це сам — тими ж діями, що й конектор Claude
+      (outreach/cabinet_assistant.py). Що дзвонить, витрачає хвилини чи
+      переписує зроблене — лише після кнопки «Підтвердити».
+  - name: custdev
+    description: >
+      «Що завадило почати?» — одне питання тим, хто пройшов пробний період
+      і не заплатив: банер у кабінеті й лист із посиланнями (outreach/custdev.py).
 
 paths:
   /auth/providers:
@@ -184,6 +194,27 @@ paths:
                     Окремий необов'язковий чекбокс, за замовчуванням
                     ПОРОЖНІЙ. Пишеться лише явне true; відсутнє поле =
                     не погодився.
+                utm:
+                  type: object
+                  description: >
+                    Необов'язково: мітки, з якими людина відкрила сайт
+                    (`?utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…`).
+                    Збережи їх при першому заході на сайт (наприклад, у
+                    sessionStorage) і передай при реєстрації — так видно, з
+                    якої реклами чи розсилки прийшов акаунт. Переходи з листів
+                    нашої розсилки сервер бачить і сам (кука після
+                    /webhook/go), тож для них це поле не обов'язкове.
+                  properties:
+                    source: { type: string, maxLength: 80 }
+                    medium: { type: string, maxLength: 80 }
+                    campaign: { type: string, maxLength: 120 }
+                    content: { type: string, maxLength: 120 }
+                referrer:
+                  {
+                    type: string,
+                    maxLength: 300,
+                    description: "необов'язково: document.referrer першого заходу",
+                  }
       responses:
         "200":
           description: Створено; кукі поставлено
@@ -285,6 +316,27 @@ paths:
                 id_token: { type: string, description: "Google і Apple" }
                 code: { type: string, description: "лише GitHub — код із редіректу" }
                 name: { type: string, maxLength: 120 }
+                utm:
+                  type: object
+                  description: >
+                    Необов'язково: мітки, з якими людина відкрила сайт
+                    (`?utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…`).
+                    Збережи їх при першому заході на сайт (наприклад, у
+                    sessionStorage) і передай при першому вході (створенні акаунта) — так видно, з
+                    якої реклами чи розсилки прийшов акаунт. Переходи з листів
+                    нашої розсилки сервер бачить і сам (кука після
+                    /webhook/go), тож для них це поле не обов'язкове.
+                  properties:
+                    source: { type: string, maxLength: 80 }
+                    medium: { type: string, maxLength: 80 }
+                    campaign: { type: string, maxLength: 120 }
+                    content: { type: string, maxLength: 120 }
+                referrer:
+                  {
+                    type: string,
+                    maxLength: 300,
+                    description: "необов'язково: document.referrer першого заходу",
+                  }
       responses:
         "200":
           content: { application/json: { schema: { $ref: "#/components/schemas/AuthSuccess" } } }
@@ -1801,6 +1853,26 @@ paths:
                       Чи активна кнопка «Отримати номер». false при
                       `can_add: true` — це PRO з п'ятьма нашими номерами:
                       свій номер підключити можна, ще один наш — ні.
+                  auto_number:
+                    type: object
+                    nullable: true
+                    description: >
+                      Пробний акаунт без жодного номера отримує наш номер САМ
+                      при цьому ж запиті (крок «Номер для вхідних» майстра
+                      агента): він уже є в `numbers`, обирати його можна одразу.
+                      Лише раз на акаунт і лише поки йде пробний період — з його
+                      кінцем номер повертається до нас. `null` — нічого не
+                      робили (не тріал, номер уже є або вже був).
+                      `email_not_verified` — спершу підтвердити пошту;
+                      `pool_empty` — вільних немає, спробуємо при наступному запиті.
+                    properties:
+                      status:
+                        {
+                          type: string,
+                          enum: [assigned, email_not_verified, pool_empty, number_limit],
+                        }
+                      id: { type: integer, description: "лише при assigned" }
+                      phone: { type: string, description: "лише при assigned" }
                   numbers:
                     type: array
                     items:
@@ -2017,11 +2089,13 @@ paths:
         Ці дзвінки агент уже не приймає: людина чує від оператора «номер
         не обслуговується», як на будь-якому вільному номері.
 
-        **Тріал без оплати:** номер, узятий на тріалі, повертається в пул
-        через 7 днів після кінця тріалу, якщо тариф так і не оплатили
-        (за добу — лист власнику). Охолодження тоді 7 днів. Зарезервовані
-        під акаунт (тестові/демо) і номери тих, хто платив, не чіпаються.
-        У кабінеті такий номер просто зникає зі списку.
+        **Тріал без оплати:** номер діє, поки йде пробний період. З його
+        кінцем, якщо тариф так і не оплатили, номер повертається в пул (за
+        добу до того — лист власнику). Охолодження тоді 7 днів, але коли
+        вільних номерів немає, такий номер одразу віддаємо новому клієнту.
+        Зарезервовані під акаунт (тестові/демо) і номери тих, хто платив, не
+        чіпаються. У кабінеті такий номер просто зникає зі списку.
+        Пробний акаунт отримує номер і сам — див. `auto_number` у `GET /app/numbers`.
 
 
         **Що працює одразу після видачі:** вхідні на номер приймає агент,
@@ -2568,6 +2642,9 @@ paths:
         `text_agent_id` або `POST /app/chat/bot` з `text_agent_id`. З
         `template` і без `instructions` / `first_message` беруться тексти
         шаблону — але з [дужками], тож без правок буде `unfilled_placeholders`.
+        Без `template` досить одного `name`: агент створиться з порожньою
+        інструкцією, тексти додаються потім `PATCH`. Поки інструкції немає, бот
+        не вигадує фактів — на кожне питання кличе власника.
       requestBody:
         required: true
         content:
@@ -2587,7 +2664,7 @@ paths:
                   ok: { type: boolean }
                   agent: { $ref: "#/components/schemas/ChatAgent" }
         "400":
-          description: "`invalid_json` · `invalid_name` · `invalid_template` (з `templates`) · `invalid_instructions` · `invalid_first_message` (з `max`) · `unfilled_placeholders` (з `placeholders`)"
+          description: "`invalid_json` · `invalid_name` · `invalid_template` (з `templates`) · `invalid_instructions` · `invalid_first_message` (з `max` і `reason`: `too_long` | `not_string`) · `unfilled_placeholders` (з `placeholders`)"
           content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404":
@@ -2643,7 +2720,7 @@ paths:
                   ok: { type: boolean }
                   agent: { $ref: "#/components/schemas/ChatAgent" }
         "400":
-          description: "`invalid_json` · `invalid_name` · `invalid_template` · `invalid_instructions` · `invalid_first_message` · `unfilled_placeholders`"
+          description: "`invalid_json` · `invalid_name` · `invalid_template` · `invalid_instructions` (`reason`: `too_long` | `not_string` | `empty` — наявну інструкцію не можна стерти) · `invalid_first_message` · `unfilled_placeholders`"
           content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404":
@@ -2809,7 +2886,10 @@ paths:
       summary: Кампанії зі статистикою
       description: >
         Під `X-Admin-Token`. `status`: draft · running · paused · done. Лічильники:
-        queued, sent, failed, skipped, unsubscribed (з тих, кому надіслали), bounced.
+        queued, sent, failed, skipped, unsubscribed (з тих, кому надіслали), bounced,
+        clicked (листів, з яких переходили на сайт; сканери посилань поштовиків
+        теж рахуються — це верхня межа), signups (акаунтів, зареєстрованих після
+        переходу з листа цієї кампанії).
       responses:
         "200": { description: "`campaigns`" }
         "403": { description: forbidden }
@@ -2903,6 +2983,38 @@ paths:
       responses:
         "200": { description: ok }
         "400": { description: "посилання недійсне" }
+
+  /go:
+    get:
+      tags: [cold-mail]
+      summary: Перехід із листа розсилки на сайт
+      description: >
+        Сюди ведуть посилання на calls4u.ai у листах (COLD_MAIL_TRACK_LINKS).
+        Рахуємо перехід (email_sends.clicked_at / clicks), кладемо в браузер
+        підписану куку `c4u_src` на 90 днів (номер листа + utm) і перекидаємо
+        на `u`. Реєстрація поштою чи через Google записує цю куку в акаунт
+        (signup_send_id). Фронту нічого робити не треба: кука на домені
+        .calls4u.ai і йде в /auth/register та /auth/social сама. Підпис `t`
+        не зійшовся чи адреса не наша — просто на головну, без куки.
+      security: []
+      parameters:
+        - {
+            name: s,
+            in: query,
+            required: true,
+            schema: { type: integer },
+            description: номер листа,
+          }
+        - {
+            name: u,
+            in: query,
+            required: true,
+            schema: { type: string },
+            description: "куди вело посилання (лише calls4u.ai)",
+          }
+        - { name: t, in: query, required: true, schema: { type: string }, description: підпис }
+      responses:
+        "302": { description: "на `u` (або на головну, якщо підпис не той)" }
 
   /admin/number-pool:
     get:
@@ -4173,7 +4285,8 @@ paths:
 
                             `telegram` має бути ЧИСЛОВИЙ chat_id і бот має
                             бути запущений людиною — «@нік» ботом не
-                            розвʼязати, такі сповіщення мовчки не підуть.
+                            розвʼязати, тому PATCH такий відхиляє
+                            (`invalid_telegram`).
                             `email` порожній = пишемо на пошту акаунта.
                         email_enabled: { type: boolean }
                         telegram_enabled: { type: boolean }
@@ -4222,7 +4335,7 @@ paths:
                   notifications: { type: array, items: { type: object } }
           description: Збережено; повертається повний стан після правки
         "400":
-          description: "`nothing_to_update` · `unknown_kind` (з полем `kind`) · `invalid_json`"
+          description: "`nothing_to_update` · `unknown_kind` (з полем `kind`) · `invalid_telegram` — не числовий chat_id, напр. «@нік» (з `kind`) · `invalid_email` (з `kind`) · `invalid_json`. Якщо хоч один тип не пройшов, не зберігається нічого."
           content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
@@ -4802,6 +4915,79 @@ paths:
                   report_fields_hint: { type: string, description: підказка під полем }
           description: OK
         "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /app/agent-templates/from-site:
+    post:
+      tags: [agents]
+      summary: Заповнити шаблон інструкції з сайту клієнта
+      description: |
+        Кнопка «Заповнити з сайту» на кроці «Інструкція для агента». Людина
+        вставляє адресу свого сайту (`salon.ua` теж годиться) і обирає шаблон.
+        Ми читаємо головну й до 3 сторінок на кшталт «Ціни», «Послуги»,
+        «Контакти» і заповнюємо поля в [дужках] фактами з сайту. Триває
+        10–30 секунд — покажи «Читаємо ваш сайт…».
+
+        **Нічого не зберігає.** `instructions` і `report_fields` ідуть у поля
+        форми, як після кліку на плитку шаблону. Людина перечитує й править,
+        агента створює звичайний `POST /app/agents`.
+
+        **Чого на сайті немає — лишається в [дужках]**, список у `missing`.
+        Лічильник «залишилось N» працює як завжди. Цін і графіка, яких немає
+        на сайті, ми не вигадуємо.
+
+        `facts` — що ще знайшли на сайті (доставка, оплата…). Вони вже
+        дописані в кінець `instructions` блоком «ЩЕ З САЙТУ», окремо
+        показувати не обов'язково.
+
+        Помилки — не аварія, а «заповніть вручну»: `site_unreachable` (сайт не
+        відкрився), `site_empty` (сайт малюється скриптом і тексту немає),
+        `social_not_supported` (Instagram, Facebook, Telegram — вставте адресу
+        сайту), `fill_failed` (не вийшло — спробуйте ще раз або заповніть самі).
+        Не більше 10 разів на годину.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, examples: ["salon-krasy.com.ua"] }
+                template_id:
+                  type: string
+                  default: booking
+                  description: id з GET /app/agent-templates
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  template_id: { type: string, examples: [booking] }
+                  instructions:
+                    { type: string, description: "шаблон із фактами; незнайдене — у [дужках]" }
+                  report_fields: { type: string }
+                  call_direction: { type: string, enum: [inbound, outbound] }
+                  company: { type: string, description: "назва з сайту, може бути порожньою" }
+                  facts: { type: array, items: { type: string } }
+                  missing:
+                    type: array
+                    items: { type: string }
+                    description: незаповнені поля в порядку появи, з повторами
+                  pages:
+                    { type: array, items: { type: string }, description: які сторінки прочитали }
+        "400":
+          description: "invalid_json, invalid_url, unknown_template, social_not_supported, private_address"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422":
+          description: "site_unreachable, site_empty, fill_failed — заповніть вручну"
+        "429":
+          $ref: "#/components/responses/TooMany"
+        "503":
+          description: "llm_unavailable — модель недоступна, спробуйте пізніше"
 
   /app/bookings:
     get:
@@ -6900,6 +7086,265 @@ paths:
         "503":
           description: "`admin_api_disabled`"
 
+  /app/assistant:
+    get:
+      tags: [assistant]
+      summary: Розмова з помічником (для екрана)
+      description: |
+        Без `thread_id` — остання розмова (або `thread_id: null`, якщо ще не
+        було). Лише повідомлення людини й відповіді помічника, без службових.
+        Якщо `pending` не null — покажіть картку з кнопками (див. `POST /app/assistant/confirm`).
+      parameters:
+        - { name: thread_id, in: query, required: false, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  thread_id: { type: integer, nullable: true }
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        role: { type: string, enum: [user, assistant] }
+                        text: { type: string }
+                  pending: { $ref: "#/components/schemas/AssistantPending" }
+                  daily_limit: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`thread_not_found` — чужа або видалена розмова"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    post:
+      tags: [assistant]
+      summary: Написати помічнику
+      description: |
+        Сервер сам веде розмову: шліть лише нове повідомлення й `thread_id`
+        з попередньої відповіді (без нього — остання розмова).
+        Відповідь може йти до хвилини: помічник за один раз робить кілька
+        кроків (подивитись шаблони → створити агента → відповісти).
+
+        `actions` — що помічник уже зробив: оновіть відповідні списки
+        (`create_agent` → агенти, `id` — новий агент). `pending` — дія чекає
+        кнопки. Якщо поки висить `pending` людина пише «так» / «ні» — це те
+        саме, що кнопка; будь-який інший текст — скасування цієї дії.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, maxLength: 4000 }
+                thread_id: { type: integer }
+      responses:
+        "200": { $ref: "#/components/responses/AssistantTurn" }
+        "400":
+          description: "`invalid_json` · `empty_message` · `message_too_long`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`thread_not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429":
+          description: "`daily_limit` — вичерпано повідомлень на сьогодні (`limit`)"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    delete:
+      tags: [assistant]
+      summary: Почати заново (стерти всі розмови з помічником)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  removed: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /app/assistant/confirm:
+    post:
+      tags: [assistant]
+      summary: Кнопка «Підтвердити» / «Скасувати» на картці дії
+      description: |
+        `pending_id` — `pending.id` з картки: стара картка (друга вкладка,
+        подвійний клік) не підтвердить новішу дію — буде 409.
+        Після кнопки помічник продовжує і відповідає так само, як на `POST /app/assistant`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [thread_id, pending_id, approve]
+              properties:
+                thread_id: { type: integer }
+                pending_id: { type: string }
+                approve: { type: boolean }
+      responses:
+        "200": { $ref: "#/components/responses/AssistantTurn" }
+        "400":
+          description: "`invalid_json`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: "`thread_not_found`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "409":
+          description: "`nothing_to_confirm` — картка вже неактуальна"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "429":
+          description: "`daily_limit`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  /app/custdev:
+    get:
+      tags: [custdev]
+      summary: Чи показувати банер «Що завадило почати?»
+      description: |
+        Для банера в кабінеті. `show: true` — з першого дня після реєстрації,
+        поки акаунт жодного разу не платив і не має тарифу, ще не відповідав і
+        не закривав банер останні 7 днів. Лист із тим самим питанням іде
+        пізніше — після пробного періоду (2 дні). Варіанти беріть
+        із відповіді, а не з коду фронту: коди стабільні, підписи можуть
+        змінитись. Те саме питання приходить листом (див. `GET /custdev`).
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  show: { type: boolean }
+                  question: { type: string }
+                  options:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          { type: string, enum: [price, voice, setup, integration, not_now, other] }
+                        label: { type: string }
+                  bonus_minutes:
+                    type: integer
+                    description: Скільки хвилин нарахуємо за 15-хвилинну розмову
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [custdev]
+      summary: Відповісти на «Що завадило почати?» або закрити банер
+      description: |
+        Один голос на акаунт: повторна відповідь перезаписує попередню.
+        `wants_call: true` разом із `contact` — адмін отримає в Telegram запит
+        на 15-хвилинну розмову й посилання, яким після дзвінка нарахує бонус.
+
+        Хрестик на банері — `{"dismiss": true}` без `answer`: банер ховається
+        на `snooze_days` днів (7), потім `GET` знову дасть `show: true`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dismiss: { type: boolean, description: "Закрити банер без відповіді" }
+                answer: { type: string, enum: [price, voice, setup, integration, not_now, other] }
+                comment: { type: string, maxLength: 1000 }
+                wants_call: { type: boolean }
+                contact: { type: string, maxLength: 100, description: Телефон або Telegram }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  snooze_days: { type: integer, description: "Лише для `dismiss`" }
+        "400":
+          description: "`invalid_json` · `bad_answer`"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /custdev:
+    get:
+      tags: [custdev]
+      summary: Сторінка за посиланням із листа (HTML)
+      description: |
+        Не для фронту кабінету: на неї ведуть посилання з листа
+        `?t=<підпис>&a=<код варіанта>`. Сама нічого не записує — відповідь
+        записує скрипт сторінки (`POST /custdev/answer`), щоб поштові сканери,
+        які відкривають усі посилання з листа, не «відповідали» за людину.
+      security: []
+      parameters:
+        - { in: query, name: t, required: true, schema: { type: string } }
+        - {
+            in: query,
+            name: a,
+            schema: { type: string, enum: [price, voice, setup, integration, not_now, other] },
+          }
+      responses:
+        "200":
+          description: HTML-сторінка
+          content: { text/html: { schema: { type: string } } }
+        "403":
+          description: Недійсний підпис посилання
+          content: { text/html: { schema: { type: string } } }
+
+  /custdev/answer:
+    post:
+      tags: [custdev]
+      summary: Запис відповіді зі сторінки листа
+      description: "JSON `{t, a}` зі скрипта сторінки або форма `t, a, comment, wants_call, contact` (тоді відповідь — HTML)."
+      security: []
+      responses:
+        "200": { description: "`{ok: true}` або HTML-подяка" }
+        "400": { description: "`bad_answer`" }
+        "403": { description: "`bad_token`" }
+
+  /custdev/grant:
+    get:
+      tags: [custdev]
+      summary: Підтвердження бонусу за розмову (HTML, для адміна)
+      description: "Посилання приходить адміну в Telegram. GET лише показує кнопку, нараховує POST."
+      security: []
+      responses:
+        "200": { description: HTML }
+        "403": { description: Недійсний підпис }
+    post:
+      tags: [custdev]
+      summary: Нарахувати бонусні хвилини за розмову — один раз
+      security: []
+      responses:
+        "200": { description: "HTML: нараховано або вже нараховано раніше" }
+        "403": { description: Недійсний підпис }
+        "404": { description: Запис не знайдено }
+
+  /admin/custdev:
+    get:
+      tags: [admin]
+      summary: Зведення кастдеву
+      description: "Під `X-Admin-Token`. Те саме зведення щопонеділка приходить адмінам у Telegram."
+      parameters:
+        - {
+            in: query,
+            name: days,
+            schema: { type: integer, default: 30, minimum: 1, maximum: 365 },
+          }
+      responses:
+        "200": { description: "`summary`: invites, answers, counts по варіантах, calls, comments" }
+        "403": { description: forbidden }
+        "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -6932,8 +7377,50 @@ components:
               - type: object
                 properties:
                   retry_after: { type: integer }
+    AssistantTurn:
+      description: Відповідь помічника
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              ok: { type: boolean }
+              thread_id: { type: integer }
+              reply:
+                {
+                  type: string,
+                  description: "Текст помічника; може бути порожнім, якщо є лише `pending`",
+                }
+              actions:
+                type: array
+                description: Що вже зроблено за цей хід
+                items:
+                  type: object
+                  properties:
+                    tool: { type: string, description: "create_agent, list_calls, …" }
+                    title: { type: string, description: "«Створити агента»" }
+                    ok: { type: boolean }
+                    id: { type: integer, description: "Новий об'єкт (агент після create_agent)" }
+                    error: { type: string }
+              pending: { $ref: "#/components/schemas/AssistantPending" }
 
   schemas:
+    AssistantPending:
+      type: object
+      nullable: true
+      description: Дія, що чекає кнопки «Підтвердити» (дзвінок, обдзвін, зміна чи видалення)
+      properties:
+        id: { type: string, description: "Передайте як `pending_id`" }
+        tool: { type: string, description: "test_call, start_campaign, update_agent, …" }
+        title: { type: string, description: "«Тестовий дзвінок»" }
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              label: { type: string }
+              value: { type: string }
     ChatStats:
       type: object
       properties:
@@ -7793,14 +8280,12 @@ components:
               plan_expired,
               calls_blocked,
               email_not_verified,
-              daily_limit,
               null,
             ]
           description: >
             Чому не можна — для підказки на сірій кнопці. `no_instructions` —
             «Додайте інструкції агенту»; `minutes_exhausted` / `plan_expired`
-            — ті самі стани, що `blocked_reason` у `/app/stats`;
-            `daily_limit` — вичерпано добовий ліміт дзвінків. `null`, коли
+            — ті самі стани, що `blocked_reason` у `/app/stats`. `null`, коли
             `can_test: true`.
         schedule_start: { type: string, description: '"HH:MM"; порожньо = загальні години' }
         schedule_end: { type: string }

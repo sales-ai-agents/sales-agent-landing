@@ -20,6 +20,7 @@ import { cn, formatNumber } from "@/lib/utils";
 import { toDateString } from "./call-logs/_lib/utils";
 import { ActivityCard } from "./_components/activity-card";
 import { AgentEfficiencyRow } from "./_components/agent-efficiency-row";
+import { FeedbackBanner } from "./_components/feedback/feedback-banner";
 import { MinutesTile } from "./_components/minutes-tile";
 import { OverviewFilters, type OverviewFilterState } from "./_components/overview-filters";
 import { RecentCallsCard } from "./_components/recent-calls-card";
@@ -97,6 +98,7 @@ const DashboardPage = () => {
           </Button>
         }
       />
+      <FeedbackBanner />
       <OverviewFilters value={filters} onChange={setFilters} />
       <div id="onboarding-stats-cards" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MinutesTile stats={data} balance={balance} />

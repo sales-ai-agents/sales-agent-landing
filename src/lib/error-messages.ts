@@ -224,6 +224,11 @@ export const CONTACTS_IMPORT_ERROR_MESSAGES: ErrorMessageMap = {
   invalid_json: "Некоректні дані запиту.",
 };
 
+export const CUSTDEV_ERROR_MESSAGES: ErrorMessageMap = {
+  bad_answer: "Перевірте відповіді й спробуйте ще раз.",
+  invalid_json: "Некоректні дані запиту.",
+};
+
 export const resolveErrorMessage = (code: string, domainMap?: ErrorMessageMap): string => {
   return domainMap?.[code] ?? "Щось пішло не так.";
 };
