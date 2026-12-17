@@ -229,6 +229,16 @@ export const CUSTDEV_ERROR_MESSAGES: ErrorMessageMap = {
   invalid_json: "Некоректні дані запиту.",
 };
 
+export const ASSISTANT_ERROR_MESSAGES: ErrorMessageMap = {
+  empty_message: "Напишіть повідомлення.",
+  message_too_long: "Повідомлення задовге. Скоротіть його до 4000 символів.",
+  daily_limit: "Ліміт повідомлень на сьогодні вичерпано. Спробуйте завтра.",
+  too_many_requests: "Забагато повідомлень за хвилину. Зачекайте трохи й спробуйте ще раз.",
+  thread_not_found: "Розмову не знайдено. Почніть нову.",
+  nothing_to_confirm: "Ця дія вже неактуальна.",
+  invalid_json: "Некоректні дані запиту.",
+};
+
 export const resolveErrorMessage = (code: string, domainMap?: ErrorMessageMap): string => {
   return domainMap?.[code] ?? "Щось пішло не так.";
 };

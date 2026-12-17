@@ -81,7 +81,8 @@ export const API_ENDPOINTS = {
   APP_BILLING_PAYMENT_METHOD: `${API_BASE}/app/billing/payment-method`,
 
   // Support
-  APP_SUPPORT_CHAT: `${API_BASE}/app/support-chat`,
+  APP_ASSISTANT: `${API_BASE}/app/assistant`,
+  APP_ASSISTANT_CONFIRM: `${API_BASE}/app/assistant/confirm`,
   APP_CUSTDEV: `${API_BASE}/app/custdev`,
 
   // Landing page (public)

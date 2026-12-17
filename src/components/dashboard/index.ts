@@ -20,5 +20,5 @@ export { Pagination } from "./pagination";
 export { Sidebar } from "./sidebar";
 export { TagPicker } from "./tag-picker";
 export { TopUpDialog } from "./top-up-dialog";
-export { SupportBotButton } from "./support-bot-button";
-export { SupportBotChat } from "./support-bot-chat";
+export { SupportBotButton } from "./support-bot/support-bot-button";
+export { SupportBotChat } from "./support-bot/support-bot-chat";

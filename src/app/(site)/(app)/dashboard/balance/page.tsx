@@ -8,6 +8,7 @@ import { PageError, PageHead, PageLoading, TopUpDialog } from "@/components/dash
 import { Button, Card } from "@/components/ui";
 import { useBalance, useBillingPlans, useStats } from "@dashboard/hooks";
 import { formatUsd } from "@/lib/utils";
+import { FeedbackBanner } from "../_components/feedback/feedback-banner";
 import { BalanceHero } from "./_components/balance-hero";
 import { LedgerList } from "./_components/ledger-list";
 import { PlanMinutesCard } from "./_components/plan-minutes-card";
@@ -58,6 +59,7 @@ const BalancePage = () => {
           </Button>
         }
       />
+      <FeedbackBanner />
       <div className="grid gap-4 lg:grid-cols-2">
         <BalanceHero
           balanceUsd={balance.balance_usd}

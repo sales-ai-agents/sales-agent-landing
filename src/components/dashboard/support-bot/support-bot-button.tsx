@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { Button } from "@/components/ui";
-import { SupportBotChat } from "@/components/dashboard";
 import Image from "next/image";
+
+import { Button } from "@/components/ui";
+import { SupportBotChat } from "./support-bot-chat";
 
 export const SupportBotButton = () => {
   const [isOpen, setIsOpen] = useState(false);

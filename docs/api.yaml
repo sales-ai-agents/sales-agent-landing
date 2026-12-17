@@ -5396,21 +5396,19 @@ paths:
 
   /app/support-chat:
     post:
-      tags: [support]
-      summary: Чат підтримки в кабінеті
+      tags: [assistant]
+      deprecated: true
+      summary: "Старий чат підтримки — тепер той самий ШІ-помічник (перейдіть на /app/assistant)"
       description: |
-        Ключ OpenAI лишається на сервері й у браузер не потрапляє ніколи.
+        З 16.12.2026 у кабінеті **один** ШІ-помічник — `/app/assistant`. Він і
+        відповідає на питання про сервіс (сторінки, тарифи, номери, ліміти,
+        цифри акаунта), і робить дії. Цей маршрут лишився, щоб старий віджет не
+        зламався до переходу: бере лише **останнє** повідомлення людини з
+        `messages` (історія живе на сервері — та сама розмова, що в
+        `GET /app/assistant`) і віддає відповідь простим текстом (не потоком).
+        Дії, що потребують кнопки, тут підтверджуються словом «так».
 
-        Відповідь іде **потоком звичайного тексту**, не JSON. На фронті це
-        `useChat({ streamProtocol: "text" })` — найпростіший контракт, який
-        не ламається від зміни версії бібліотеки.
-
-        Приймаються обидва формати AI SDK: `content` рядком і `parts` зі
-        шматків. Повідомлення з роллю `system` із браузера **відкидаються** —
-        інакше клієнт перепише асистенту правила.
-
-        Тариф і залишок хвилин підставляються в промпт автоматично, з
-        акаунта — питати їх у фронтенду не треба.
+        Після переходу фронту на `/app/assistant` маршрут приберемо.
       requestBody:
         required: true
         content:
@@ -5421,7 +5419,7 @@ paths:
               properties:
                 messages:
                   type: array
-                  description: історія у форматі AI SDK; беремо останні 20
+                  description: історія у форматі AI SDK; береться лише останнє повідомлення `user`
                   items:
                     type: object
                     properties:
@@ -5436,14 +5434,14 @@ paths:
                             text: { type: string }
       responses:
         "200":
-          description: потік тексту відповіді
+          description: текст відповіді
           content:
             text/plain:
               schema: { type: string }
         "400": { description: "invalid_json або no_messages" }
         "401": { description: не авторизований }
-        "429": { description: "too_many_requests — понад 20 повідомлень за хвилину" }
-        "503": { description: "support_unavailable — ключ не налаштований" }
+        "429":
+          { description: "too_many_requests (понад 20 повідомлень за хвилину) або daily_limit" }
 
   /website/feedback:
     post:
@@ -7089,8 +7087,15 @@ paths:
   /app/assistant:
     get:
       tags: [assistant]
-      summary: Розмова з помічником (для екрана)
+      summary: Розмова з ШІ-помічником (для екрана)
       description: |
+        **Єдиний ШІ-чат кабінету** (з 16.12.2026; `/app/support-chat` —
+        застарілі двері до нього ж). Помічник і відповідає на питання про
+        сервіс — сторінки кабінету, тарифи, як підключити номер, ліміти,
+        цифри акаунта (тариф, хвилини, дзвінки), — і сам робить дії
+        інструментами. У відповідях можуть бути посилання на сторінки кабінету
+        у форматі markdown `[Назва](/dashboard/...)` — показуйте їх посиланнями.
+
         Без `thread_id` — остання розмова (або `thread_id: null`, якщо ще не
         було). Лише повідомлення людини й відповіді помічника, без службових.
         Якщо `pending` не null — покажіть картку з кнопками (див. `POST /app/assistant/confirm`).
@@ -7152,7 +7157,7 @@ paths:
           description: "`thread_not_found`"
           content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
         "429":
-          description: "`daily_limit` — вичерпано повідомлень на сьогодні (`limit`)"
+          description: "`daily_limit` — вичерпано повідомлень на сьогодні (`limit`) · `too_many_requests` — понад 20 повідомлень за хвилину"
           content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
     delete:
       tags: [assistant]
@@ -7207,14 +7212,26 @@ paths:
   /app/custdev:
     get:
       tags: [custdev]
-      summary: Чи показувати банер «Що завадило почати?»
+      summary: Вікно опитування в кабінеті (4 питання + фінал)
       description: |
-        Для банера в кабінеті. `show: true` — з першого дня після реєстрації,
-        поки акаунт жодного разу не платив і не має тарифу, ще не відповідав і
-        не закривав банер останні 7 днів. Лист із тим самим питанням іде
-        пізніше — після пробного періоду (2 дні). Варіанти беріть
-        із відповіді, а не з коду фронту: коди стабільні, підписи можуть
-        змінитись. Те саме питання приходить листом (див. `GET /custdev`).
+        Кожна сторінка вікна — один блок із `survey.steps`, у тому порядку,
+        що прийшов; після останнього — блок `survey.final`. Тексти, варіанти
+        й «ПИТАННЯ N З 4» (`number`/`total`) беріть звідси, а не з коду фронту:
+        коди стабільні, підписи можуть змінитись.
+
+        Типи блоків:
+        * `rating` — кнопки від `min` до `max` (1–5), під ними `min_label` / `max_label`;
+        * `multi` — варіанти `options`, можна кілька. Варіант з `exclusive: true`
+          («Усе зрозуміло») обирається лише сам: позначили його — зніміть інші, і навпаки;
+        * `text` — поле з `placeholder`, `min_length`–`max_length` символів,
+          підказка `note` під полем, кнопка `submit_label`.
+
+        `show: true` — з першого дня після реєстрації, поки акаунт не платив і
+        не має тарифу, анкету ще не надіслано і вікно не закривали останні 7
+        днів. Почату анкету продовжуйте з `next_step` — відповіді вже
+        збережених сторінок лежать в `answers` (для кнопки «Назад»).
+        `status`: `new` · `in_progress` · `review` (надіслано, хвилини ще не
+        нараховано) · `granted` (нараховано).
       responses:
         "200":
           description: OK
@@ -7225,29 +7242,99 @@ paths:
                 properties:
                   ok: { type: boolean }
                   show: { type: boolean }
-                  question: { type: string }
-                  options:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        code:
-                          { type: string, enum: [price, voice, setup, integration, not_now, other] }
-                        label: { type: string }
-                  bonus_minutes:
-                    type: integer
-                    description: Скільки хвилин нарахуємо за 15-хвилинну розмову
+                  status: { type: string, enum: [new, in_progress, review, granted] }
+                  next_step:
+                    { type: string, nullable: true, description: "id сторінки, з якої продовжити" }
+                  answers:
+                    type: object
+                    description: 'Вже збережені відповіді: `{"ease": 4, "pain": ["number"]}`'
+                  survey: { $ref: "#/components/schemas/CustdevSurvey" }
+              example:
+                ok: true
+                show: true
+                status: new
+                next_step: ease
+                answers: {}
+                survey:
+                  id: cabinet-2026-12
+                  bonus_minutes: 20
+                  review_days: 2
+                  steps:
+                    - {
+                        id: ease,
+                        type: rating,
+                        number: 1,
+                        total: 4,
+                        required: true,
+                        title: "Наскільки зручно вам користуватися Calls4U?",
+                        hint: "Оцініть від 1 до 5",
+                        min: 1,
+                        max: 5,
+                        min_label: "Дуже незручно",
+                        max_label: "Дуже зручно",
+                      }
+                    - {
+                        id: pain,
+                        type: multi,
+                        number: 2,
+                        total: 4,
+                        required: true,
+                        title: "Де вам було незручно або незрозуміло?",
+                        hint: "Можна обрати кілька",
+                        options:
+                          [
+                            { code: agent, label: "Створення агента" },
+                            { code: all_clear, label: "Усе зрозуміло", exclusive: true },
+                            { code: other, label: "Інше" },
+                          ],
+                      }
+                    - {
+                        id: missing,
+                        type: multi,
+                        number: 3,
+                        total: 4,
+                        required: true,
+                        title: "Чого вам бракує в Calls4U?",
+                        hint: "Можна обрати кілька",
+                        options: [{ code: crm, label: "Інтеграції з моєю CRM" }],
+                      }
+                    - {
+                        id: fix,
+                        type: text,
+                        number: 4,
+                        total: 4,
+                        required: true,
+                        title: "Що нам виправити в першу чергу?",
+                        hint: "Кілька слів своїми словами. Ми читаємо кожну відповідь",
+                        placeholder: "Наприклад: довго шукав, де підключити номер; …",
+                        min_length: 3,
+                        max_length: 1000,
+                        note: "Ми прочитаємо відповіді й нарахуємо 20 хвилин протягом 2 робочих днів",
+                        submit_label: "Надіслати відгук",
+                      }
+                  final:
+                    badge: "Відгук на перевірці"
+                    title: "Дякуємо за відгук!"
+                    text: "Ми уважно прочитаємо ваші відповіді й нарахуємо 20 хвилин протягом 2 робочих днів. …"
+                    button: "Зрозуміло"
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [custdev]
-      summary: Відповісти на «Що завадило почати?» або закрити банер
+      summary: Зберегти сторінку опитування або закрити вікно
       description: |
-        Один голос на акаунт: повторна відповідь перезаписує попередню.
-        `wants_call: true` разом із `contact` — адмін отримає в Telegram запит
-        на 15-хвилинну розмову й посилання, яким після дзвінка нарахує бонус.
+        «Далі» на кожній сторінці — `{"step": "<id>", "value": …}`: відповідь
+        зберігається одразу. `value`: число для `rating`, масив кодів для
+        `multi`, рядок для `text`. «Назад» і повторна відправка тієї ж
+        сторінки перезаписують її, поки анкету не надіслано. Можна й усе
+        разом: `{"answers": {"ease": 4, "pain": [...], "missing": [...], "fix": "..."}}`.
 
-        Хрестик на банері — `{"dismiss": true}` без `answer`: банер ховається
-        на `snooze_days` днів (7), потім `GET` знову дасть `show: true`.
+        Коли збережено останню сторінку, анкета йде на перевірку: відповідь
+        `status: "review"` і блок `final` — покажіть його. Адмін читає
+        відповіді й нараховує `bonus_minutes` хвилин (за змістовні відповіді),
+        клієнт отримує лист. Надіслану анкету змінити не можна — `409`.
+
+        Хрестик — `{"dismiss": true}`: вікно ховається на `snooze_days` днів
+        (7), збережені сторінки лишаються.
       requestBody:
         required: true
         content:
@@ -7255,11 +7342,18 @@ paths:
             schema:
               type: object
               properties:
-                dismiss: { type: boolean, description: "Закрити банер без відповіді" }
-                answer: { type: string, enum: [price, voice, setup, integration, not_now, other] }
-                comment: { type: string, maxLength: 1000 }
-                wants_call: { type: boolean }
-                contact: { type: string, maxLength: 100, description: Телефон або Telegram }
+                step: { type: string, enum: [ease, pain, missing, fix] }
+                value:
+                  description: "rating — ціле 1–5; multi — масив кодів; text — рядок"
+                  oneOf:
+                    [{ type: integer }, { type: array, items: { type: string } }, { type: string }]
+                answers: { type: object, description: "Кілька сторінок разом" }
+                dismiss: { type: boolean, description: "Закрити вікно без відповіді" }
+            examples:
+              rating: { value: { step: ease, value: 4 } }
+              multi: { value: { step: pain, value: [number, billing] } }
+              text: { value: { step: fix, value: "Довго шукав, де підключити номер" } }
+              close: { value: { dismiss: true } }
       responses:
         "200":
           description: OK
@@ -7269,11 +7363,23 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
+                  status: { type: string, enum: [in_progress, review] }
+                  next_step: { type: string, nullable: true }
+                  answers: { type: object }
+                  final:
+                    $ref: "#/components/schemas/CustdevSurveyFinal"
                   snooze_days: { type: integer, description: "Лише для `dismiss`" }
         "400":
-          description: "`invalid_json` · `bad_answer`"
+          description: |
+            `invalid_json` · `nothing_to_save` · `unknown_step` · `bad_value`
+            (оцінка не 1–5) · `bad_option` (невідомий код) · `exclusive_option`
+            («Усе зрозуміло» разом з іншими) · `required` (порожньо). Поле
+            `step` — на якій сторінці помилка.
           content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: "`already_submitted` — анкету вже надіслано"
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
 
   /custdev:
     get:
@@ -7329,6 +7435,29 @@ paths:
         "403": { description: Недійсний підпис }
         "404": { description: Запис не знайдено }
 
+  /custdev/survey-grant:
+    get:
+      tags: [custdev]
+      summary: Відповіді анкети й кнопка «Нарахувати» (HTML, для адміна)
+      description: |
+        Посилання приходить адміну в Telegram, коли клієнт надіслав опитування
+        з кабінету. GET лише показує відповіді й кнопку — попередній перегляд
+        посилання в месенджері хвилин не нараховує.
+      security: []
+      parameters:
+        - { in: query, name: t, required: true, schema: { type: string } }
+      responses:
+        "200": { description: HTML }
+        "403": { description: Недійсний підпис }
+    post:
+      tags: [custdev]
+      summary: Нарахувати хвилини за опитування — один раз, клієнту лист
+      security: []
+      responses:
+        "200": { description: "HTML: нараховано або вже нараховано раніше" }
+        "403": { description: Недійсний підпис }
+        "404": { description: "Анкету ще не надіслано" }
+
   /admin/custdev:
     get:
       tags: [admin]
@@ -7341,7 +7470,10 @@ paths:
             schema: { type: integer, default: 30, minimum: 1, maximum: 365 },
           }
       responses:
-        "200": { description: "`summary`: invites, answers, counts по варіантах, calls, comments" }
+        "200":
+          {
+            description: "`summary`: invites, answers, counts по варіантах, calls, comments, survey (анкети кабінету: середня оцінка, частота варіантів, скільки чекають перевірки)",
+          }
         "403": { description: forbidden }
         "503": { description: "`admin_api_disabled` — ADMIN_API_TOKEN не задано" }
 
@@ -7912,6 +8044,55 @@ components:
         ok: { type: boolean, const: false }
         error: { type: string, description: стабільний код для коду, не текст для користувача }
 
+    CustdevSurvey:
+      type: object
+      description: Опитування в кабінеті — кожен елемент `steps` є однією сторінкою вікна.
+      properties:
+        id: { type: string }
+        bonus_minutes: { type: integer, description: "Скільки хвилин нарахуємо після перевірки" }
+        review_days: { type: integer, description: "За скільки робочих днів перевіримо" }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [id, type, title, number, total]
+            properties:
+              id: { type: string, enum: [ease, pain, missing, fix] }
+              type: { type: string, enum: [rating, multi, text] }
+              number: { type: integer, description: "ПИТАННЯ number З total" }
+              total: { type: integer }
+              required: { type: boolean }
+              title: { type: string }
+              hint: { type: string }
+              min: { type: integer, description: rating }
+              max: { type: integer, description: rating }
+              min_label: { type: string, description: rating }
+              max_label: { type: string, description: rating }
+              options:
+                type: array
+                description: multi
+                items:
+                  type: object
+                  properties:
+                    code: { type: string }
+                    label: { type: string }
+                    exclusive: { type: boolean, description: "Обирається лише сам" }
+              placeholder: { type: string, description: text }
+              min_length: { type: integer, description: text }
+              max_length: { type: integer, description: text }
+              note: { type: string, description: "text — підказка під полем" }
+              submit_label: { type: string, description: "text — напис на кнопці" }
+        final: { $ref: "#/components/schemas/CustdevSurveyFinal" }
+
+    CustdevSurveyFinal:
+      type: object
+      description: Останній блок вікна — після надісланої анкети.
+      properties:
+        badge: { type: string, example: "Відгук на перевірці" }
+        title: { type: string, example: "Дякуємо за відгук!" }
+        text: { type: string }
+        button: { type: string, example: "Зрозуміло" }
+
     AutoRenew:
       type: object
       description: >
@@ -7990,20 +8171,23 @@ components:
         ai_disclosure_upfront:
           type: boolean
           description: >
-            Оголошувати «я віртуальний помічник» першою фразою, не чекаючи
-            питання. Умовчання — ні: попередження на старті помітно псує
-            розмову. Це НЕ вимикач чесності — на пряме «ви робот?» агент
-            відповідає правдиво завжди, і зняти це неможливо.
+            Завжди `true` (з 16.12.2026). «Я віртуальний помічник» звучить у
+            привітанні КОЖНОГО телефонного дзвінка — так написано в описах для
+            каталогів Claude і ChatGPT, тож вимкнути не можна. `false` у
+            `PATCH /auth/me` нічого не змінює. Покажіть без перемикача
+            (див. `disclosure_always_on`).
         record_notice:
           type: boolean
           description: >
-            Казати «Розмова записується» одразу після першого речення
-            привітання — на вхідних і вихідних цього акаунта. Записи
-            розмов — персональні дані, і повідомити про запис — обов'язок
-            клієнта як їх власника; цей перемикач робить це за нього.
-            Звучить завжди: вписано в текст привітання, а не доручено
-            моделі. Умовчання — ні. Поруч на екрані «Налаштування», біля
-            `ai_disclosure_upfront`.
+            Завжди `true` (з 16.12.2026). «Розмова записується» звучить одразу
+            після першого речення привітання на кожному телефонному дзвінку.
+            `false` у `PATCH /auth/me` нічого не змінює.
+        disclosure_always_on:
+          type: boolean
+          description: >
+            `true` — два попередні поля не перемикаються: на екрані
+            «Налаштування» покажіть їх як увімкнені без перемикача (або
+            приберіть перемикачі).
         recording_retention_days:
           type: integer
           description: >

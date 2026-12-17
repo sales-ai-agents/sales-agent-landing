@@ -8572,19 +8572,17 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Чат підтримки в кабінеті
-         * @description Ключ OpenAI лишається на сервері й у браузер не потрапляє ніколи.
+         * Старий чат підтримки — тепер той самий ШІ-помічник (перейдіть на /app/assistant)
+         * @deprecated
+         * @description З 16.12.2026 у кабінеті **один** ШІ-помічник — `/app/assistant`. Він і
+         *     відповідає на питання про сервіс (сторінки, тарифи, номери, ліміти,
+         *     цифри акаунта), і робить дії. Цей маршрут лишився, щоб старий віджет не
+         *     зламався до переходу: бере лише **останнє** повідомлення людини з
+         *     `messages` (історія живе на сервері — та сама розмова, що в
+         *     `GET /app/assistant`) і віддає відповідь простим текстом (не потоком).
+         *     Дії, що потребують кнопки, тут підтверджуються словом «так».
          *
-         *     Відповідь іде **потоком звичайного тексту**, не JSON. На фронті це
-         *     `useChat({ streamProtocol: "text" })` — найпростіший контракт, який
-         *     не ламається від зміни версії бібліотеки.
-         *
-         *     Приймаються обидва формати AI SDK: `content` рядком і `parts` зі
-         *     шматків. Повідомлення з роллю `system` із браузера **відкидаються** —
-         *     інакше клієнт перепише асистенту правила.
-         *
-         *     Тариф і залишок хвилин підставляються в промпт автоматично, з
-         *     акаунта — питати їх у фронтенду не треба.
+         *     Після переходу фронту на `/app/assistant` маршрут приберемо.
          */
         post: {
             parameters: {
@@ -8596,7 +8594,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @description історія у форматі AI SDK; беремо останні 20 */
+                        /** @description історія у форматі AI SDK; береться лише останнє повідомлення `user` */
                         messages: {
                             /** @enum {string} */
                             role?: "user" | "assistant";
@@ -8611,7 +8609,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description потік тексту відповіді */
+                /** @description текст відповіді */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -8634,15 +8632,8 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description too_many_requests — понад 20 повідомлень за хвилину */
+                /** @description too_many_requests (понад 20 повідомлень за хвилину) або daily_limit */
                 429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description support_unavailable — ключ не налаштований */
-                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -11196,8 +11187,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Розмова з помічником (для екрана)
-         * @description Без `thread_id` — остання розмова (або `thread_id: null`, якщо ще не
+         * Розмова з ШІ-помічником (для екрана)
+         * @description **Єдиний ШІ-чат кабінету** (з 16.12.2026; `/app/support-chat` —
+         *     застарілі двері до нього ж). Помічник і відповідає на питання про
+         *     сервіс — сторінки кабінету, тарифи, як підключити номер, ліміти,
+         *     цифри акаунта (тариф, хвилини, дзвінки), — і сам робить дії
+         *     інструментами. У відповідях можуть бути посилання на сторінки кабінету
+         *     у форматі markdown `[Назва](/dashboard/...)` — показуйте їх посиланнями.
+         *
+         *     Без `thread_id` — остання розмова (або `thread_id: null`, якщо ще не
          *     було). Лише повідомлення людини й відповіді помічника, без службових.
          *     Якщо `pending` не null — покажіть картку з кнопками (див. `POST /app/assistant/confirm`).
          */
@@ -11292,7 +11290,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description `daily_limit` — вичерпано повідомлень на сьогодні (`limit`) */
+                /** @description `daily_limit` — вичерпано повідомлень на сьогодні (`limit`) · `too_many_requests` — понад 20 повідомлень за хвилину */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -11419,13 +11417,25 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Чи показувати банер «Що завадило почати?»
-         * @description Для банера в кабінеті. `show: true` — з першого дня після реєстрації,
-         *     поки акаунт жодного разу не платив і не має тарифу, ще не відповідав і
-         *     не закривав банер останні 7 днів. Лист із тим самим питанням іде
-         *     пізніше — після пробного періоду (2 дні). Варіанти беріть
-         *     із відповіді, а не з коду фронту: коди стабільні, підписи можуть
-         *     змінитись. Те саме питання приходить листом (див. `GET /custdev`).
+         * Вікно опитування в кабінеті (4 питання + фінал)
+         * @description Кожна сторінка вікна — один блок із `survey.steps`, у тому порядку,
+         *     що прийшов; після останнього — блок `survey.final`. Тексти, варіанти
+         *     й «ПИТАННЯ N З 4» (`number`/`total`) беріть звідси, а не з коду фронту:
+         *     коди стабільні, підписи можуть змінитись.
+         *
+         *     Типи блоків:
+         *     * `rating` — кнопки від `min` до `max` (1–5), під ними `min_label` / `max_label`;
+         *     * `multi` — варіанти `options`, можна кілька. Варіант з `exclusive: true`
+         *       («Усе зрозуміло») обирається лише сам: позначили його — зніміть інші, і навпаки;
+         *     * `text` — поле з `placeholder`, `min_length`–`max_length` символів,
+         *       підказка `note` під полем, кнопка `submit_label`.
+         *
+         *     `show: true` — з першого дня після реєстрації, поки акаунт не платив і
+         *     не має тарифу, анкету ще не надіслано і вікно не закривали останні 7
+         *     днів. Почату анкету продовжуйте з `next_step` — відповіді вже
+         *     збережених сторінок лежать в `answers` (для кнопки «Назад»).
+         *     `status`: `new` · `in_progress` · `review` (надіслано, хвилини ще не
+         *     нараховано) · `granted` (нараховано).
          */
         get: {
             parameters: {
@@ -11442,17 +11452,104 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
+                        /**
+                         * @example {
+                         *       "ok": true,
+                         *       "show": true,
+                         *       "status": "new",
+                         *       "next_step": "ease",
+                         *       "answers": {},
+                         *       "survey": {
+                         *         "id": "cabinet-2026-12",
+                         *         "bonus_minutes": 20,
+                         *         "review_days": 2,
+                         *         "steps": [
+                         *           {
+                         *             "id": "ease",
+                         *             "type": "rating",
+                         *             "number": 1,
+                         *             "total": 4,
+                         *             "required": true,
+                         *             "title": "Наскільки зручно вам користуватися Calls4U?",
+                         *             "hint": "Оцініть від 1 до 5",
+                         *             "min": 1,
+                         *             "max": 5,
+                         *             "min_label": "Дуже незручно",
+                         *             "max_label": "Дуже зручно"
+                         *           },
+                         *           {
+                         *             "id": "pain",
+                         *             "type": "multi",
+                         *             "number": 2,
+                         *             "total": 4,
+                         *             "required": true,
+                         *             "title": "Де вам було незручно або незрозуміло?",
+                         *             "hint": "Можна обрати кілька",
+                         *             "options": [
+                         *               {
+                         *                 "code": "agent",
+                         *                 "label": "Створення агента"
+                         *               },
+                         *               {
+                         *                 "code": "all_clear",
+                         *                 "label": "Усе зрозуміло",
+                         *                 "exclusive": true
+                         *               },
+                         *               {
+                         *                 "code": "other",
+                         *                 "label": "Інше"
+                         *               }
+                         *             ]
+                         *           },
+                         *           {
+                         *             "id": "missing",
+                         *             "type": "multi",
+                         *             "number": 3,
+                         *             "total": 4,
+                         *             "required": true,
+                         *             "title": "Чого вам бракує в Calls4U?",
+                         *             "hint": "Можна обрати кілька",
+                         *             "options": [
+                         *               {
+                         *                 "code": "crm",
+                         *                 "label": "Інтеграції з моєю CRM"
+                         *               }
+                         *             ]
+                         *           },
+                         *           {
+                         *             "id": "fix",
+                         *             "type": "text",
+                         *             "number": 4,
+                         *             "total": 4,
+                         *             "required": true,
+                         *             "title": "Що нам виправити в першу чергу?",
+                         *             "hint": "Кілька слів своїми словами. Ми читаємо кожну відповідь",
+                         *             "placeholder": "Наприклад: довго шукав, де підключити номер; …",
+                         *             "min_length": 3,
+                         *             "max_length": 1000,
+                         *             "note": "Ми прочитаємо відповіді й нарахуємо 20 хвилин протягом 2 робочих днів",
+                         *             "submit_label": "Надіслати відгук"
+                         *           }
+                         *         ],
+                         *         "final": {
+                         *           "badge": "Відгук на перевірці",
+                         *           "title": "Дякуємо за відгук!",
+                         *           "text": "Ми уважно прочитаємо ваші відповіді й нарахуємо 20 хвилин протягом 2 робочих днів. …",
+                         *           "button": "Зрозуміло"
+                         *         }
+                         *       }
+                         *     }
+                         */
                         "application/json": {
                             ok?: boolean;
                             show?: boolean;
-                            question?: string;
-                            options?: {
-                                /** @enum {string} */
-                                code?: "price" | "voice" | "setup" | "integration" | "not_now" | "other";
-                                label?: string;
-                            }[];
-                            /** @description Скільки хвилин нарахуємо за 15-хвилинну розмову */
-                            bonus_minutes?: number;
+                            /** @enum {string} */
+                            status?: "new" | "in_progress" | "review" | "granted";
+                            /** @description id сторінки, з якої продовжити */
+                            next_step?: string | null;
+                            /** @description Вже збережені відповіді: `{"ease": 4, "pain": ["number"]}` */
+                            answers?: Record<string, never>;
+                            survey?: components["schemas"]["CustdevSurvey"];
                         };
                     };
                 };
@@ -11461,13 +11558,20 @@ export interface paths {
         };
         put?: never;
         /**
-         * Відповісти на «Що завадило почати?» або закрити банер
-         * @description Один голос на акаунт: повторна відповідь перезаписує попередню.
-         *     `wants_call: true` разом із `contact` — адмін отримає в Telegram запит
-         *     на 15-хвилинну розмову й посилання, яким після дзвінка нарахує бонус.
+         * Зберегти сторінку опитування або закрити вікно
+         * @description «Далі» на кожній сторінці — `{"step": "<id>", "value": …}`: відповідь
+         *     зберігається одразу. `value`: число для `rating`, масив кодів для
+         *     `multi`, рядок для `text`. «Назад» і повторна відправка тієї ж
+         *     сторінки перезаписують її, поки анкету не надіслано. Можна й усе
+         *     разом: `{"answers": {"ease": 4, "pain": [...], "missing": [...], "fix": "..."}}`.
          *
-         *     Хрестик на банері — `{"dismiss": true}` без `answer`: банер ховається
-         *     на `snooze_days` днів (7), потім `GET` знову дасть `show: true`.
+         *     Коли збережено останню сторінку, анкета йде на перевірку: відповідь
+         *     `status: "review"` і блок `final` — покажіть його. Адмін читає
+         *     відповіді й нараховує `bonus_minutes` хвилин (за змістовні відповіді),
+         *     клієнт отримує лист. Надіслану анкету змінити не можна — `409`.
+         *
+         *     Хрестик — `{"dismiss": true}`: вікно ховається на `snooze_days` днів
+         *     (7), збережені сторінки лишаються.
          */
         post: {
             parameters: {
@@ -11479,14 +11583,14 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @description Закрити банер без відповіді */
-                        dismiss?: boolean;
                         /** @enum {string} */
-                        answer?: "price" | "voice" | "setup" | "integration" | "not_now" | "other";
-                        comment?: string;
-                        wants_call?: boolean;
-                        /** @description Телефон або Telegram */
-                        contact?: string;
+                        step?: "ease" | "pain" | "missing" | "fix";
+                        /** @description rating — ціле 1–5; multi — масив кодів; text — рядок */
+                        value?: number | string[] | string;
+                        /** @description Кілька сторінок разом */
+                        answers?: Record<string, never>;
+                        /** @description Закрити вікно без відповіді */
+                        dismiss?: boolean;
                     };
                 };
             };
@@ -11499,12 +11603,22 @@ export interface paths {
                     content: {
                         "application/json": {
                             ok?: boolean;
+                            /** @enum {string} */
+                            status?: "in_progress" | "review";
+                            next_step?: string | null;
+                            answers?: Record<string, never>;
+                            final?: components["schemas"]["CustdevSurveyFinal"];
                             /** @description Лише для `dismiss` */
                             snooze_days?: number;
                         };
                     };
                 };
-                /** @description `invalid_json` · `bad_answer` */
+                /**
+                 * @description `invalid_json` · `nothing_to_save` · `unknown_step` · `bad_value`
+                 *     (оцінка не 1–5) · `bad_option` (невідомий код) · `exclusive_option`
+                 *     («Усе зрозуміло» разом з іншими) · `required` (порожньо). Поле
+                 *     `step` — на якій сторінці помилка.
+                 */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -11514,6 +11628,15 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["Unauthorized"];
+                /** @description `already_submitted` — анкету вже надіслано */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -11703,6 +11826,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/custdev/survey-grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Відповіді анкети й кнопка «Нарахувати» (HTML, для адміна)
+         * @description Посилання приходить адміну в Telegram, коли клієнт надіслав опитування
+         *     з кабінету. GET лише показує відповіді й кнопку — попередній перегляд
+         *     посилання в месенджері хвилин не нараховує.
+         */
+        get: {
+            parameters: {
+                query: {
+                    t: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description HTML */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Недійсний підпис */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Нарахувати хвилини за опитування — один раз, клієнту лист */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description HTML: нараховано або вже нараховано раніше */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Недійсний підпис */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Анкету ще не надіслано */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/custdev": {
         parameters: {
             query?: never;
@@ -11725,7 +11928,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description `summary`: invites, answers, counts по варіантах, calls, comments */
+                /** @description `summary`: invites, answers, counts по варіантах, calls, comments, survey (анкети кабінету: середня оцінка, частота варіантів, скільки чекають перевірки) */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -12164,6 +12367,62 @@ export interface components {
             /** @description стабільний код для коду */
             error?: string;
         };
+        /** @description Опитування в кабінеті — кожен елемент `steps` є однією сторінкою вікна. */
+        CustdevSurvey: {
+            id?: string;
+            /** @description Скільки хвилин нарахуємо після перевірки */
+            bonus_minutes?: number;
+            /** @description За скільки робочих днів перевіримо */
+            review_days?: number;
+            steps?: {
+                /** @enum {string} */
+                id: "ease" | "pain" | "missing" | "fix";
+                /** @enum {string} */
+                type: "rating" | "multi" | "text";
+                /** @description ПИТАННЯ number З total */
+                number: number;
+                total: number;
+                required?: boolean;
+                title: string;
+                hint?: string;
+                /** @description rating */
+                min?: number;
+                /** @description rating */
+                max?: number;
+                /** @description rating */
+                min_label?: string;
+                /** @description rating */
+                max_label?: string;
+                /** @description multi */
+                options?: {
+                    code?: string;
+                    label?: string;
+                    /** @description Обирається лише сам */
+                    exclusive?: boolean;
+                }[];
+                /** @description text */
+                placeholder?: string;
+                /** @description text */
+                min_length?: number;
+                /** @description text */
+                max_length?: number;
+                /** @description text — підказка під полем */
+                note?: string;
+                /** @description text — напис на кнопці */
+                submit_label?: string;
+            }[];
+            final?: components["schemas"]["CustdevSurveyFinal"];
+        };
+        /** @description Останній блок вікна — після надісланої анкети. */
+        CustdevSurveyFinal: {
+            /** @example Відгук на перевірці */
+            badge?: string;
+            /** @example Дякуємо за відгук! */
+            title?: string;
+            text?: string;
+            /** @example Зрозуміло */
+            button?: string;
+        };
         /** @description Стан автопродовження — однакові поля в `plans`, `status`, `payment-method` і відповіді `auto-renew`. Два прапорці, бо вони про різне: `auto_renew` — чого хоче клієнт (кнопка «скасувати» дивиться сюди), `auto_charge` — чи справді спишеться (напис «спишемо … числа» дивиться сюди). */
         AutoRenew: {
             /** @description згода клієнта на автопродовження; за замовчуванням false — дається чекбоксом при оплаті або тумблером у кабінеті */
@@ -12206,10 +12465,12 @@ export interface components {
             agent_language?: "uk" | "ru" | "en";
             /** @description Вимагати згоду контакту перед обдзвоном. Умовчання — так: ст. 14-3 Закону «Про рекламу» вимагає попередньої згоди на масові рекламні дзвінки. Контакти без згоди обдзвін просто пропускає, тож у списку варто показувати, скільки їх. */
             require_consent?: boolean;
-            /** @description Оголошувати «я віртуальний помічник» першою фразою, не чекаючи питання. Умовчання — ні: попередження на старті помітно псує розмову. Це НЕ вимикач чесності — на пряме «ви робот?» агент відповідає правдиво завжди, і зняти це неможливо. */
+            /** @description Завжди `true` (з 16.12.2026). «Я віртуальний помічник» звучить у привітанні КОЖНОГО телефонного дзвінка — так написано в описах для каталогів Claude і ChatGPT, тож вимкнути не можна. `false` у `PATCH /auth/me` нічого не змінює. Покажіть без перемикача (див. `disclosure_always_on`). */
             ai_disclosure_upfront?: boolean;
-            /** @description Казати «Розмова записується» одразу після першого речення привітання — на вхідних і вихідних цього акаунта. Записи розмов — персональні дані, і повідомити про запис — обов'язок клієнта як їх власника; цей перемикач робить це за нього. Звучить завжди: вписано в текст привітання, а не доручено моделі. Умовчання — ні. Поруч на екрані «Налаштування», біля `ai_disclosure_upfront`. */
+            /** @description Завжди `true` (з 16.12.2026). «Розмова записується» звучить одразу після першого речення привітання на кожному телефонному дзвінку. `false` у `PATCH /auth/me` нічого не змінює. */
             record_notice?: boolean;
+            /** @description `true` — два попередні поля не перемикаються: на екрані «Налаштування» покажіть їх як увімкнені без перемикача (або приберіть перемикачі). */
+            disclosure_always_on?: boolean;
             /** @description Скільки днів зберігати записи розмов (аудіо), 0–365, за замовчуванням 90 — як у Політиці конфіденційності. Старші записи стираються щодоби; 0 — не зберігати (стираються наступного дня). Розшифровки й картки лишаються, поки живий акаунт. */
             recording_retention_days?: number;
             /** @description Дзвінки зупинені нами (скарга оператора, розбір інциденту). Кабінет працює, дані доступні, але дзвінки віддають 402 `calls_blocked`. Показуй смугу з причиною, а не мовчазну неробочу кнопку. */
