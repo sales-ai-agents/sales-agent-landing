@@ -1,15 +1,21 @@
 import { Clock } from "lucide-react";
 
-import { FEEDBACK_BONUS_MINUTES } from "@dashboard/feedback-survey";
+import { formatBonusMinutes, formatReviewDays } from "@dashboard/feedback-banner";
 import { FeedbackBannerClose } from "./feedback-banner-close";
 
 const TITLE_ID = "feedback-review-title";
 
 interface FeedbackReviewBannerProps {
+  bonusMinutes: number;
+  reviewDays: number;
   onClose: () => void;
 }
 
-export const FeedbackReviewBanner = ({ onClose }: FeedbackReviewBannerProps) => (
+export const FeedbackReviewBanner = ({
+  bonusMinutes,
+  reviewDays,
+  onClose,
+}: FeedbackReviewBannerProps) => (
   <section
     aria-labelledby={TITLE_ID}
     className="bg-card text-card-foreground relative flex flex-col gap-3.5 rounded-3xl py-4.5 pr-5.5 pl-4.5 lg:flex-row lg:items-center lg:gap-5"
@@ -22,8 +28,8 @@ export const FeedbackReviewBanner = ({ onClose }: FeedbackReviewBannerProps) => 
         Відгук на перевірці
       </h2>
       <p className="text-muted-foreground text-sm">
-        Ми прочитаємо ваші відповіді й нарахуємо {FEEDBACK_BONUS_MINUTES} хвилин протягом 1 робочого
-        дня. Щойно хвилини будуть на тарифі, напишемо вам на пошту
+        Ми прочитаємо ваші відповіді й нарахуємо {formatBonusMinutes(bonusMinutes)} протягом{" "}
+        {formatReviewDays(reviewDays)}. Щойно хвилини будуть на тарифі, напишемо вам на пошту
       </p>
     </div>
     <FeedbackBannerClose tone="surface" onClick={onClose} />

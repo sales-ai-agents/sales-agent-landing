@@ -1,60 +1,38 @@
-import type { UseFormSetValue } from "react-hook-form";
-
-import {
-  FRICTION_CODES,
-  FRICTION_EXCLUSIVE_CODE,
-  FRICTION_LABELS,
-  MISSING_CODES,
-  MISSING_LABELS,
-  type FeedbackSurveyValues,
-  type SurveyQuestion,
-} from "@dashboard/feedback-survey";
+import type { CustdevAnswerValue, CustdevStep } from "@dashboard/types";
 import { FeedbackSurveyCommentStep } from "./feedback-survey-comment-step";
 import { FeedbackSurveyOptionsStep } from "./feedback-survey-options-step";
 import { FeedbackSurveyRatingStep } from "./feedback-survey-rating-step";
 
 interface FeedbackSurveyStepProps {
-  question: SurveyQuestion;
-  values: FeedbackSurveyValues;
-  setValue: UseFormSetValue<FeedbackSurveyValues>;
+  step: CustdevStep;
+  value: CustdevAnswerValue | undefined;
+  onChange: (value: CustdevAnswerValue) => void;
 }
 
-export const FeedbackSurveyStep = ({ question, values, setValue }: FeedbackSurveyStepProps) => {
-  switch (question.field) {
+export const FeedbackSurveyStep = ({ step, value, onChange }: FeedbackSurveyStepProps) => {
+  switch (step.type) {
     case "rating":
       return (
         <FeedbackSurveyRatingStep
-          value={values.rating}
-          onChange={(rating) => setValue("rating", rating)}
+          step={step}
+          value={typeof value === "number" ? value : null}
+          onChange={onChange}
         />
       );
-    case "friction":
+    case "multi":
       return (
         <FeedbackSurveyOptionsStep
-          legend={question.title}
-          codes={FRICTION_CODES}
-          labels={FRICTION_LABELS}
-          value={values.friction}
-          exclusiveCode={FRICTION_EXCLUSIVE_CODE}
-          onChange={(next) => setValue("friction", next)}
+          step={step}
+          value={Array.isArray(value) ? value : []}
+          onChange={onChange}
         />
       );
-    case "missing":
-      return (
-        <FeedbackSurveyOptionsStep
-          legend={question.title}
-          codes={MISSING_CODES}
-          labels={MISSING_LABELS}
-          value={values.missing}
-          onChange={(next) => setValue("missing", next)}
-        />
-      );
-    case "comment":
+    case "text":
       return (
         <FeedbackSurveyCommentStep
-          label={question.title}
-          value={values.comment}
-          onChange={(comment) => setValue("comment", comment)}
+          step={step}
+          value={typeof value === "string" ? value : ""}
+          onChange={onChange}
         />
       );
   }

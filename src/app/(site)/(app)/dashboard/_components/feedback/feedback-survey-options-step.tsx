@@ -1,33 +1,28 @@
 import { Checkbox } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { toggleSurveyOption } from "@dashboard/feedback-survey";
+import { toggleOption } from "@dashboard/feedback-survey";
+import type { CustdevMultiStep } from "@dashboard/types";
 
-interface FeedbackSurveyOptionsStepProps<TCode extends string> {
-  legend: string;
-  codes: readonly TCode[];
-  labels: Record<TCode, string>;
-  value: readonly TCode[];
-  onChange: (next: TCode[]) => void;
-  exclusiveCode?: TCode;
+interface FeedbackSurveyOptionsStepProps {
+  step: CustdevMultiStep;
+  value: string[];
+  onChange: (codes: string[]) => void;
 }
 
-export const FeedbackSurveyOptionsStep = <TCode extends string>({
-  legend,
-  codes,
-  labels,
+export const FeedbackSurveyOptionsStep = ({
+  step,
   value,
   onChange,
-  exclusiveCode,
-}: FeedbackSurveyOptionsStepProps<TCode>) => (
+}: FeedbackSurveyOptionsStepProps) => (
   <fieldset className="grid gap-2 sm:grid-cols-2">
-    <legend className="sr-only">{legend}</legend>
-    {codes.map((code, index) => {
-      const isChecked = value.includes(code);
-      const isLastOdd = codes.length % 2 === 1 && index === codes.length - 1;
+    <legend className="sr-only">{step.title}</legend>
+    {step.options.map((option, index) => {
+      const isChecked = value.includes(option.code);
+      const isLastOdd = step.options.length % 2 === 1 && index === step.options.length - 1;
 
       return (
         <label
-          key={code}
+          key={option.code}
           className={cn(
             "border-border flex cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] p-3.5 text-sm font-medium transition-colors",
             isChecked ? "border-primary bg-primary/10" : "hover:border-primary/50",
@@ -36,10 +31,10 @@ export const FeedbackSurveyOptionsStep = <TCode extends string>({
         >
           <Checkbox
             checked={isChecked}
-            onCheckedChange={() => onChange(toggleSurveyOption(value, code, exclusiveCode))}
+            onCheckedChange={() => onChange(toggleOption(value, option, step.options))}
             className="size-5 rounded-md"
           />
-          {labels[code]}
+          {option.label}
         </label>
       );
     })}

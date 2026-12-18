@@ -109,7 +109,7 @@ export {
 export { useNotifications, useUpdateNotifications } from "./use-notifications";
 export { useAlerts, useMarkAlertsSeen } from "./use-alerts";
 export { useAuditLog } from "./use-audit";
-export { useCustdevBanner, useSubmitCustdev, useDismissCustdev } from "./use-custdev";
+export { useCustdevBanner, useSaveCustdevStep, useDismissCustdev } from "./use-custdev";
 export {
   useAssistantConversation,
   useIsAssistantBusy,

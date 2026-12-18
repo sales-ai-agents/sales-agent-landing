@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useFeedbackBannerStore } from "@/lib/stores/feedback-banner-store";
 import { useCustdevBanner } from "@dashboard/hooks";
 import { FeedbackPromoBanner } from "./feedback-promo-banner";
 import { FeedbackReviewBanner } from "./feedback-review-banner";
@@ -10,20 +11,35 @@ import { FeedbackSurveyDialog } from "./feedback-survey-dialog";
 export const FeedbackBanner = () => {
   const { data: custdev } = useCustdevBanner();
   const [isSurveyOpen, setIsSurveyOpen] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isReviewClosed, setIsReviewClosed] = useState(false);
+  const isReviewClosed = useFeedbackBannerStore((state) => state.isReviewClosed);
+  const closeReview = useFeedbackBannerStore((state) => state.closeReview);
 
-  const isPromoVisible = !isSubmitted && custdev?.show === true;
-  const isReviewVisible = isSubmitted && !isReviewClosed;
+  if (!custdev) return null;
+
+  const { survey, status } = custdev;
+  const isReviewVisible = status === "review" && !isReviewClosed;
 
   return (
     <>
-      {isPromoVisible && <FeedbackPromoBanner onLeaveFeedback={() => setIsSurveyOpen(true)} />}
-      {isReviewVisible && <FeedbackReviewBanner onClose={() => setIsReviewClosed(true)} />}
+      {custdev.show && (
+        <FeedbackPromoBanner
+          bonusMinutes={survey.bonus_minutes}
+          onLeaveFeedback={() => setIsSurveyOpen(true)}
+        />
+      )}
+      {isReviewVisible && (
+        <FeedbackReviewBanner
+          bonusMinutes={survey.bonus_minutes}
+          reviewDays={survey.review_days}
+          onClose={closeReview}
+        />
+      )}
       <FeedbackSurveyDialog
         open={isSurveyOpen}
         onOpenChange={setIsSurveyOpen}
-        onSubmitted={() => setIsSubmitted(true)}
+        survey={survey}
+        nextStep={custdev.next_step}
+        savedAnswers={custdev.answers}
       />
     </>
   );

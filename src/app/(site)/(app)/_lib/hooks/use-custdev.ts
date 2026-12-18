@@ -6,11 +6,12 @@ import type {
   CustdevBannerResponse,
   DismissCustdevParams,
   DismissCustdevResponse,
-  SubmitCustdevParams,
-  SubmitCustdevResponse,
+  SaveCustdevStepParams,
+  SaveCustdevStepResponse,
 } from "@dashboard/types";
 
 const CUSTDEV_QUERY_KEY = ["custdev"] as const;
+const ALREADY_SUBMITTED_CODE = "already_submitted";
 const DISMISS_PARAMS: DismissCustdevParams = { dismiss: true };
 
 export const useCustdevBanner = () => {
@@ -20,15 +21,22 @@ export const useCustdevBanner = () => {
   });
 };
 
-export const useSubmitCustdev = () => {
+export const useSaveCustdevStep = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<SubmitCustdevResponse, ApiError, SubmitCustdevParams>({
-    mutationFn: (params) => apiPost<SubmitCustdevResponse>(API_ENDPOINTS.APP_CUSTDEV, params),
-    onSuccess: () => {
+  return useMutation<SaveCustdevStepResponse, ApiError, SaveCustdevStepParams>({
+    mutationFn: (params) => apiPost<SaveCustdevStepResponse>(API_ENDPOINTS.APP_CUSTDEV, params),
+    onSuccess: ({ status, next_step, answers }) => {
       queryClient.setQueryData<CustdevBannerResponse>(CUSTDEV_QUERY_KEY, (previous) =>
-        previous ? { ...previous, show: false } : previous
+        previous
+          ? { ...previous, status, next_step, answers, show: previous.show && status !== "review" }
+          : previous
       );
+    },
+    onError: (error) => {
+      if (error.code === ALREADY_SUBMITTED_CODE) {
+        queryClient.invalidateQueries({ queryKey: CUSTDEV_QUERY_KEY });
+      }
     },
   });
 };

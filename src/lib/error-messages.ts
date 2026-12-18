@@ -225,8 +225,14 @@ export const CONTACTS_IMPORT_ERROR_MESSAGES: ErrorMessageMap = {
 };
 
 export const CUSTDEV_ERROR_MESSAGES: ErrorMessageMap = {
-  bad_answer: "Перевірте відповіді й спробуйте ще раз.",
   invalid_json: "Некоректні дані запиту.",
+  nothing_to_save: "Немає що зберігати. Дайте відповідь на питання.",
+  unknown_step: "Це питання більше не доступне. Оновіть сторінку.",
+  bad_value: "Перевірте відповідь і спробуйте ще раз.",
+  bad_option: "Один із варіантів більше не доступний. Оновіть сторінку.",
+  exclusive_option: "Цей варіант не можна поєднувати з іншими.",
+  required: "Дайте відповідь на питання, щоб продовжити.",
+  already_submitted: "Відгук уже надіслано.",
 };
 
 export const ASSISTANT_ERROR_MESSAGES: ErrorMessageMap = {

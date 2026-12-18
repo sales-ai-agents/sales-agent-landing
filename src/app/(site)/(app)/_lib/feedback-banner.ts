@@ -1,3 +1,5 @@
+import { pluralizeUk } from "@/lib/utils";
+
 export type FeedbackPromoStage = "create_agent" | "test_call" | "leave_feedback";
 export type FeedbackStepState = "done" | "current" | "upcoming";
 
@@ -58,3 +60,9 @@ export const resolveFeedbackStepState = (
   if (stepIndex < currentIndex) return "done";
   return stepIndex === currentIndex ? "current" : "upcoming";
 };
+
+export const formatBonusMinutes = (minutes: number): string =>
+  `${minutes} ${pluralizeUk(minutes, ["хвилину", "хвилини", "хвилин"])}`;
+
+export const formatReviewDays = (days: number): string =>
+  `${days} ${pluralizeUk(days, ["робочого дня", "робочих днів", "робочих днів"])}`;
