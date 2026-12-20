@@ -444,6 +444,71 @@
   font-size: 17px;
   line-height: 1.55;
 }
+.c4u .prose .call-card {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin: 30px 0 36px;
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 24px;
+  background: var(--blue);
+  color: #fff;
+}
+.c4u .prose .call-card .mono {
+  color: rgba(255, 255, 255, 0.7);
+}
+.c4u .prose .call-card .call-card-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-family: var(--f-display);
+  font-weight: var(--d-weight);
+  letter-spacing: var(--d-track2);
+  font-variation-settings: var(--d-vs);
+  font-size: calc(clamp(34px, 4.4vw, 60px) * var(--d-scale2));
+  line-height: 1;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.c4u .prose .call-card .call-card-number:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.c4u .prose .call-card .call-card-number svg {
+  width: 0.72em;
+  height: 0.72em;
+  flex: none;
+}
+.c4u .prose .call-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.c4u .prose .post-faq {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 30px;
+}
+.c4u .prose .post-faq-item {
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 20px 22px;
+}
+.c4u .prose .post-faq-item h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.c4u .prose .post-faq-item p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+}
 .c4u .art-cta {
   margin-top: 56px;
   background: var(--ink);

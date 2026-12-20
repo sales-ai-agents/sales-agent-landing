@@ -26,6 +26,21 @@ export interface DialogLine {
   readonly text: string;
 }
 
+export type DialogSpeakers = Readonly<Record<DialogSpeaker, string>>;
+
+export interface FaqEntry {
+  readonly question: string;
+  readonly answer: string;
+}
+
+export interface CallBlock {
+  readonly type: "call";
+  readonly label: string;
+  readonly phone: string;
+  readonly display: string;
+  readonly text: string;
+}
+
 export type PostBlock =
   | { readonly type: "lead"; readonly text: string }
   | { readonly type: "heading"; readonly text: string }
@@ -34,7 +49,13 @@ export type PostBlock =
   | { readonly type: "quote"; readonly text: string }
   | { readonly type: "formula"; readonly text: string }
   | { readonly type: "note"; readonly text: string }
-  | { readonly type: "dialog"; readonly lines: readonly DialogLine[] };
+  | {
+      readonly type: "dialog";
+      readonly lines: readonly DialogLine[];
+      readonly speakers?: DialogSpeakers;
+    }
+  | CallBlock
+  | { readonly type: "faq"; readonly items: readonly FaqEntry[] };
 
 export interface BlogPostSummary {
   readonly slug: string;

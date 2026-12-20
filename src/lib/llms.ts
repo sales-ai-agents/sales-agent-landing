@@ -29,7 +29,13 @@ const blockToMarkdown = (block: PostBlock, locale: Locale): string => {
     case "formula":
       return `\`${block.text}\``;
     case "dialog":
-      return block.lines.map((line) => `- ${speakers[line.speaker]}: ${line.text}`).join("\n");
+      return block.lines
+        .map((line) => `- ${(block.speakers ?? speakers)[line.speaker]}: ${line.text}`)
+        .join("\n");
+    case "call":
+      return `**${block.label}: [${block.display}](tel:${block.phone})**. ${block.text}`;
+    case "faq":
+      return block.items.map((item) => `#### ${item.question}\n${item.answer}`).join("\n\n");
   }
 };
 

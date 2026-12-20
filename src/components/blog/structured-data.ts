@@ -1,7 +1,7 @@
 import { getLandingCopy } from "@/components/landing/copy";
 import { CLAUDE_PAGE_UPDATED_AT } from "@/content/blog/claude";
 import type { ClaudePage } from "@/content/blog/claude/types";
-import type { BlogPost, BlogPostSummary } from "@/content/blog/types";
+import type { BlogPost, BlogPostSummary, FaqEntry, PostBlock } from "@/content/blog/types";
 import type { Locale } from "@/lib/i18n/config";
 import { blogUrl, claudeUrl, homeUrl, postUrl } from "@/lib/i18n/paths";
 import { isoDate } from "@/lib/seo";
@@ -15,16 +15,43 @@ import {
 
 const OG_IMAGE_URL = `${SITE_URL}${SITE_OG_IMAGE}`;
 
-const countWords = (post: BlogPost): number =>
-  post.blocks
-    .flatMap((block) => {
-      if (block.type === "list") return block.items;
-      if (block.type === "dialog") return block.lines.map((line) => line.text);
+const getBlockTexts = (block: PostBlock): readonly string[] => {
+  switch (block.type) {
+    case "list":
+      return block.items;
+    case "dialog":
+      return block.lines.map((line) => line.text);
+    case "call":
+      return [block.label, block.display, block.text];
+    case "faq":
+      return block.items.flatMap((item) => [item.question, item.answer]);
+    default:
       return [block.text];
-    })
-    .join(" ")
-    .split(/\s+/)
-    .filter(Boolean).length;
+  }
+};
+
+const countWords = (post: BlogPost): number =>
+  post.blocks.flatMap(getBlockTexts).join(" ").split(/\s+/).filter(Boolean).length;
+
+const getFaqEntries = (post: BlogPost): readonly FaqEntry[] =>
+  post.blocks.flatMap((block) => (block.type === "faq" ? block.items : []));
+
+const buildFaqNodes = (url: string, locale: Locale, entries: readonly FaqEntry[]): object[] => {
+  if (entries.length === 0) return [];
+  return [
+    {
+      "@type": "FAQPage",
+      "@id": `${url}#faq`,
+      isPartOf: { "@id": `${url}#webpage` },
+      inLanguage: locale,
+      mainEntity: entries.map((entry) => ({
+        "@type": "Question",
+        name: entry.question,
+        acceptedAnswer: { "@type": "Answer", text: entry.answer },
+      })),
+    },
+  ];
+};
 
 export const buildPostGraph = (locale: Locale, post: BlogPost): object => {
   const copy = getLandingCopy(locale);
@@ -71,6 +98,7 @@ export const buildPostGraph = (locale: Locale, post: BlogPost): object => {
       { name: copy.blog.index.heading, url: blogPageUrl },
       { name: post.title, url },
     ]),
+    ...buildFaqNodes(url, locale, getFaqEntries(post)),
   ]);
 };
 

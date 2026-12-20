@@ -1,5 +1,7 @@
 import { Fragment } from "react";
-import type { PostBlock } from "@/content/blog/types";
+import { CallCard } from "@/components/blog/call-card";
+import { PostFaq } from "@/components/blog/post-faq";
+import type { DialogSpeakers, PostBlock } from "@/content/blog/types";
 import { NoWrapAiTerms } from "@/components/landing/typography";
 
 export const getHeadingId = (position: number): string => `section-${position}`;
@@ -9,12 +11,7 @@ export const getHeadings = (blocks: readonly PostBlock[]): { id: string; label: 
     .filter((block) => block.type === "heading")
     .map((block, index) => ({ id: getHeadingId(index + 1), label: block.text }));
 
-interface Speakers {
-  readonly agent: string;
-  readonly client: string;
-}
-
-function renderBlock(block: PostBlock, headingPosition: number, speakers: Speakers) {
+function renderBlock(block: PostBlock, headingPosition: number, speakers: DialogSpeakers) {
   switch (block.type) {
     case "lead":
       return <p className="lead-p">{block.text}</p>;
@@ -48,12 +45,23 @@ function renderBlock(block: PostBlock, headingPosition: number, speakers: Speake
               key={`${line.speaker}-${line.text}`}
               className={`msg ${line.speaker === "agent" ? "a" : "c"}`}
             >
-              <small>{speakers[line.speaker]}</small>
+              <small>{(block.speakers ?? speakers)[line.speaker]}</small>
               {line.text}
             </div>
           ))}
         </div>
       );
+    case "call":
+      return (
+        <CallCard
+          label={block.label}
+          phone={block.phone}
+          display={block.display}
+          text={block.text}
+        />
+      );
+    case "faq":
+      return <PostFaq items={block.items} />;
   }
 }
 
@@ -66,7 +74,7 @@ const countHeadingsUpTo = (blocks: readonly PostBlock[]): number[] =>
 
 interface ArticleBodyProps {
   blocks: readonly PostBlock[];
-  speakers: Speakers;
+  speakers: DialogSpeakers;
 }
 
 export function ArticleBody({ blocks, speakers }: ArticleBodyProps) {
