@@ -5,7 +5,6 @@
     "title": "Overview",
     "description": "How your AI agents are performing"
   },
-  "exportFiltered": "Export filtered calls",
   "filters": {
     "period": "Period",
     "allAgents": "All agents",

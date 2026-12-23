@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { GoogleAnalytics } from "@/components/google-analytics";
+import { GoogleAnalytics } from "@/app/google-analytics";
 import { getClientCopy } from "@/components/landing/copy";
 import { LandingCopyProvider } from "@/components/landing/copy/provider";
 import { LANDING_FONT_CLASSES } from "@/components/landing/fonts";

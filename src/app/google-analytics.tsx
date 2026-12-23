@@ -1,5 +1,6 @@
 import Script from "next/script";
 import { CookieConsentBanner } from "@/components/cookie-consent/cookie-consent-banner";
+import { ServerHtmlOnly } from "@/components/server-html-only";
 import { buildConsentScript } from "@/lib/cookie-consent";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 
@@ -22,11 +23,13 @@ export function GoogleAnalytics({
 
   return (
     <>
-      <Script
-        id="google-analytics-consent"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{ __html: buildConsentScript() }}
-      />
+      <ServerHtmlOnly>
+        <Script
+          id="google-analytics-consent"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: buildConsentScript() }}
+        />
+      </ServerHtmlOnly>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy={strategy} />
       <Script
         id="google-analytics"

@@ -5,7 +5,6 @@
     "title": "Огляд",
     "description": "Статистика роботи ваших ШІ-агентів"
   },
-  "exportFiltered": "Експорт за фільтром",
   "filters": {
     "period": "Період",
     "allAgents": "Усі агенти",

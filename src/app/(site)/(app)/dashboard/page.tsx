@@ -2,10 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { subDays } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 
-import { Clock, Phone, Target, Upload } from "lucide-react";
+import { Clock, Phone, Target } from "lucide-react";
 import {
   PageError,
   PageHead,
@@ -14,13 +13,11 @@ import {
   SectionCard,
   StatCard,
 } from "@/components/dashboard";
-import { Button, buttonVariants } from "@/components/ui";
+import { buttonVariants } from "@/components/ui";
 import { useAgents, useBalance, useCallLogs, useStats } from "@dashboard/hooks";
-import { apiUrl } from "@/lib/api-config";
 import { useFormatters } from "@/lib/hooks";
 import { LOCALE_META } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
-import { toDateString } from "./call-logs/_lib/utils";
 import { ActivityCard } from "./_components/activity-card";
 import { AgentEfficiencyRow } from "./_components/agent-efficiency-row";
 import { FeedbackBanner } from "./_components/feedback/feedback-banner";
@@ -80,29 +77,9 @@ const DashboardPage = () => {
   const previousLabel = t("stats.previousPeriod", { count: days });
   const averageCost = data.avg_call_usd === null ? EMPTY_VALUE : format.usd(data.avg_call_usd);
 
-  const handleExport = (): void => {
-    const exportUrl = apiUrl.callsExport({
-      date_from: toDateString(subDays(new Date(), days - 1)),
-      date_to: toDateString(new Date()),
-      ...(agentId && { agent_id: agentId }),
-      ...(numberId && { number_id: numberId }),
-    });
-    window.open(exportUrl, "_blank", "noopener,noreferrer");
-  };
-
   return (
     <div className="flex flex-col gap-6">
-      <PageHead
-        word={t("head.word")}
-        title={t("head.title")}
-        description={t("head.description")}
-        actions={
-          <Button variant="outline" onClick={handleExport}>
-            <Upload aria-hidden="true" />
-            {t("exportFiltered")}
-          </Button>
-        }
-      />
+      <PageHead word={t("head.word")} title={t("head.title")} description={t("head.description")} />
       <FeedbackBanner />
       <OverviewFilters value={filters} onChange={setFilters} />
       <div id="onboarding-stats-cards" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

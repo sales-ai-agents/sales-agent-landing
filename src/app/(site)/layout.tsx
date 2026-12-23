@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Providers } from "@/app/providers";
 import { Toaster } from "@/components/ui";
-import { GoogleAnalytics } from "@/components/google-analytics";
+import { GoogleAnalytics } from "@/app/google-analytics";
 import { pickMessages } from "@/lib/i18n/pick-messages";
 import { buildOgImage, NOINDEX_ROBOTS } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
