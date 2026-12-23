@@ -169,7 +169,11 @@ export const VoiceAgentsView = () => {
         title={t("voiceList.empty.title")}
         description={<p>{t("voiceList.empty.description")}</p>}
         action={
-          <Link className={buttonVariants()} href="/dashboard/agents/create">
+          <Link
+            data-tour="createAgent"
+            className={buttonVariants()}
+            href="/dashboard/agents/create"
+          >
             <Plus aria-hidden="true" />
             {t("voiceList.createAgent")}
           </Link>
@@ -224,6 +228,7 @@ export const VoiceAgentsView = () => {
           href="/dashboard/agents/create"
           title={t("voiceList.createAgent")}
           description={t("voiceList.createCardDescription")}
+          data-tour="createAgent"
         />
       </div>
       <p className="text-muted-foreground text-sm">

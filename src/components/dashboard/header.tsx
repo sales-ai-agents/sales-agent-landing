@@ -16,7 +16,7 @@ export const DashboardHeader = () => {
       <BalancePill />
       <AlertsBell />
       <Link
-        id="onboarding-create-agent-btn"
+        data-tour="newAgent"
         className={buttonVariants({ size: "default" })}
         href="/dashboard/agents/create"
       >

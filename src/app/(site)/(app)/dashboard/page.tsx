@@ -82,7 +82,7 @@ const DashboardPage = () => {
       <PageHead word={t("head.word")} title={t("head.title")} description={t("head.description")} />
       <FeedbackBanner />
       <OverviewFilters value={filters} onChange={setFilters} />
-      <div id="onboarding-stats-cards" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div data-tour="stats" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MinutesTile stats={data} balance={balance} />
         <StatCard
           icon={Phone}

@@ -10,7 +10,7 @@ import {
   PageError,
   SupportBotButton,
 } from "@/components/dashboard";
-import { OnboardingWrapper } from "@/components/dashboard/onboarding";
+import { OnboardingTour } from "@/components/dashboard/onboarding";
 import { useLocaleSync, useRequireAuth } from "@/lib/hooks";
 import { PendingPaymentBanner } from "./dashboard/_components/pending-payment-banner";
 
@@ -30,19 +30,18 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
   if (!isAuthenticated) return <PageError error={error} onRetry={() => refetch()} />;
 
   return (
-    <OnboardingWrapper>
-      <div className="bg-ground text-foreground flex min-h-screen">
-        <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <DashboardHeader />
-          <main className="flex flex-1 flex-col gap-6 px-4 pb-10">
-            <PendingPaymentBanner />
-            {children}
-          </main>
-        </div>
-        <SupportBotButton />
+    <div className="bg-ground text-foreground flex min-h-screen">
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <DashboardHeader />
+        <main className="flex flex-1 flex-col gap-6 px-4 pb-10">
+          <PendingPaymentBanner />
+          {children}
+        </main>
       </div>
-    </OnboardingWrapper>
+      <SupportBotButton />
+      <OnboardingTour />
+    </div>
   );
 };
 

@@ -1,23 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useId, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
-import Image from "next/image";
-
-import { Button } from "@/components/ui";
+import { HelpButton } from "../onboarding/help-button";
 import { SupportBotChat } from "./support-bot-chat";
 
 export const SupportBotButton = () => {
   const t = useTranslations("assistant.button");
   const [isOpen, setIsOpen] = useState(false);
+  const chatId = useId();
 
   return (
-    <div id="onboarding-support-btn" className="fixed right-3 -bottom-4 z-50">
+    <>
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            id={chatId}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -27,29 +27,12 @@ export const SupportBotButton = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <Button
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="h-20 w-20 hover:bg-transparent"
-        size="icon"
-        variant="ghost"
-        aria-label={isOpen ? t("close") : t("open")}
-      >
-        <motion.div
-          className="pointer-events-none relative z-10 -mr-2 shrink-0"
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Image
-            src="/image/support-agent.svg"
-            alt={t("imageAlt")}
-            width={80}
-            height={80}
-            className="h-20 w-20"
-            priority
-          />
-        </motion.div>
-      </Button>
-    </div>
+      <HelpButton
+        label={t("label")}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? chatId : undefined}
+        onClick={() => setIsOpen((open) => !open)}
+      />
+    </>
   );
 };

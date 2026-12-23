@@ -1,24 +1,103 @@
 {
+  "card": {
+    "progress": "Step {current} of {total}",
+    "skip": "Skip tour"
+  },
   "steps": {
     "welcome": {
-      "title": "Welcome to Calls4U!",
-      "content": "This is your dashboard. Here you can see your overall call stats and how your AI agents are performing. Let's take a quick tour."
+      "title": "Hi! You can set us up through Claude or through the chat",
+      "text": "The easiest way is Claude: you tell it about your business, and it sets up the agent for you",
+      "note": "And here in the chat I'll answer questions about the dashboard and show you where everything is",
+      "points": {
+        "connect": {
+          "title": "Connect Calls4U to Claude",
+          "text": "Integrations → Claude, 2 minutes. Works in Claude chat and in Claude Code"
+        },
+        "describe": {
+          "title": "Tell it about your business",
+          "text": "What you do, services and prices, opening hours, how to talk to customers. You can just share a link to your website"
+        },
+        "setup": {
+          "title": "Claude sets up the agent",
+          "text": "Voice, script, call goal and number. Then it calls you for a test"
+        },
+        "confirm": {
+          "title": "You confirm the launch",
+          "text": "The agent won't go live without your “yes”"
+        }
+      }
     },
-    "navigation": {
-      "title": "Navigation",
-      "content": "The sidebar is your main way around. Here you'll find every section: dashboard, agents, contacts, call log and settings."
-    },
-    "createAgent": {
-      "title": "Create your first agent",
-      "content": "Click this button to create an AI agent that makes calls for you. It only takes a few minutes!"
+    "integrations": {
+      "title": "How to connect Claude",
+      "text": "Integrations → the Claude card. Copy the address, paste it into Claude, and in 2 minutes it works with your dashboard"
     },
     "stats": {
-      "title": "Call stats",
-      "content": "Here you can see the key metrics: total calls, successful and missed. After your first call, the data will start updating automatically."
+      "title": "Key numbers",
+      "text": "Plan minutes, calls, time saved and goals reached for the selected period"
+    },
+    "agents": {
+      "title": "Agents",
+      "text": "An agent calls and answers your customers for you. Let's go in here"
+    },
+    "createAgent": {
+      "title": "This is where you create an agent",
+      "text": "Pick a voice, a call goal and a number, and at the end the agent calls you for a test. Or ask Claude, and it will do it all for you"
+    },
+    "newAgent": {
+      "title": "Or up here",
+      "text": "The “New agent” button is on every page of the dashboard"
+    },
+    "contacts": {
+      "title": "Contacts",
+      "text": "The customers your agent calls. Upload a file or connect your CRM"
+    },
+    "callLogs": {
+      "title": "Calls",
+      "text": "A recording and transcript of every conversation, its result and the CRM sync status"
+    },
+    "numbers": {
+      "title": "Numbers",
+      "text": "The numbers your agent calls from and takes calls on"
+    },
+    "help": {
+      "title": "I'm always here",
+      "text": "The blue button in the bottom right opens a chat with me. Ask anything about the dashboard"
     }
   },
-  "card": {
-    "imageAlt": "AI assistant agent",
-    "skipTour": "Skip tour"
+  "chips": {
+    "claudeChat": "Claude chat",
+    "claudeCode": "Claude Code",
+    "minutes": "Minutes",
+    "calls": "Calls",
+    "goals": "Goals"
+  },
+  "snake": {
+    "label": "Assistant snake",
+    "lines": {
+      "welcome": { "say": "Sss… hi! I live here" },
+      "integrations": { "say": "Right here, in the menu", "tip": "Next up: your first minutes" },
+      "stats": { "say": "Nom! 20 minutes are yours", "tip": "Want to see an agent?" },
+      "agents": { "say": "Mm… a warm button", "tip": "Try pressing it" },
+      "createAgent": { "say": "Hello? Agent speaking", "tip": "I'll hide now. Can you find me?" },
+      "newAgent": { "say": "Peekaboo! Up here", "tip": "And who's going to call?" },
+      "contacts": { "say": "Sss… so many people", "tip": "Shall we listen to the calls?" },
+      "callLogs": { "say": "Shh, I'm listening", "tip": "Almost there, then the finale" },
+      "numbers": { "say": "Zzz… wake me up", "tip": "Zzz… give me a tap" },
+      "help": { "say": "And this is where I live", "tip": "Now it's your turn" }
+    },
+    "chatter": {
+      "pet": "Pet me, I don't bite",
+      "vanish": "I can disappear, too",
+      "next": "Press “Next” and you'll see"
+    },
+    "reactions": {
+      "hiss": "Hsss!",
+      "hide": "I'm in my burrow",
+      "escape": "Can't catch me!",
+      "back": "Okay, I'm back",
+      "pet": "Fine, pet me",
+      "wake": "Huh?! What?! Coming!",
+      "startled": "Hsss! Oh, it's you…"
+    }
   }
 }

@@ -1,3 +1,3 @@
-export { OnboardingWrapper } from "./onboarding-wrapper";
-export { OnboardingCard } from "./onboarding-card";
-export { TOUR_NAME, useDashboardWelcomeSteps } from "./onboarding-steps";
+export { HelpButton } from "./help-button";
+export { LogoMark } from "./logo-mark";
+export { OnboardingTour } from "./onboarding-tour";

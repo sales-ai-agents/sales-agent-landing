@@ -21,7 +21,7 @@ const NavLink = ({ item, pathname }: { item: NavItem; pathname: string }) => {
     <Link
       href={item.href}
       aria-current={isActive ? "page" : undefined}
-      id={item.href === "/dashboard" ? "onboarding-dashboard-header" : undefined}
+      data-tour={item.key}
       className={cn(
         "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
         isActive
@@ -71,11 +71,7 @@ export const Sidebar = () => {
         <Image src="/image/Logo.svg" alt="Calls4U" width={30} height={30} />
         <Image src="/image/calls4u.svg" alt="calls4u" width={80} height={19} />
       </Link>
-      <nav
-        id="onboarding-sidebar-nav"
-        className="flex flex-col gap-1"
-        aria-label={t("sectionsLabel")}
-      >
+      <nav className="flex flex-col gap-1" aria-label={t("sectionsLabel")}>
         {DASHBOARD_NAV_ITEMS.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} />
         ))}

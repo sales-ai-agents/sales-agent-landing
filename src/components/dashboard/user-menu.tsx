@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CreditCard, Clock, LogOut, User, type LucideIcon } from "lucide-react";
+import { Compass, CreditCard, Clock, LogOut, User, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Avatar,
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui";
 import { getInitials } from "@/lib/utils";
 import { useLogout, useMe } from "@/lib/hooks";
+import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 
 type MenuLinkKey = "profile" | "billing" | "balance";
 
@@ -35,11 +36,17 @@ export const UserMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { data: account } = useMe();
   const logout = useLogout();
+  const startTour = useOnboardingStore((state) => state.start);
   const displayName = account?.name ?? t("fallbackName");
 
   const goTo = (href: string): void => {
     setIsOpen(false);
     router.push(href);
+  };
+
+  const showTour = (): void => {
+    setIsOpen(false);
+    startTour();
   };
 
   const handleLogout = (): void => {
@@ -72,6 +79,10 @@ export const UserMenu = () => {
             {t(`links.${link.key}`)}
           </Button>
         ))}
+        <Button type="button" variant="ghost" className="justify-start" onClick={showTour}>
+          <Compass aria-hidden="true" />
+          {t("tour")}
+        </Button>
         <Button
           type="button"
           variant="destructive"

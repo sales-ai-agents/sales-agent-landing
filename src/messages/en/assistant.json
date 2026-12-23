@@ -1,8 +1,6 @@
 {
   "button": {
-    "open": "Open support chat",
-    "close": "Close support chat",
-    "imageAlt": "AI support assistant"
+    "label": "Need help?"
   },
   "chat": {
     "botName": "AI Dmytro",
