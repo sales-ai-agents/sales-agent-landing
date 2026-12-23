@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui";
 import { PageHead, PageLoading } from "@/components/dashboard";
 import {
-  editAgentSchema,
+  buildEditAgentSchema,
   type EditAgentFormData,
   toAgentApiPayload,
   parseWorkingDays,
@@ -30,8 +31,7 @@ import {
   DEFAULT_NUMBER_ID,
 } from "@/lib/schemas";
 import { useAgent, useUpdateAgent, useDeleteAgent, useVoices, useNumbers } from "@dashboard/hooks";
-import { handleMutationError, handleMutationErrorWithForm } from "@/lib/mutation-error";
-import { AGENT_ERROR_MESSAGES } from "@/lib/error-messages";
+import { useApiErrorToast, useApiFormError } from "@/lib/hooks";
 import type { AgentDetail } from "@dashboard/types";
 import AgentNotFound from "@/app/(site)/(app)/dashboard/agents/[id]/not-found";
 import { AgentHeader } from "./_components/agent-header";
@@ -68,6 +68,11 @@ const buildDefaultValues = (agent: AgentDetail): EditAgentFormData => ({
 
 const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
   const router = useRouter();
+  const t = useTranslations("agentForm");
+  const tCommon = useTranslations("common");
+  const tValidation = useTranslations("validation");
+  const showApiError = useApiErrorToast();
+  const schema = useMemo(() => buildEditAgentSchema(tValidation), [tValidation]);
 
   const { data: voices = [] } = useVoices();
   const { data: numbers = [] } = useNumbers();
@@ -76,10 +81,11 @@ const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
   const deleteAgent = useDeleteAgent();
 
   const form = useForm<EditAgentFormData>({
-    resolver: zodResolver(editAgentSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildDefaultValues(agent),
     mode: "onChange",
   });
+  const applyFormError = useApiFormError(form.setError);
 
   const isOutbound = useWatch({ control: form.control, name: "callDirection" }) === "outbound";
 
@@ -89,33 +95,32 @@ const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
         { id: agent.id, ...toAgentApiPayload(data) },
         {
           onSuccess: () => {
-            toast.success("Зміни збережено");
+            toast.success(tCommon("status.saved"));
             router.push("/dashboard/agents");
           },
-          onError: (error) =>
-            handleMutationErrorWithForm(error, form.setError, AGENT_ERROR_MESSAGES),
+          onError: (error) => applyFormError(error, "agent"),
         }
       );
     },
-    [updateAgent, agent.id, form.setError, router]
+    [updateAgent, agent.id, applyFormError, router, tCommon]
   );
 
   const handleDelete = useCallback(() => {
     deleteAgent.mutate(agent.id, {
       onSuccess: () => {
-        toast.success("Агента видалено");
+        toast.success(t("edit.deleted"));
         router.push("/dashboard/agents");
       },
-      onError: (error) => handleMutationError(error, AGENT_ERROR_MESSAGES),
+      onError: (error) => showApiError(error, "agent"),
     });
-  }, [deleteAgent, agent.id, router]);
+  }, [deleteAgent, agent.id, router, t, showApiError]);
 
   return (
     <div className="flex flex-col gap-6">
       <PageHead
-        word="агент"
-        title="Редагувати агента"
-        description="Керуйте вашими голосовими ШІ-агентами"
+        word={t("word")}
+        title={t("edit.title")}
+        description={t("edit.description")}
         tone="b"
       />
       <Card className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
@@ -139,26 +144,25 @@ const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
                 render={
                   <Button type="button" variant="ghost" className="text-destructive">
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Видалити агента
+                    {t("edit.deleteDialog.trigger")}
                   </Button>
                 }
               />
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Видалити агента?</DialogTitle>
-                  <DialogDescription>
-                    Агента буде видалено назавжди. Дзвінки, зроблені цим агентом, залишаться в
-                    журналі.
-                  </DialogDescription>
+                  <DialogTitle>{t("edit.deleteDialog.title")}</DialogTitle>
+                  <DialogDescription>{t("edit.deleteDialog.description")}</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
-                  <DialogClose render={<Button variant="outline" />}>Скасувати</DialogClose>
+                  <DialogClose render={<Button variant="outline" />}>
+                    {tCommon("actions.cancel")}
+                  </DialogClose>
                   <Button
                     variant="destructive"
                     onClick={handleDelete}
                     disabled={deleteAgent.isPending}
                   >
-                    {deleteAgent.isPending ? "Видалення..." : "Видалити"}
+                    {deleteAgent.isPending ? tCommon("status.deleting") : tCommon("actions.delete")}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -166,10 +170,10 @@ const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
 
             <div className="flex items-center gap-3">
               <Button type="button" variant="outline" onClick={() => router.back()}>
-                Скасувати
+                {tCommon("actions.cancel")}
               </Button>
               <Button type="submit" disabled={updateAgent.isPending}>
-                {updateAgent.isPending ? "Збереження..." : "Зберегти зміни"}
+                {updateAgent.isPending ? tCommon("status.saving") : tCommon("actions.saveChanges")}
               </Button>
             </div>
           </div>

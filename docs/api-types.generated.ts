@@ -394,6 +394,11 @@ export interface paths {
                         website?: string;
                         /** @enum {string} */
                         agent_language?: "uk" | "ru" | "en";
+                        /**
+                         * @description Мова кабінету. `uk-UA` чи `en-US` теж приймаємо й зберігаємо як `uk` / `en`.
+                         * @enum {string}
+                         */
+                        ui_language?: "uk" | "en";
                         require_consent?: boolean;
                         ai_disclosure_upfront?: boolean;
                         record_notice?: boolean;
@@ -12463,6 +12468,11 @@ export interface components {
              * @enum {string}
              */
             agent_language?: "uk" | "ru" | "en";
+            /**
+             * @description Мова самого кабінету — не плутати з `agent_language`. `null` — людина ще не вибирала, тоді бери мову браузера. Міняється лише через `PATCH /auth/me`: заголовок `Accept-Language` її не змінює (див. «Мова текстів» на початку).
+             * @enum {string|null}
+             */
+            ui_language?: "uk" | "en" | null;
             /** @description Вимагати згоду контакту перед обдзвоном. Умовчання — так: ст. 14-3 Закону «Про рекламу» вимагає попередньої згоди на масові рекламні дзвінки. Контакти без згоди обдзвін просто пропускає, тож у списку варто показувати, скільки їх. */
             require_consent?: boolean;
             /** @description Завжди `true` (з 16.12.2026). «Я віртуальний помічник» звучить у привітанні КОЖНОГО телефонного дзвінка — так написано в описах для каталогів Claude і ChatGPT, тож вимкнути не можна. `false` у `PATCH /auth/me` нічого не змінює. Покажіть без перемикача (див. `disclosure_always_on`). */

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type FormEvent, type KeyboardEvent } from "react";
 import { Send } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button, Textarea } from "@/components/ui";
 
@@ -22,6 +23,8 @@ export const ChatComposer = ({
   maxLength,
   hint,
 }: ChatComposerProps) => {
+  const t = useTranslations("assistant.composer");
+  const tActions = useTranslations("common.actions");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const canSubmit = value.trim() !== "" && !isDisabled;
 
@@ -48,8 +51,8 @@ export const ChatComposer = ({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Напишіть повідомлення..."
-          aria-label="Повідомлення"
+          placeholder={t("placeholder")}
+          aria-label={t("label")}
           className="max-h-24 min-h-10 flex-1 resize-none text-sm"
           rows={1}
           maxLength={maxLength}
@@ -57,7 +60,7 @@ export const ChatComposer = ({
         />
         <Button type="submit" size="icon" className="h-10 w-10 shrink-0" disabled={!canSubmit}>
           <Send className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only">Надіслати</span>
+          <span className="sr-only">{tActions("send")}</span>
         </Button>
       </div>
       {hint && <p className="text-muted-foreground mt-2 text-xs">{hint}</p>}

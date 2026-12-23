@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { cn, formatNumber } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 
 interface ExportStatCardProps {
   icon: ReactNode;
@@ -10,6 +11,7 @@ interface ExportStatCardProps {
 }
 
 export const ExportStatCard = ({ icon, iconBg, title, value }: ExportStatCardProps) => {
+  const format = useFormatters();
   return (
     <div className="border-border bg-background rounded-lg border p-4">
       <div className="flex items-center gap-3">
@@ -20,7 +22,7 @@ export const ExportStatCard = ({ icon, iconBg, title, value }: ExportStatCardPro
         </div>
         <div className="min-w-0">
           <p className="text-muted-foreground truncate text-xs">{title}</p>
-          <p className="text-xl font-bold">{formatNumber(value)}</p>
+          <p className="text-xl font-bold">{format.number(value)}</p>
         </div>
       </div>
     </div>

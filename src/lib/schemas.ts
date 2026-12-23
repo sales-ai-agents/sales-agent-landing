@@ -1,60 +1,73 @@
 import { z } from "zod";
 
 import {
-  callFieldsSchema,
+  buildCallFieldsSchema,
   CALL_TYPE_IDS,
   toApiCallFields,
   type CallField,
   type CallTypeId,
 } from "@/lib/call-config/schema";
+import type { Translator } from "@/lib/i18n/types";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-rules";
 
-const PASSWORD_LENGTH_MESSAGE = `Пароль має містити щонайменше ${PASSWORD_MIN_LENGTH} символів`;
+type ValidationTranslator = Translator<"validation">;
 
-export const signInSchema = z.object({
-  email: z.email("Введіть коректну електронну адресу"),
-  password: z.string().min(PASSWORD_MIN_LENGTH, PASSWORD_LENGTH_MESSAGE),
-});
+const NAME_MIN_LENGTH = 2;
+const CONFIRMATION_CODE_LENGTH = 6;
+const CONTACT_PHONE_MIN_LENGTH = 7;
 
-export type SignInFormData = z.infer<typeof signInSchema>;
+const buildEmailField = (t: ValidationTranslator) => z.email(t("emailInvalid"));
 
-export const signUpSchema = z.object({
-  name: z.string().min(2, "Ім'я має містити щонайменше 2 символи"),
-  email: z.email("Введіть коректну електронну адресу"),
-  password: z.string().min(PASSWORD_MIN_LENGTH, PASSWORD_LENGTH_MESSAGE),
-  termsAccepted: z
-    .boolean()
-    .refine((value) => value, "Щоб продовжити, підтвердіть згоду з умовами"),
-  marketingConsent: z.boolean(),
-});
+const buildPasswordField = (t: ValidationTranslator) =>
+  z.string().min(PASSWORD_MIN_LENGTH, t("passwordMinLength", { min: PASSWORD_MIN_LENGTH }));
 
-export type SignUpFormData = z.infer<typeof signUpSchema>;
-
-export const forgotPasswordSchema = z.object({
-  email: z.email("Введіть коректну електронну адресу"),
-});
-
-export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
-
-const newPassword = z.string().min(PASSWORD_MIN_LENGTH, PASSWORD_LENGTH_MESSAGE);
-
-export const resetPasswordSchema = z
-  .object({
-    password: newPassword,
-    confirmPassword: z.string().min(1, "Підтвердіть пароль"),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Паролі не збігаються",
-    path: ["confirmPassword"],
+export const buildSignInSchema = (t: ValidationTranslator) =>
+  z.object({
+    email: buildEmailField(t),
+    password: buildPasswordField(t),
   });
 
-export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+export type SignInFormData = z.infer<ReturnType<typeof buildSignInSchema>>;
 
-export const emailConfirmSchema = z.object({
-  code: z.string().length(6, "Введіть 6-значний код"),
-});
+export const buildSignUpSchema = (t: ValidationTranslator) =>
+  z.object({
+    name: z.string().min(NAME_MIN_LENGTH, t("nameMinLength", { min: NAME_MIN_LENGTH })),
+    email: buildEmailField(t),
+    password: buildPasswordField(t),
+    termsAccepted: z.boolean().refine((value) => value, t("termsRequired")),
+    marketingConsent: z.boolean(),
+  });
 
-export type EmailConfirmFormData = z.infer<typeof emailConfirmSchema>;
+export type SignUpFormData = z.infer<ReturnType<typeof buildSignUpSchema>>;
+
+export const buildForgotPasswordSchema = (t: ValidationTranslator) =>
+  z.object({
+    email: buildEmailField(t),
+  });
+
+export type ForgotPasswordFormData = z.infer<ReturnType<typeof buildForgotPasswordSchema>>;
+
+export const buildResetPasswordSchema = (t: ValidationTranslator) =>
+  z
+    .object({
+      password: buildPasswordField(t),
+      confirmPassword: z.string().min(1, t("confirmPasswordRequired")),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t("passwordsMismatch"),
+      path: ["confirmPassword"],
+    });
+
+export type ResetPasswordFormData = z.infer<ReturnType<typeof buildResetPasswordSchema>>;
+
+export const buildEmailConfirmSchema = (t: ValidationTranslator) =>
+  z.object({
+    code: z
+      .string()
+      .length(CONFIRMATION_CODE_LENGTH, t("codeLength", { length: CONFIRMATION_CODE_LENGTH })),
+  });
+
+export type EmailConfirmFormData = z.infer<ReturnType<typeof buildEmailConfirmSchema>>;
 
 export const INSTRUCTIONS_MAX_LENGTH = 4000;
 export const REPORT_FIELDS_MAX_LENGTH = 500;
@@ -69,43 +82,14 @@ export const ALL_WEEKDAYS: Weekday[] = [...WEEKDAYS];
 
 export const CALLS_PER_DAY_OPTIONS = [10, 20, 50, 100, 200] as const;
 
-export const WEEKDAY_LABELS: Record<Weekday, string> = {
-  mon: "Пн",
-  tue: "Вт",
-  wed: "Ср",
-  thu: "Чт",
-  fri: "Пт",
-  sat: "Сб",
-  sun: "Нд",
-};
-
 export const DEFAULT_SCHEDULE_START = "09:00";
 export const DEFAULT_SCHEDULE_END = "18:00";
 
 export const DEFAULT_NUMBER_ID = 0;
 
-export interface CallDirectionOption {
-  value: CallDirection;
-  title: string;
-  description: string;
-}
-
-export const CALL_DIRECTION_OPTIONS: CallDirectionOption[] = [
-  {
-    value: "inbound",
-    title: "Вхідні дзвінки",
-    description: "Агент приймає дзвінки від ваших клієнтів.",
-  },
-  {
-    value: "outbound",
-    title: "Вихідні дзвінки",
-    description: "Агент телефонує по вашій базі контактів.",
-  },
-];
-
-const agentConfigShape = {
-  name: z.string().min(1, "Назва агента обов'язкова"),
-  voice: z.string().min(1, "Оберіть голос"),
+const buildAgentConfigShape = (t: ValidationTranslator) => ({
+  name: z.string().min(1, t("agentNameRequired")),
+  voice: z.string().min(1, t("voiceRequired")),
   callDirection: z.enum(CALL_DIRECTIONS),
   contactIds: z.array(z.number()),
   scheduleStart: z.string(),
@@ -115,14 +99,14 @@ const agentConfigShape = {
   numberId: z.number(),
   instructions: z
     .string()
-    .min(1, "Інструкції обов'язкові")
-    .max(INSTRUCTIONS_MAX_LENGTH, `Максимум ${INSTRUCTIONS_MAX_LENGTH} символів`),
+    .min(1, t("instructionsRequired"))
+    .max(INSTRUCTIONS_MAX_LENGTH, t("maxLength", { max: INSTRUCTIONS_MAX_LENGTH })),
   reportFields: z
     .string()
-    .max(REPORT_FIELDS_MAX_LENGTH, `Максимум ${REPORT_FIELDS_MAX_LENGTH} символів`),
+    .max(REPORT_FIELDS_MAX_LENGTH, t("maxLength", { max: REPORT_FIELDS_MAX_LENGTH })),
   callType: z.enum(CALL_TYPE_IDS).nullable(),
-  callFields: callFieldsSchema,
-};
+  callFields: buildCallFieldsSchema(t),
+});
 
 export const contactSelectionIsValid = (data: {
   callDirection?: CallDirection;
@@ -141,36 +125,28 @@ export const parseWorkingDays = (value: string): Weekday[] =>
     .map((day) => day.trim())
     .filter(isWeekday);
 
-export const createAgentBaseSchema = z.object({
-  ...agentConfigShape,
-  testPhone: z.string(),
-});
-
-export const createAgentSchema = createAgentBaseSchema
-  .refine(contactSelectionIsValid, {
-    path: ["contactIds"],
-    message: "Оберіть щонайменше один контакт",
-  })
-  .refine(numberSelectionIsValid, {
-    path: ["numberId"],
-    message: "Оберіть номер для агента",
+export const buildCreateAgentBaseSchema = (t: ValidationTranslator) =>
+  z.object({
+    ...buildAgentConfigShape(t),
+    testPhone: z.string(),
   });
 
-export type CreateAgentFormData = z.infer<typeof createAgentBaseSchema>;
+export const buildCreateAgentSchema = (t: ValidationTranslator) =>
+  buildCreateAgentBaseSchema(t)
+    .refine(contactSelectionIsValid, { path: ["contactIds"], message: t("contactsRequired") })
+    .refine(numberSelectionIsValid, { path: ["numberId"], message: t("numberRequired") });
 
-export const editAgentBaseSchema = z.object(agentConfigShape);
+export type CreateAgentFormData = z.infer<ReturnType<typeof buildCreateAgentBaseSchema>>;
 
-export const editAgentSchema = editAgentBaseSchema
-  .refine(contactSelectionIsValid, {
-    path: ["contactIds"],
-    message: "Оберіть щонайменше один контакт",
-  })
-  .refine(numberSelectionIsValid, {
-    path: ["numberId"],
-    message: "Оберіть номер для агента",
-  });
+export const buildEditAgentBaseSchema = (t: ValidationTranslator) =>
+  z.object(buildAgentConfigShape(t));
 
-export type EditAgentFormData = z.infer<typeof editAgentBaseSchema>;
+export const buildEditAgentSchema = (t: ValidationTranslator) =>
+  buildEditAgentBaseSchema(t)
+    .refine(contactSelectionIsValid, { path: ["contactIds"], message: t("contactsRequired") })
+    .refine(numberSelectionIsValid, { path: ["numberId"], message: t("numberRequired") });
+
+export type EditAgentFormData = z.infer<ReturnType<typeof buildEditAgentBaseSchema>>;
 
 export interface AgentApiPayload {
   name: string;
@@ -212,13 +188,14 @@ export const toAgentApiPayload = (
   };
 };
 
-export const contactSchema = z.object({
-  name: z.string().min(2, "Ім'я обов'язкове"),
-  phone: z.string().min(7, "Введіть коректний номер телефону"),
-  email: z.email("Введіть коректну електронну адресу").or(z.literal("")),
-});
+export const buildContactSchema = (t: ValidationTranslator) =>
+  z.object({
+    name: z.string().min(NAME_MIN_LENGTH, t("contactNameRequired")),
+    phone: z.string().min(CONTACT_PHONE_MIN_LENGTH, t("phoneInvalid")),
+    email: buildEmailField(t).or(z.literal("")),
+  });
 
-export type ContactFormData = z.infer<typeof contactSchema>;
+export type ContactFormData = z.infer<ReturnType<typeof buildContactSchema>>;
 
 export const FEEDBACK_MESSAGE_MAX_LENGTH = 1000;
 

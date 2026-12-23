@@ -1,6 +1,7 @@
 "use client";
 
 import { Controller, type UseFormReturn } from "react-hook-form";
+import { useTranslations } from "next-intl";
 
 import { Toggle, ToggleGroup } from "@/components/ui";
 import {
@@ -8,7 +9,6 @@ import {
   WEEKDAYS,
   type EditAgentFormData,
   type Weekday,
-  WEEKDAY_LABELS,
 } from "@/lib/schemas";
 import { TimeField } from "../../../_components/time-field";
 
@@ -17,15 +17,17 @@ interface SectionScheduleProps {
 }
 
 export const SectionSchedule = ({ form }: SectionScheduleProps) => {
+  const t = useTranslations("agentForm.schedule");
+  const tWeekdays = useTranslations("common.weekdays.short");
   const { control } = form;
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-medium">Розклад і ліміти дзвінків</h2>
+      <h2 className="text-lg font-medium">{t("title")}</h2>
 
       <div className="flex flex-wrap gap-6">
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm">Час прозвону</legend>
+          <legend className="mb-2 text-sm">{t("callingHours")}</legend>
           <div className="flex items-center gap-2">
             <Controller
               control={control}
@@ -33,7 +35,7 @@ export const SectionSchedule = ({ form }: SectionScheduleProps) => {
               render={({ field }) => (
                 <TimeField
                   id="schedule-start"
-                  label="Початок"
+                  label={t("start")}
                   value={field.value}
                   onChange={field.onChange}
                 />
@@ -46,7 +48,7 @@ export const SectionSchedule = ({ form }: SectionScheduleProps) => {
               render={({ field }) => (
                 <TimeField
                   id="schedule-end"
-                  label="Кінець"
+                  label={t("end")}
                   value={field.value}
                   onChange={field.onChange}
                 />
@@ -60,9 +62,9 @@ export const SectionSchedule = ({ form }: SectionScheduleProps) => {
           name="callsPerDay"
           render={({ field }) => (
             <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm">Кількість дзвінків на день</legend>
+              <legend className="mb-2 text-sm">{t("callsPerDay")}</legend>
               <ToggleGroup
-                aria-label="Кількість дзвінків на день"
+                aria-label={t("callsPerDay")}
                 value={[String(field.value)]}
                 onValueChange={(value) => {
                   const next = value.at(-1);
@@ -84,16 +86,16 @@ export const SectionSchedule = ({ form }: SectionScheduleProps) => {
           name="workingDays"
           render={({ field }) => (
             <fieldset className="space-y-2">
-              <legend className="mb-2 text-sm">Робочі дні</legend>
+              <legend className="mb-2 text-sm">{t("workingDays")}</legend>
               <ToggleGroup
                 multiple
-                aria-label="Робочі дні"
+                aria-label={t("workingDays")}
                 value={field.value}
                 onValueChange={(value) => field.onChange(value as Weekday[])}
               >
                 {WEEKDAYS.map((day) => (
-                  <Toggle key={day} value={day} aria-label={WEEKDAY_LABELS[day]}>
-                    {WEEKDAY_LABELS[day]}
+                  <Toggle key={day} value={day} aria-label={tWeekdays(day)}>
+                    {tWeekdays(day)}
                   </Toggle>
                 ))}
               </ToggleGroup>

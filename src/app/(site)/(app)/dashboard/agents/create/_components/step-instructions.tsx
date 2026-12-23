@@ -2,6 +2,7 @@
 
 import { Controller, UseFormReturn } from "react-hook-form";
 import { Phone } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui";
 import type { CreateAgentFormData } from "@/lib/schemas";
@@ -17,6 +18,8 @@ interface StepInstructionsProps {
 }
 
 export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructionsProps) => {
+  const t = useTranslations("agentForm.steps.instructions");
+  const tFields = useTranslations("common.fields");
   const {
     setValue,
     watch,
@@ -33,10 +36,8 @@ export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructio
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-xl font-bold">Інструкція для агента та тест</h2>
-        <p className="text-muted-foreground mt-1 w-sm text-sm">
-          Опишіть, як агент має спілкуватися, і перевірте, як він звучить в реальному дзвінку
-        </p>
+        <h2 className="font-display text-xl font-bold">{t("title")}</h2>
+        <p className="text-muted-foreground mt-1 w-sm text-sm">{t("description")}</p>
       </div>
 
       <InstructionFields
@@ -60,10 +61,9 @@ export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructio
             <Phone className="text-primary h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-semibold">Тестовий дзвінок</p>
+            <p className="text-sm font-semibold">{t("testCall.title")}</p>
             <p className="text-muted-foreground w-xs text-xs">
-              Перевірте, як агент звучить і відповідає. <br />
-              Дзвінок на ваш номер надійде протягом 30 секунд.
+              {t.rich("testCall.description", { br: () => <br /> })}
             </p>
           </div>
         </div>
@@ -75,14 +75,14 @@ export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructio
               <PhoneField
                 classname="w-full"
                 id="sip-verify-phone"
-                label="Номер телефону"
+                label={tFields("phoneNumber")}
                 value={field.value}
                 onChange={field.onChange}
               />
             )}
           />
           <Button type="button" onClick={onTestCall} disabled={isTesting || !testPhone}>
-            {isTesting ? "Дзвінок..." : "Подзвонити мені"}
+            {isTesting ? t("testCall.calling") : t("testCall.submit")}
           </Button>
         </div>
       </div>

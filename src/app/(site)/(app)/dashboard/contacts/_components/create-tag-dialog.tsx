@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -15,7 +16,7 @@ import {
   Label,
 } from "@/components/ui";
 import { useCreateContactTag } from "@dashboard/hooks";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 
 const TAG_MAX_LENGTH = 40;
 
@@ -26,11 +27,15 @@ interface CreateTagDialogProps {
 }
 
 export const CreateTagDialog = ({ existingTags, onCreated, onClose }: CreateTagDialogProps) => {
+  const t = useTranslations("contacts");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
   const [name, setName] = useState("");
   const createTag = useCreateContactTag();
 
   const tag = name.trim();
-  const isDuplicate = existingTags.some((t) => t.toLowerCase() === tag.toLowerCase());
+  const isDuplicate = existingTags.some((existing) => existing.toLowerCase() === tag.toLowerCase());
   const hasComma = tag.includes(",");
   const isInvalid = isDuplicate || hasComma;
 
@@ -43,12 +48,14 @@ export const CreateTagDialog = ({ existingTags, onCreated, onClose }: CreateTagD
       {
         onSuccess: (data) => {
           toast.success(
-            data.created ? `Тег «${data.tag}» створено` : `Тег «${data.tag}» вже існує`
+            data.created
+              ? t("toasts.tagCreated", { tag: data.tag })
+              : t("toasts.tagExists", { tag: data.tag })
           );
           onCreated(data.tag);
           onClose();
         },
-        onError: (err) => handleMutationError(err),
+        onError: (err) => showApiError(err, "contact"),
       }
     );
   };
@@ -57,27 +64,27 @@ export const CreateTagDialog = ({ existingTags, onCreated, onClose }: CreateTagD
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Створити тег</DialogTitle>
-          <DialogDescription>
-            Тег буде збережено одразу і з&#39;явиться у фільтрах.
-          </DialogDescription>
+          <DialogTitle>{t("actions.createTag")}</DialogTitle>
+          <DialogDescription>{t("createTagDialog.description")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="tag-name">Назва тегу</Label>
+            <Label htmlFor="tag-name">{t("createTagDialog.nameLabel")}</Label>
             <Input
               id="tag-name"
               value={name}
               maxLength={TAG_MAX_LENGTH}
-              placeholder="Наприклад: Повторний"
+              placeholder={t("createTagDialog.namePlaceholder")}
               onChange={(event) => setName(event.target.value)}
               aria-invalid={isInvalid}
               autoFocus
               disabled={createTag.isPending}
             />
-            {isDuplicate && <p className="text-destructive text-sm">Такий тег уже є</p>}
+            {isDuplicate && (
+              <p className="text-destructive text-sm">{t("createTagDialog.duplicate")}</p>
+            )}
             {hasComma && (
-              <p className="text-destructive text-sm">Назва тегу не може містити кому</p>
+              <p className="text-destructive text-sm">{t("createTagDialog.noCommas")}</p>
             )}
           </div>
           <DialogFooter>
@@ -87,10 +94,10 @@ export const CreateTagDialog = ({ existingTags, onCreated, onClose }: CreateTagD
               onClick={onClose}
               disabled={createTag.isPending}
             >
-              Скасувати
+              {tActions("cancel")}
             </Button>
             <Button type="submit" disabled={!tag || isInvalid || createTag.isPending}>
-              {createTag.isPending ? "Створення..." : "Створити"}
+              {createTag.isPending ? tStatus("creating") : tActions("create")}
             </Button>
           </DialogFooter>
         </form>

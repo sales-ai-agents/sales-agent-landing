@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Button,
@@ -12,7 +13,6 @@ import {
   SelectValue,
   Switch,
 } from "@/components/ui";
-import { CALL_FIELD_TYPE_LABELS } from "@/lib/call-config/defaults";
 import {
   CALL_FIELD_LABEL_MAX_LENGTH,
   CALL_FIELD_TYPES,
@@ -31,9 +31,6 @@ interface CallFieldRowProps {
   onMove: (direction: MoveDirection) => void;
 }
 
-const renderTypeLabel = (value: CallFieldType | null) =>
-  value ? CALL_FIELD_TYPE_LABELS[value] : null;
-
 export const CallFieldRow = ({
   field,
   index,
@@ -42,9 +39,14 @@ export const CallFieldRow = ({
   onRemove,
   onMove,
 }: CallFieldRowProps) => {
+  const t = useTranslations("callConfig");
+  const tValidation = useTranslations("validation");
   const position = index + 1;
   const hasError = field.label.trim().length === 0;
   const errorId = `call-field-error-${field.id}`;
+
+  const renderTypeLabel = (value: CallFieldType | null): string | null =>
+    value ? t(`fieldTypes.${value}`) : null;
 
   return (
     <li className="border-border bg-background flex flex-col gap-3 rounded-lg border p-3 lg:flex-row lg:items-center">
@@ -53,15 +55,15 @@ export const CallFieldRow = ({
           className="h-11"
           value={field.label}
           maxLength={CALL_FIELD_LABEL_MAX_LENGTH}
-          placeholder="Назва поля"
-          aria-label={`Назва поля ${position}`}
+          placeholder={t("fieldRow.labelPlaceholder")}
+          aria-label={t("fieldRow.labelAria", { position })}
           aria-invalid={hasError}
           aria-describedby={hasError ? errorId : undefined}
           onChange={(event) => onChange({ label: event.target.value })}
         />
         {hasError && (
           <p id={errorId} className="text-destructive text-xs">
-            Вкажіть назву поля
+            {tValidation("callFieldLabelRequired")}
           </p>
         )}
       </div>
@@ -70,13 +72,13 @@ export const CallFieldRow = ({
         value={field.type}
         onValueChange={(value) => value && onChange({ type: value as CallFieldType })}
       >
-        <SelectTrigger className="w-full lg:w-40" aria-label={`Тип поля ${position}`}>
+        <SelectTrigger className="w-full lg:w-40" aria-label={t("fieldRow.typeAria", { position })}>
           <SelectValue>{renderTypeLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {CALL_FIELD_TYPES.map((type) => (
             <SelectItem key={type} value={type}>
-              {CALL_FIELD_TYPE_LABELS[type]}
+              {t(`fieldTypes.${type}`)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -89,7 +91,7 @@ export const CallFieldRow = ({
             checked={field.required}
             onCheckedChange={(checked) => onChange({ required: checked })}
           />
-          Обов&apos;язкове
+          {t("fieldRow.required")}
         </label>
 
         <div className="flex items-center gap-1">
@@ -98,7 +100,7 @@ export const CallFieldRow = ({
             variant="ghost"
             size="icon-sm"
             disabled={index === 0}
-            aria-label={`Перемістити поле ${position} вгору`}
+            aria-label={t("fieldRow.moveUp", { position })}
             onClick={() => onMove("up")}
           >
             <ArrowUp />
@@ -108,7 +110,7 @@ export const CallFieldRow = ({
             variant="ghost"
             size="icon-sm"
             disabled={index === total - 1}
-            aria-label={`Перемістити поле ${position} вниз`}
+            aria-label={t("fieldRow.moveDown", { position })}
             onClick={() => onMove("down")}
           >
             <ArrowDown />
@@ -118,7 +120,7 @@ export const CallFieldRow = ({
             variant="ghost"
             size="icon-sm"
             className="text-destructive"
-            aria-label={`Видалити поле ${position}`}
+            aria-label={t("fieldRow.remove", { position })}
             onClick={onRemove}
           >
             <Trash2 />

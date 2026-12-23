@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
-import { ASSISTANT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useResetAssistant } from "@dashboard/hooks";
 
 interface AssistantResetButtonProps {
@@ -14,13 +14,15 @@ interface AssistantResetButtonProps {
 }
 
 export const AssistantResetButton = ({ isDisabled }: AssistantResetButtonProps) => {
+  const t = useTranslations("assistant.reset");
   const [isOpen, setIsOpen] = useState(false);
   const resetAssistant = useResetAssistant();
+  const showApiError = useApiErrorToast();
 
   const handleConfirm = (): void => {
     resetAssistant.mutate(undefined, {
       onSuccess: () => setIsOpen(false),
-      onError: (error) => handleMutationError(error, ASSISTANT_ERROR_MESSAGES),
+      onError: (error) => showApiError(error, "assistant"),
     });
   };
 
@@ -34,13 +36,13 @@ export const AssistantResetButton = ({ isDisabled }: AssistantResetButtonProps) 
         onClick={() => setIsOpen(true)}
       >
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        Нова розмова
+        {t("button")}
       </Button>
       <ConfirmDialog
         open={isOpen}
-        title="Почати нову розмову?"
-        description="Усю історію розмов із помічником буде видалено. Уже виконані дії не скасовуються."
-        confirmLabel="Почати заново"
+        title={t("title")}
+        description={t("description")}
+        confirmLabel={t("confirm")}
         isDestructive
         isPending={resetAssistant.isPending}
         onConfirm={handleConfirm}

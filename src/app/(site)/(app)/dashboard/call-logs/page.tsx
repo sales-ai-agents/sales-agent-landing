@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { DateRange } from "react-day-picker";
 
@@ -9,7 +10,7 @@ import { PageLoading, PageError, PageEmpty, PageHead, Pagination } from "@/compo
 import { Badge, Button, Card, Tabs, TabsList, TabsTrigger } from "@/components/ui";
 import { useCallLogs, useAgents, useMarkResultsSeen } from "@dashboard/hooks";
 import { apiUrl } from "@/lib/api-config";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import type { CallCounts, CallStatusFilter, CallsFilter } from "@dashboard/types";
 import { Filters } from "./_components/filters";
 import { SelectionBar } from "./_components/selection-bar";
@@ -20,14 +21,11 @@ const PAGE_SIZE = 11;
 
 type StatusTab = "all" | CallStatusFilter;
 
-const STATUS_TABS: { key: StatusTab; label: string }[] = [
-  { key: "all", label: "Усі дзвінки" },
-  { key: "success", label: "Успішні" },
-  { key: "failed", label: "Неуспішні" },
-  { key: "attention", label: "Потребує уваги" },
-];
+const STATUS_TABS: readonly StatusTab[] = ["all", "success", "failed", "attention"];
 
 const CallLogsPage = () => {
+  const t = useTranslations("callLogs.page");
+  const showApiError = useApiErrorToast();
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
   const [agentId, setAgentId] = useState<number | undefined>();
@@ -104,13 +102,13 @@ const CallLogsPage = () => {
       { call_ids: [...selectedIds] },
       {
         onSuccess: ({ marked }) => {
-          toast.success(`Позначено як оброблені: ${marked}`);
+          toast.success(t("markedProcessed", { count: marked }));
           setSelectedIds(new Set());
         },
-        onError: (err) => handleMutationError(err),
+        onError: (err) => showApiError(err),
       }
     );
-  }, [markSeen, selectedIds]);
+  }, [markSeen, selectedIds, showApiError, t]);
 
   const handleStatusTabChange = useCallback(
     (value: string) => {
@@ -143,21 +141,16 @@ const CallLogsPage = () => {
     resetView();
   }, [phoneInput, phoneSearch, resetView]);
 
-  if (isLoading && !data) return <PageLoading message="Завантажуємо дзвінки..." />;
-  if (error) return <PageError message={error.message} onRetry={refetch} />;
+  if (isLoading && !data) return <PageLoading message={t("loading")} />;
+  if (error) return <PageError error={error} onRetry={refetch} />;
   if (!total && !hasActiveFilters && !data?.counts?.all) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHead
-          word="дзвінки"
-          title="Дзвінки"
-          description="Журнал усіх дзвінків ваших ШІ-агентів"
-          tone="b"
-        />
+        <PageHead word={t("word")} title={t("title")} description={t("description")} tone="b" />
         <PageEmpty
           icon={Phone}
-          title="Дзвінків ще немає"
-          description={<p>Тут з&#39;являться ваші дзвінки після першого виклику</p>}
+          title={t("empty.title")}
+          description={<p>{t("empty.description")}</p>}
         />
       </div>
     );
@@ -166,14 +159,14 @@ const CallLogsPage = () => {
   return (
     <div className="flex flex-col gap-6">
       <PageHead
-        word="дзвінки"
-        title="Дзвінки"
-        description="Журнал усіх дзвінків ваших ШІ-агентів"
+        word={t("word")}
+        title={t("title")}
+        description={t("description")}
         tone="b"
         actions={
           <Button type="button" variant="outline" onClick={handleExport}>
             <Download aria-hidden="true" />
-            Експорт за фільтром
+            {t("exportFiltered")}
           </Button>
         }
       />
@@ -195,11 +188,11 @@ const CallLogsPage = () => {
           onValueChange={handleStatusTabChange}
           className="border-b px-4 pt-3 pb-2"
         >
-          <TabsList variant="line" aria-label="Фільтр статусу дзвінків">
+          <TabsList variant="line" aria-label={t("statusTabs.label")}>
             {STATUS_TABS.map((tab) => (
-              <TabsTrigger key={tab.key} value={tab.key}>
-                {tab.label}
-                <TabCount counts={data?.counts} tab={tab.key} />
+              <TabsTrigger key={tab} value={tab}>
+                {t(`statusTabs.${tab}`)}
+                <TabCount counts={data?.counts} tab={tab} />
               </TabsTrigger>
             ))}
           </TabsList>
@@ -228,7 +221,7 @@ const CallLogsPage = () => {
           pageSize={PAGE_SIZE}
           currentPage={currentPage}
           onPageChange={handlePageChange}
-          itemLabel="дзвінків"
+          itemLabel={t("paginationItems")}
         />
       </Card>
     </div>

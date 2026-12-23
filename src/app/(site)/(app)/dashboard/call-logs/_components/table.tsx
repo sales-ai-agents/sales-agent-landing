@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { ExternalLink } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { VoiceWave } from "@/components/dashboard";
 import { CallResultCell } from "@/components/dashboard/call-result-cell";
 import {
@@ -14,8 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
-import { useAccountTimeZone } from "@/lib/hooks";
-import { formatDateShort, formatDuration, formatTime } from "@/lib/utils";
+import { useAccountTimeZone, useFormatters } from "@/lib/hooks";
+import { formatDuration } from "@/lib/utils";
 import type { Agent, CallLog } from "@dashboard/types";
 import { formatBilledMinutes, resolveAgentName } from "../_lib/utils";
 import { CrmSyncBadge } from "./crm-sync-badge";
@@ -56,6 +57,9 @@ const CallRow = ({
   onToggle,
 }: CallRowProps) => {
   const router = useRouter();
+  const t = useTranslations("callLogs.table");
+  const locale = useLocale();
+  const format = useFormatters();
   const navigate = (): void => router.push(`/dashboard/call-logs/${call.id}`);
   const durationSec = call.duration_sec ?? 0;
   return (
@@ -64,7 +68,7 @@ const CallRow = ({
       data-state={isSelected ? "selected" : undefined}
       tabIndex={0}
       role="link"
-      aria-label={`Деталі дзвінка ${call.phone}`}
+      aria-label={t("rowLabel", { phone: call.phone })}
       onClick={navigate}
       onKeyDown={(event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
@@ -74,14 +78,16 @@ const CallRow = ({
     >
       <TableCell onClick={stopRowNavigation} onKeyDown={stopRowNavigation}>
         <Checkbox
-          aria-label="Обрати дзвінок"
+          aria-label={t("selectCall")}
           checked={isSelected}
           onCheckedChange={() => onToggle(call.id)}
         />
       </TableCell>
       <TableCell className="tabular-nums">
-        <div className="font-medium">{formatDateShort(call.created_at, timeZone)}</div>
-        <div className="text-muted-foreground text-xs">{formatTime(call.created_at, timeZone)}</div>
+        <div className="font-medium">{format.dateShort(call.created_at, timeZone)}</div>
+        <div className="text-muted-foreground text-xs">
+          {format.time(call.created_at, timeZone)}
+        </div>
       </TableCell>
       <TableCell className="tabular-nums">{call.phone}</TableCell>
       <TableCell className="max-w-44 truncate">{resolveAgentName(call.agent_id, agents)}</TableCell>
@@ -103,7 +109,7 @@ const CallRow = ({
           {durationSec ? formatDuration(durationSec) : "—"}
         </span>
       </TableCell>
-      <TableCell className="tabular-nums">{formatBilledMinutes(call.billed_sec)}</TableCell>
+      <TableCell className="tabular-nums">{formatBilledMinutes(call.billed_sec, locale)}</TableCell>
       {showCrm && (
         <TableCell>
           <CrmSyncBadge state={call.crm_sync_state} />
@@ -125,6 +131,8 @@ export const Table = ({
   onToggleOne,
   onToggleAll,
 }: TableProps) => {
+  const t = useTranslations("callLogs.table");
+  const tFields = useTranslations("common.fields");
   const timeZone = useAccountTimeZone();
   const pageIds = data.map((call) => call.id);
   const isAllSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
@@ -135,27 +143,27 @@ export const Table = ({
         <TableRow>
           <TableHead>
             <Checkbox
-              aria-label="Обрати всі дзвінки на сторінці"
+              aria-label={t("selectAll")}
               checked={isAllSelected}
               onCheckedChange={() => onToggleAll(pageIds)}
             />
           </TableHead>
-          <TableHead>Дата і час</TableHead>
-          <TableHead>Номер телефону</TableHead>
-          <TableHead>Агент</TableHead>
-          <TableHead>Результат</TableHead>
-          {showSla && <TableHead>SLA</TableHead>}
-          <TableHead>Тривалість</TableHead>
-          <TableHead>Витрачено хв</TableHead>
-          {showCrm && <TableHead>CRM</TableHead>}
-          <TableHead>Дії</TableHead>
+          <TableHead>{t("columns.dateTime")}</TableHead>
+          <TableHead>{tFields("phoneNumber")}</TableHead>
+          <TableHead>{tFields("agent")}</TableHead>
+          <TableHead>{t("columns.result")}</TableHead>
+          {showSla && <TableHead>{t("columns.sla")}</TableHead>}
+          <TableHead>{t("columns.duration")}</TableHead>
+          <TableHead>{t("columns.billedMinutes")}</TableHead>
+          {showCrm && <TableHead>{t("columns.crm")}</TableHead>}
+          <TableHead>{tFields("actions")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {data.length === 0 && (
           <TableRow>
             <TableCell colSpan={columnCount} className="text-muted-foreground py-12 text-center">
-              Нічого не знайдено за обраними фільтрами
+              {t("empty")}
             </TableCell>
           </TableRow>
         )}

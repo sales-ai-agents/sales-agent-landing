@@ -1,0 +1,24 @@
+{
+  "steps": {
+    "welcome": {
+      "title": "Welcome to Calls4U!",
+      "content": "This is your dashboard. Here you can see your overall call stats and how your AI agents are performing. Let's take a quick tour."
+    },
+    "navigation": {
+      "title": "Navigation",
+      "content": "The sidebar is your main way around. Here you'll find every section: dashboard, agents, contacts, call log and settings."
+    },
+    "createAgent": {
+      "title": "Create your first agent",
+      "content": "Click this button to create an AI agent that makes calls for you. It only takes a few minutes!"
+    },
+    "stats": {
+      "title": "Call stats",
+      "content": "Here you can see the key metrics: total calls, successful and missed. After your first call, the data will start updating automatically."
+    }
+  },
+  "card": {
+    "imageAlt": "AI assistant agent",
+    "skipTour": "Skip tour"
+  }
+}

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Howl } from "howler";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button, Card, CardContent, CardHeader, CardTitle, Progress } from "@/components/ui";
 
 const SEEK_STEP_SEC = 5;
@@ -27,6 +28,7 @@ const readSeek = (howl: Howl): number => {
 };
 
 export const AudioPlayer = ({ src }: AudioPlayerProps) => {
+  const t = useTranslations("callResults.audioPlayer");
   const howlRef = useRef<Howl | null>(null);
   const rafRef = useRef<number | null>(null);
 
@@ -161,10 +163,10 @@ export const AudioPlayer = ({ src }: AudioPlayerProps) => {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Аудіозапис дзвінка</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground">Запис недоступний</p>
+          <p className="text-muted-foreground">{t("unavailable")}</p>
         </CardContent>
       </Card>
     );
@@ -176,7 +178,7 @@ export const AudioPlayer = ({ src }: AudioPlayerProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Аудіозапис дзвінка</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
       <CardContent className="flex items-center gap-3">
         <Button
@@ -184,7 +186,7 @@ export const AudioPlayer = ({ src }: AudioPlayerProps) => {
           size="icon"
           onClick={togglePlay}
           disabled={!isLoaded}
-          aria-label={isPlaying ? "Пауза" : "Відтворити"}
+          aria-label={isPlaying ? t("pause") : t("play")}
         >
           {isPlaying ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
         </Button>
@@ -197,7 +199,7 @@ export const AudioPlayer = ({ src }: AudioPlayerProps) => {
           onKeyDown={handleSeekKey}
           role="slider"
           tabIndex={0}
-          aria-label="Прогрес відтворення"
+          aria-label={t("progress")}
           aria-valuenow={Math.round(currentTime)}
           aria-valuemin={0}
           aria-valuemax={Math.round(duration)}
@@ -209,7 +211,7 @@ export const AudioPlayer = ({ src }: AudioPlayerProps) => {
           variant="ghost"
           size="icon-sm"
           onClick={toggleMute}
-          aria-label={isMuted ? "Увімкнути звук" : "Вимкнути звук"}
+          aria-label={isMuted ? t("unmute") : t("mute")}
         >
           {isMuted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
         </Button>

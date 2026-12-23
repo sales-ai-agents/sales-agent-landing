@@ -3,8 +3,10 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button, Card } from "@/components/ui";
+import { useErrorMessages } from "@/lib/hooks/use-error-messages";
 import { cn } from "@/lib/utils";
 
 interface PageLoadingProps {
@@ -13,6 +15,8 @@ interface PageLoadingProps {
 }
 
 export const PageLoading = ({ message, fullScreen = false }: PageLoadingProps) => {
+  const t = useTranslations("common.status");
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -24,7 +28,7 @@ export const PageLoading = ({ message, fullScreen = false }: PageLoadingProps) =
       )}
     >
       <BrandSpinner />
-      <p className="text-muted-foreground text-sm">{message ?? "Завантажуємо дані..."}</p>
+      <p className="text-muted-foreground text-sm">{message ?? t("loadingData")}</p>
     </motion.div>
   );
 };
@@ -54,20 +58,24 @@ const BrandSpinner = () => {
 };
 
 interface PageErrorProps {
+  error?: unknown;
   message?: string;
   onRetry?: () => void;
 }
 
-export const PageError = ({ message, onRetry }: PageErrorProps) => {
+export const PageError = ({ error, message, onRetry }: PageErrorProps) => {
+  const t = useTranslations("common.actions");
+  const errorMessages = useErrorMessages();
+
   return (
     <div className="flex h-full min-h-[70vh] flex-col items-center justify-center gap-4">
       <div className="bg-destructive/10 rounded-full p-3">
         <AlertCircle className="text-destructive h-6 w-6" />
       </div>
-      <p className="text-muted-foreground text-sm">{message ?? "Щось пішло не так."}</p>
+      <p className="text-muted-foreground text-sm">{message ?? errorMessages.fromError(error)}</p>
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
-          Спробувати ще раз
+          {t("retry")}
         </Button>
       )}
     </div>

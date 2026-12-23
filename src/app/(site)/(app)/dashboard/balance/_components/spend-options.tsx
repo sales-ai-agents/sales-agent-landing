@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, CardSim, Clock, Grid3x3, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui";
-import { formatUsd } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
 import { LowBalanceAlert } from "./low-balance-alert";
 
 interface SpendHeadProps {
@@ -40,37 +41,42 @@ export const SpendOptions = ({
   extraNumberPriceUsd,
   alertBelowUsd,
   alertOptionsUsd,
-}: SpendOptionsProps) => (
-  <div className="grid gap-4 lg:grid-cols-2">
-    <Card className="flex flex-col gap-5 p-6">
-      <SpendHead
-        icon={Clock}
-        title="Хвилини понад тариф"
-        description="Коли хвилини тарифу закінчаться, агенти дзвонять далі. Кожна хвилина списується з рахунку сама, нічого купувати не треба"
-        price={formatUsd(minutePriceUsd)}
-        priceNote="за 1 хвилину"
-      />
-      <LowBalanceAlert current={alertBelowUsd} options={alertOptionsUsd} />
-    </Card>
-    <Card className="hover:ring-primary/30 flex flex-col gap-5 p-6 transition-shadow">
-      <Link href="/dashboard/numbers" className="flex flex-1 flex-col gap-5">
+}: SpendOptionsProps) => {
+  const t = useTranslations("balance.spend");
+  const format = useFormatters();
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card className="flex flex-col gap-5 p-6">
         <SpendHead
-          icon={CardSim}
-          title="Номер понад тариф"
-          description="Кожен додатковий номер списується з рахунку раз на 30 днів. Якщо не вистачить на продовження, номер зупиниться й запрацює після поповнення"
-          price={formatUsd(extraNumberPriceUsd)}
-          priceNote="за 30 днів"
+          icon={Clock}
+          title={t("minutes.title")}
+          description={t("minutes.description")}
+          price={format.usd(minutePriceUsd)}
+          priceNote={t("minutes.priceNote")}
         />
-        <span className="border-border mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
-          <span className="text-muted-foreground flex items-center gap-2">
-            <Grid3x3 className="size-4" aria-hidden="true" />
-            Номери та підключення
+        <LowBalanceAlert current={alertBelowUsd} options={alertOptionsUsd} />
+      </Card>
+      <Card className="hover:ring-primary/30 flex flex-col gap-5 p-6 transition-shadow">
+        <Link href="/dashboard/numbers" className="flex flex-1 flex-col gap-5">
+          <SpendHead
+            icon={CardSim}
+            title={t("number.title")}
+            description={t("number.description")}
+            price={format.usd(extraNumberPriceUsd)}
+            priceNote={t("number.priceNote")}
+          />
+          <span className="border-border mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-sm">
+            <span className="text-muted-foreground flex items-center gap-2">
+              <Grid3x3 className="size-4" aria-hidden="true" />
+              {t("numbersLink")}
+            </span>
+            <span className="text-primary flex items-center gap-1 font-medium">
+              {t("goToNumbers")} <ArrowRight className="size-4" aria-hidden="true" />
+            </span>
           </span>
-          <span className="text-primary flex items-center gap-1 font-medium">
-            Перейти до номерів <ArrowRight className="size-4" aria-hidden="true" />
-          </span>
-        </span>
-      </Link>
-    </Card>
-  </div>
-);
+        </Link>
+      </Card>
+    </div>
+  );
+};

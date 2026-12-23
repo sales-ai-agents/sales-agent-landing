@@ -1,0 +1,48 @@
+{
+  "features": {
+    "agentMinutes": "{minutes} AI agent minutes",
+    "callMinutes": "{minutes} call minutes",
+    "agents": {
+      "unlimited": "Unlimited AI agents",
+      "count": "{count, plural, one {# AI agent} other {# AI agents}}",
+      "upTo": "Up to {count} AI agents"
+    },
+    "balanceRefill": "Balance topped up to {amount} with every payment",
+    "callLog": "Call log",
+    "callResults": "View call results",
+    "basicScript": "Basic script setup",
+    "allIntegrations": "All available integrations",
+    "prioritySupport": "Priority support"
+  },
+  "numbers": {
+    "unlimited": "Unlimited numbers",
+    "withPool": "{total}, including {pool} from Calls4U"
+  },
+  "capabilities": {
+    "integrations": {
+      "limited": "Limited",
+      "all": "All available"
+    },
+    "support": {
+      "basic": "Basic",
+      "priority": "Priority"
+    }
+  },
+  "comparison": {
+    "labels": {
+      "minutes": "Call minutes",
+      "agents": "AI agents",
+      "phoneNumbers": "Phone numbers",
+      "callLog": "Call log",
+      "csvCampaigns": "CSV campaigns",
+      "webhooks": "Webhooks",
+      "integrations": "Integrations",
+      "support": "Support",
+      "businessProcess": "Business process integration"
+    },
+    "agents": {
+      "unlimited": "Unlimited",
+      "upTo": "Up to {count}"
+    }
+  }
+}

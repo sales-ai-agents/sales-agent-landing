@@ -11,7 +11,7 @@ const ERROR_STYLES = `body{color:#000;background:#fff;margin:0}.next-error-h1{bo
 
 export default function GlobalNotFound() {
   return (
-    <html lang="uk">
+    <html lang="en">
       <body>
         <div
           style={{

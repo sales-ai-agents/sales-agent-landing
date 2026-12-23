@@ -1,0 +1,232 @@
+{
+  "yourPlan": "Your plan",
+  "trialPlanName": "Trial",
+  "choosePlan": "Choose a plan",
+  "retry": "Retry",
+  "goToPayment": "Continue to payment",
+  "secureNote": "Secure payment via WayForPay",
+  "amountUah": "{amount} UAH",
+  "pricing": {
+    "per": {
+      "month": "{price} / month",
+      "year": "{price} / year"
+    },
+    "suffix": {
+      "month": "/ month",
+      "year": "/ year"
+    },
+    "perMonthShort": "{price} / mo"
+  },
+  "planStatus": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "paymentStatus": {
+    "paid": "Paid",
+    "pending": "Processing",
+    "failed": "Failed",
+    "refunded": "Refunded"
+  },
+  "page": {
+    "loading": "Loading plans...",
+    "loadError": "Couldn't load plans",
+    "headWord": "billing",
+    "title": "Plan / billing",
+    "plansTitle": "Plans",
+    "trialExpired": "Your trial has ended. Choose a plan to restore access",
+    "trialActive": "Add a payment method so you don't lose access when your trial ends"
+  },
+  "overview": {
+    "trialDaysLeft": "{days} left",
+    "freePeriod": "Free period",
+    "minutesPerMonth": "{minutes} / mo",
+    "expiry": {
+      "ended": "Ended {date}",
+      "activeUntil": "Active until {date}",
+      "nextCharge": "Next charge on {date}"
+    },
+    "changePlan": "Change plan →",
+    "usage": {
+      "title": "Minutes used",
+      "loadError": "Couldn't load. Try again",
+      "progressLabel": "Plan minutes used",
+      "minutesLeft": "{minutes} left",
+      "noCalls": "No calls yet",
+      "bonusMinutes": "+ {minutes} purchased minutes",
+      "overage": "When your plan minutes run out, agents keep calling",
+      "overageWithPrice": "When your plan minutes run out, agents keep calling, and each minute costs {price}, charged to your balance",
+      "goToBalance": "Go to balance"
+    },
+    "avgCost": {
+      "title": "Average call cost",
+      "calculated": "Calculated on your plan",
+      "noData": "Data will appear after your first call",
+      "period": "over the last {days}"
+    }
+  },
+  "cycle": {
+    "title": "Plan billing",
+    "ariaLabel": "Billing period",
+    "month": {
+      "title": "Monthly billing",
+      "note": "{price} every month, no commitment"
+    },
+    "year": {
+      "title": "Annual billing",
+      "saving": "Save {months}",
+      "note": "{price} / month when billed annually",
+      "trialHint": "Choose the annual option in the plan catalogue below",
+      "unavailable": "Annual billing isn't available for this plan yet"
+    }
+  },
+  "planCard": {
+    "current": "Current",
+    "currentPlan": "Current plan",
+    "upgradeToPro": "Upgrade to PRO",
+    "select": "Choose",
+    "monthsSaving": "Save {months} mo",
+    "saving": "save {amount}",
+    "annualUnavailable": "Annual billing isn't available for this plan",
+    "callMinutes": "Call minutes"
+  },
+  "paymentMethod": {
+    "title": "Payment method",
+    "loading": "Loading payment method...",
+    "loadError": "Couldn't load payment method",
+    "loadErrorDescription": "Something went wrong while fetching your card details",
+    "cardFallback": "Card",
+    "notAdded": "No payment method added",
+    "savedOn": "Saved {date}",
+    "autoChargeOn": "Automatic payment is on",
+    "manualCharge": "The next payment is made manually",
+    "savedAfterPayment": "Your card will be saved automatically after your first successful payment",
+    "detach": "Remove",
+    "renewPlan": "Renew plan",
+    "detached": "Card removed.",
+    "noCard": "No saved card found.",
+    "detachFailed": "Couldn't remove the card. Please try again later."
+  },
+  "subscription": {
+    "title": "Subscription",
+    "enabled": "Auto-renewal is on",
+    "disabled": "Auto-renewal is off",
+    "switchLabel": "Plan auto-renewal",
+    "enabledToast": "Auto-renewal turned on.",
+    "disabledToast": "Auto-renewal cancelled.",
+    "updateFailed": "Couldn't change the setting. Please try again later.",
+    "nextCharge": "Next charge on {date}: one {period, select, year {year} other {month}} of your current plan.",
+    "activeUntil": "Access is active until {date}.",
+    "renewsAutomatically": "Your plan renews automatically using your saved card.",
+    "cardPendingNote": "Auto-renewal is on, but your card isn't saved yet. It will be saved after your first successful payment, and the next period will renew automatically.",
+    "manualPaymentNote": "Nothing is charged automatically: pay for the next period manually before the current one ends."
+  },
+  "history": {
+    "title": "Payment history",
+    "loading": "Loading payment history...",
+    "loadError": "Couldn't load payment history",
+    "retryHint": "Please try again.",
+    "emptyTitle": "No payments yet",
+    "emptyDescription": "Your payment history will appear here",
+    "columns": {
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "invoice": "Invoice"
+    },
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "paymentDescription": "{plan} plan — {period}"
+  },
+  "success": {
+    "loading": "Loading",
+    "missingInvoice": "The invoice ID is missing.",
+    "backToPlans": "Back to plans",
+    "confirming": {
+      "title": "Confirming your payment…",
+      "description": "Please wait, this will only take a few seconds."
+    },
+    "redirecting": "Taking you to plans…",
+    "processing": {
+      "title": "Payment is processing",
+      "description": "Your plan will turn on automatically as soon as the bank confirms the payment. This usually takes a minute, sometimes up to 10–15 minutes. You can close this page: we'll show the status in your dashboard."
+    },
+    "checkFailed": {
+      "title": "Couldn't check the payment",
+      "description": "Payment status is temporarily unavailable. Try refreshing the page in a minute."
+    },
+    "failed": {
+      "title": "Payment failed",
+      "description": "No money was charged. Check your card and try again."
+    },
+    "accountMismatch": {
+      "title": "Different account",
+      "description": "You're signed in to a different account from the one you started the payment with. Sign in to the right account to see the payment status.",
+      "signIn": "Sign in"
+    },
+    "refunded": {
+      "title": "Payment refunded",
+      "description": "The money has been returned to your card. To activate the plan, please pay again.",
+      "toPlans": "Go to plans"
+    },
+    "paid": {
+      "title": "Payment successful",
+      "description": "Your plan is active.",
+      "minutesLimit": "Minute allowance",
+      "validUntil": "Plan valid until",
+      "nextCharge": "Next charge"
+    }
+  },
+  "changePlan": {
+    "confirm": {
+      "renewAnnualTitle": "Pay for the {plan} plan for 1 year",
+      "renewTitle": "Renew the {plan} plan",
+      "switchTitle": "Switch to the {plan} plan",
+      "renewDescription": "We'll create an invoice for your current plan. Check the details before continuing to payment.",
+      "switchDescription": "You've chosen the {plan} plan. Check the details before we create the invoice.",
+      "payMonthly": "Pay monthly ({price}/mo)",
+      "payAnnually": "Pay annually ({price}/yr)",
+      "monthsFree": "-{months} mo",
+      "currentPlan": "Your current plan",
+      "newPlan": "New plan",
+      "currentBadge": "Current",
+      "newBadge": "New",
+      "dueToday": "Due today",
+      "chargedImmediately": "You'll be charged straight away.",
+      "cancelAnytime": "You can cancel your plan at any time.",
+      "period": {
+        "month": "Period: 1 month.",
+        "year": "Period: 1 year."
+      }
+    },
+    "checkout": {
+      "title": "Pay for the {plan} plan",
+      "selectedPlan": "Selected plan",
+      "change": "Change",
+      "payment": "Payment",
+      "securePayment": "Secure payment",
+      "providerTitle": "Payment is processed by WayForPay",
+      "providerDescription": "Your payment details are protected and processed by WayForPay",
+      "saveCardTitle": "Save card for future payments",
+      "saveCardDescription": "I agree to my payment card being saved with WayForPay so I can pay future invoices quickly.",
+      "autoRenewTitle": "I agree to automatic payments",
+      "autoRenewDescription": "I agree that payments for the selected plan ({price}/{period, select, year {year} other {month}}) will be charged to this card automatically until I cancel the subscription.",
+      "redirecting": "Redirecting...",
+      "payWithProvider": "Pay with WayForPay",
+      "redirectNote": "After clicking, you'll be redirected<br></br>to the secure WayForPay page",
+      "total": "Due",
+      "recurringPayment": "Recurring payment",
+      "frequency": {
+        "month": "Monthly",
+        "year": "Annually"
+      }
+    }
+  },
+  "checkoutErrors": {
+    "unknown_plan": "Unknown plan. Refresh the page and try again.",
+    "plan_unavailable": "This plan isn't available to buy yet.",
+    "bad_amount": "The top-up amount is outside the allowed range.",
+    "payment_provider_error": "Couldn't create a payment invoice. Please try again later.",
+    "payments_unavailable": "Payments are temporarily unavailable.",
+    "rate_unavailable": "The National Bank of Ukraine exchange rate isn't available right now, so we can't calculate the amount. No invoice was created. Please try again later."
+  }
+}

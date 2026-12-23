@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button, Input, Label } from "@/components/ui";
-import { useChangePassword } from "@/lib/hooks";
-import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useChangePassword } from "@/lib/hooks";
 import { SettingsSection } from "./settings-section";
 
 export const Password = () => {
+  const t = useTranslations("settings.password");
+  const showApiError = useApiErrorToast();
   const [newPassword, setNewPassword] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -24,20 +25,20 @@ export const Password = () => {
       { current_password: currentPassword, new_password: newPassword },
       {
         onSuccess: () => {
-          toast.success("Пароль змінено");
+          toast.success(t("changed"));
           setCurrentPassword("");
           setNewPassword("");
           setConfirmPassword("");
         },
-        onError: (err) => handleMutationError(err, AUTH_ERROR_MESSAGES),
+        onError: (err) => showApiError(err, "auth"),
       }
     );
   };
 
   return (
-    <SettingsSection title="Змінити пароль">
+    <SettingsSection title={t("title")}>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="current-password">Поточний пароль</Label>
+        <Label htmlFor="current-password">{t("currentLabel")}</Label>
         <Input
           id="current-password"
           type="password"
@@ -47,7 +48,7 @@ export const Password = () => {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="new-password">Новий пароль</Label>
+        <Label htmlFor="new-password">{t("newLabel")}</Label>
         <Input
           id="new-password"
           type="password"
@@ -57,7 +58,7 @@ export const Password = () => {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="confirm-password">Підтвердити новий пароль</Label>
+        <Label htmlFor="confirm-password">{t("confirmLabel")}</Label>
         <Input
           id="confirm-password"
           type="password"
@@ -71,7 +72,7 @@ export const Password = () => {
         onClick={handleChange}
         disabled={!canSubmit || changePassword.isPending}
       >
-        {changePassword.isPending ? "Оновлення..." : "Оновити пароль"}
+        {changePassword.isPending ? t("submitting") : t("submit")}
       </Button>
     </SettingsSection>
   );

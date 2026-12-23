@@ -80,7 +80,7 @@ export function LandingNav({ basePath = "" }: LandingNavProps) {
           ))}
         </nav>
         <div className="nav-cta">
-          <LanguageSwitcher locale={locale} />
+          <LanguageSwitcher locale={locale} label={copy.nav.languageLabel} />
           <a className="nav-login" href={SIGN_IN_URL}>
             {copy.nav.login}
           </a>

@@ -3,12 +3,11 @@
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleLogin, GoogleOAuthProvider, type CredentialResponse } from "@react-oauth/google";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui";
-import { useSocialLogin, useAuthProviders } from "@/lib/hooks";
-import { ApiError } from "@/lib/api-client";
-import { resolveErrorMessage, AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
+import { useApiErrorToast, useAuthProviders, useSocialLogin } from "@/lib/hooks";
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const GITHUB_CLIENT_ID = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID ?? "";
@@ -46,27 +45,29 @@ function initiateGitHubLogin() {
 
 export function SocialLoginButtons() {
   const router = useRouter();
+  const t = useTranslations("auth");
+  const locale = useLocale();
+  const showApiError = useApiErrorToast();
   const socialLogin = useSocialLogin();
   const { data: providers, isLoading: providersLoading } = useAuthProviders();
 
   const handleSuccess = useCallback(() => {
-    toast.success("Вхід виконано успішно");
+    toast.success(t("shared.signInSuccess"));
     router.replace("/dashboard");
-  }, [router]);
+  }, [router, t]);
 
-  const handleError = useCallback((error: unknown) => {
-    if (error instanceof ApiError) {
-      toast.error(resolveErrorMessage(error.code, AUTH_ERROR_MESSAGES));
-    } else {
-      toast.error("Щось пішло не так.");
-    }
-  }, []);
+  const handleError = useCallback(
+    (error: unknown) => {
+      showApiError(error, "auth");
+    },
+    [showApiError]
+  );
 
   const handleGoogleSuccess = useCallback(
     (credentialResponse: CredentialResponse) => {
       const idToken = credentialResponse.credential;
       if (!idToken) {
-        toast.error("Не вдалося отримати токен від Google.");
+        toast.error(t("socialLogin.googleTokenMissing"));
         return;
       }
       socialLogin.mutate(
@@ -74,7 +75,7 @@ export function SocialLoginButtons() {
         { onSuccess: handleSuccess, onError: handleError }
       );
     },
-    [socialLogin, handleSuccess, handleError]
+    [socialLogin, handleSuccess, handleError, t]
   );
 
   if (providersLoading || !providers) return null;
@@ -88,19 +89,19 @@ export function SocialLoginButtons() {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <div className="bg-border h-px flex-1" />
-        <span className="text-muted-foreground text-xs">або продовжити через</span>
+        <span className="text-muted-foreground text-xs">{t("socialLogin.divider")}</span>
         <div className="bg-border h-px flex-1" />
       </div>
 
       <div className="flex flex-col items-center gap-3">
         {showGoogle && (
-          <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+          <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID} locale={locale}>
             <GoogleLogin
               text="continue_with"
               width={320}
               logo_alignment="center"
               onSuccess={handleGoogleSuccess}
-              onError={() => toast.error("Не вдалося увійти через Google.")}
+              onError={() => toast.error(t("socialLogin.googleFailed"))}
             />
           </GoogleOAuthProvider>
         )}
@@ -113,7 +114,9 @@ export function SocialLoginButtons() {
             onClick={initiateGitHubLogin}
           >
             <GitHubIcon />
-            <span className="text-muted-foreground text-sm font-normal">Продовжити з GitHub</span>
+            <span className="text-muted-foreground text-sm font-normal">
+              {t("socialLogin.continueWithGitHub")}
+            </span>
           </Button>
         )}
       </div>

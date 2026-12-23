@@ -1,0 +1,289 @@
+{
+  "page": {
+    "word": "integrations",
+    "title": "Integrations",
+    "description": "Connect services to automate your work and pass data between them",
+    "loading": "Loading integrations...",
+    "loadError": "Couldn't load integrations"
+  },
+  "shared": {
+    "connectedAs": "Connected as",
+    "reconnect": "Reconnect",
+    "connectedToast": "{name} connected",
+    "disconnectedToast": "{name} disconnected",
+    "copyFailed": "Couldn't copy"
+  },
+  "claude": {
+    "card": {
+      "description": "Tell Claude about your business and it will help you create an agent: voice, script, goal. Then it will answer questions about your calls in plain language. Works in the browser, on desktop, on mobile and in Claude Code",
+      "connect": "Connect in 2 minutes",
+      "examplesLabel": "Example requests to Claude",
+      "examplesTitle": "Example requests",
+      "examples": {
+        "createAgent": "Create an agent that books clients into my salon. Here's our website",
+        "callStats": "How many calls were there yesterday, and how many goals were reached?",
+        "callbackRequests": "Show me the clients who asked for a callback"
+      }
+    },
+    "dialog": {
+      "title": "Connect Calls4U to Claude",
+      "description": "Once connected, Claude can see your calls, agents and contacts and answer questions about them right in the chat",
+      "tabs": {
+        "chat": "Claude chat",
+        "code": "Claude Code"
+      },
+      "chatSteps": {
+        "copyServerUrl": {
+          "title": "Copy the Calls4U server address",
+          "description": "You'll need to paste it into Claude"
+        },
+        "openConnectors": {
+          "title": "Open connectors in Claude",
+          "description": "On claude.ai or in the app: Customize → Connectors → Add → Add custom connector"
+        },
+        "fillFields": {
+          "title": "Fill in two fields",
+          "description": "Name: Calls4U. Remote MCP server URL: paste the copied address. Click Continue, then Add"
+        },
+        "signIn": {
+          "title": "Sign in to Calls4U",
+          "description": "Click Connect next to the connector. A Calls4U window will open: sign in to your account and allow access"
+        },
+        "enableInChat": {
+          "title": "Turn it on in a chat and ask away",
+          "description": "In a new chat, click “+” in the bottom left, choose Connectors and turn on Calls4U. Claude will ask for permission before every action"
+        }
+      },
+      "codeSteps": {
+        "runCommand": {
+          "title": "Run the command in your terminal",
+          "description": "Calls4U will be added as an MCP server"
+        },
+        "signIn": {
+          "title": "Sign in to Calls4U",
+          "description": "Start Claude Code, type /mcp, choose calls4u and sign in through your browser"
+        },
+        "askAboutCalls": {
+          "title": "Ask about your calls",
+          "description": "For example: “show calls where the goal was reached this week”"
+        }
+      },
+      "canSee": {
+        "title": "Can see",
+        "items": {
+          "calls": "Calls by period, agent and result",
+          "conversation": "Conversations: transcript, summary, whether the goal was reached",
+          "agents": "Agents and their stats",
+          "contacts": "Contacts and tags",
+          "billing": "Balance, plan minutes and spending",
+          "numbers": "Numbers and who answers them"
+        }
+      },
+      "canDo": {
+        "title": "Can do, only with your permission",
+        "items": {
+          "createAgent": "Create an agent: voice, script, goal, number",
+          "editScript": "Edit the script and business details",
+          "testCall": "Make a test call to your number",
+          "manageContacts": "Add contacts or tag them",
+          "pauseAgent": "Pause an agent"
+        }
+      }
+    }
+  },
+  "googleSheets": {
+    "syncError": {
+      "title": "Sync error",
+      "tokenRevoked": "Access was revoked in Google. Please reconnect the integration.",
+      "spreadsheetGone": "The spreadsheet was deleted from Google Drive. Please reconnect the integration.",
+      "connectionLost": "The connection was lost. Please reconnect the integration."
+    },
+    "scopeNote": "Access only to files created by the integration (<code>{scope}</code> permission). Your other spreadsheets and files in Google Drive stay inaccessible.",
+    "openSpreadsheet": "Open spreadsheet"
+  },
+  "crm": {
+    "providers": {
+      "bitrix24": {
+        "idleDescription": "After every important call: a lead, or a contact with a deal, in Bitrix24.",
+        "steps": {
+          "open": "In Bitrix24, open “Developer resources” → “Other” → “Inbound webhook”.",
+          "configure": "In the access permissions, tick CRM and save.",
+          "paste": "Copy the webhook address and paste it below."
+        },
+        "credential": {
+          "label": "Webhook address",
+          "placeholder": "https://yourcompany.bitrix24.ua/rest/1/abc123/",
+          "note": "We store the address on our server and never show it anywhere else."
+        }
+      },
+      "keycrm": {
+        "idleDescription": "After every important call: a card in your KeyCRM pipeline with the booking or callback time.",
+        "steps": {
+          "open": "In KeyCRM, open “Settings” → “General” → “API key”.",
+          "configure": "Make sure the “Pipelines” section is turned on.",
+          "paste": "Copy the key and paste it below."
+        },
+        "credential": {
+          "label": "API key",
+          "placeholder": "Paste the key"
+        }
+      }
+    },
+    "card": {
+      "available": "Available to connect",
+      "connectedTo": "Connected to {account}",
+      "errorHint": "New calls won't be sent until you reconnect.",
+      "errorTitles": {
+        "noAccess": "Error: no CRM permission",
+        "leadsDisabled": "Error: the “Pipelines” section is turned off",
+        "keyExpired": "Error: the key has stopped working",
+        "webhookExpired": "Error: the webhook has stopped working"
+      }
+    },
+    "modeHints": {
+      "classic": "Classic CRM: we create a lead after each call",
+      "simple": "Simple CRM: we create a contact and a deal after each call",
+      "keycrm": "We create a card in the pipeline after each call"
+    },
+    "connectDialog": {
+      "title": "Connect {name}",
+      "replaceWarning": "<strong>{current}</strong> is connected right now. Once you connect {next}, new calls will go to {next} and {current} will be disconnected. Everything already in {current} will stay there.",
+      "checkingKey": "Checking the key...",
+      "checkingWebhook": "Checking the webhook..."
+    },
+    "disconnectDialog": {
+      "title": "Disconnect {name}?",
+      "description": "New calls will no longer be sent to {name}. Everything already there will stay."
+    },
+    "settings": {
+      "pipeline": "Pipeline",
+      "source": "Source",
+      "defaultOption": "CRM default",
+      "test": "Test connection",
+      "openRecord": "Open",
+      "testCreated": {
+        "card": "Test card created.",
+        "lead": "Test lead created.",
+        "deal": "Test deal created.",
+        "other": "Test record created."
+      }
+    },
+    "push": {
+      "legend": "What to send to the CRM",
+      "options": {
+        "important": {
+          "title": "Only important",
+          "description": "bookings, callbacks, enquiries, payments, cancelled bookings"
+        },
+        "conversations": {
+          "title": "All conversations",
+          "description": "except unanswered calls"
+        },
+        "all": {
+          "title": "Everything",
+          "description": "including unanswered calls"
+        }
+      }
+    }
+  },
+  "webhook": {
+    "card": {
+      "title": "Your own server (webhook)",
+      "description": "After every completed call, we send its summary to your address. Connect Zapier, Make, n8n or your own server and pass the data to your CRM.",
+      "connectedCount": "Connected · {count, plural, one {# address} other {# addresses}}",
+      "addAddress": "Add address",
+      "loadError": "Couldn't load webhooks",
+      "listLabel": "Webhook addresses"
+    },
+    "addDialog": {
+      "title": "Add a webhook address",
+      "description": "After every completed call, we'll send a summary to this address.",
+      "urlLabel": "Webhook address",
+      "urlPlaceholder": "https://your-server.com/calls4u",
+      "urlHint": "Public https addresses only: localhost and internal networks won't work.",
+      "urlRequired": "Enter the webhook address",
+      "checking": "Checking the address..."
+    },
+    "row": {
+      "meta": "Added {createdAt} · Last delivery: {lastDelivery}",
+      "neverDelivered": "none yet",
+      "failedCount": "Failed deliveries: {count}",
+      "sendTest": "Send test",
+      "reissueSecret": "Reissue secret",
+      "deliveryLog": "Delivery log",
+      "reissueDialog": {
+        "title": "Reissue the secret?",
+        "description": "The old secret will stop working straight away. We'll show the new one only once: update it on your server, or signature checks will fail.",
+        "confirm": "Reissue"
+      },
+      "deleteDialog": {
+        "title": "Delete webhook?",
+        "description": "We'll stop sending calls to this address. To restore it, add it again: it will get a new secret."
+      }
+    },
+    "toasts": {
+      "enabled": "Webhook turned on",
+      "disabled": "Webhook turned off",
+      "deleted": "Webhook deleted"
+    },
+    "secretDialog": {
+      "createdTitle": "Webhook connected",
+      "reissuedTitle": "New webhook secret",
+      "saveNowTitle": "Save the secret now",
+      "shownOnce": "We only show it once. You won't see it again, and if the secret gets lost, you'll have to reissue it.",
+      "previousRevoked": "The previous secret no longer works.",
+      "secretLabel": "Secret",
+      "signatureHint": "This secret is used to verify the request signature in the <code>{header}</code> header: HMAC-SHA256 of the raw request body.",
+      "confirm": "I've saved the secret"
+    },
+    "deliveries": {
+      "loading": "Loading the log...",
+      "loadError": "Couldn't load the delivery log",
+      "recent": "{count, plural, one {Last # delivery} other {Last # deliveries}}",
+      "refresh": "Refresh",
+      "empty": "No deliveries yet. They'll appear after the first completed call.",
+      "columns": {
+        "time": "Time",
+        "event": "Event",
+        "attempts": "Attempts",
+        "response": "Response",
+        "error": "Error"
+      },
+      "status": {
+        "delivered": "Delivered",
+        "pending": "Queued",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "testResult": {
+      "success": "Test passed: the server responded with {code}",
+      "unreachable": "Couldn't reach the server",
+      "errorResponse": "The server responded with error {code}"
+    }
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "teaser": "Create and manage API keys for your own integrations and development",
+    "description": "Create and manage keys for your own integrations",
+    "open": "Open",
+    "collapse": "Collapse",
+    "newKey": "New key",
+    "empty": "No keys yet. Create your first API key.",
+    "columns": {
+      "prefix": "Prefix",
+      "created": "Created",
+      "lastUsed": "Last used"
+    },
+    "deleteKey": "Delete key",
+    "deleted": "Key deleted",
+    "createDialog": {
+      "title": "New API key",
+      "saveWarning": "Save the key now. It won't be shown again.",
+      "yourKey": "Your API key",
+      "copyKey": "Copy key",
+      "nameLabel": "Key name (optional)",
+      "namePlaceholder": "For example: Production CRM"
+    }
+  }
+}

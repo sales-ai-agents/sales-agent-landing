@@ -6,7 +6,7 @@ import { API_ENDPOINTS } from "@/lib/api-config";
 import type { Preset, PresetsResponse } from "@/components/landing/api/types";
 
 const STALE_TIME_MS = 5 * 60 * 1000;
-const FETCH_ERROR_MESSAGE = "Не вдалося завантажити пресети.";
+const FETCH_ERROR_MESSAGE = "Failed to load presets.";
 
 const fetchPresets = async (): Promise<Preset[]> => {
   const body = await apiGet<PresetsResponse>(API_ENDPOINTS.PRESETS);

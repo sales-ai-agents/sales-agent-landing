@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { UseFormReturn } from "react-hook-form";
 import { Send } from "lucide-react";
 
@@ -16,8 +17,6 @@ interface StepReviewProps {
   channels: ChatChannel[];
 }
 
-const CUSTOM_TEMPLATE_LABEL = "Власна інструкція";
-
 const SummaryRow = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="border-border flex items-center justify-between gap-4 border-b py-3 last:border-b-0">
     <dt className="text-muted-foreground text-sm">{label}</dt>
@@ -26,26 +25,26 @@ const SummaryRow = ({ label, children }: { label: string; children: ReactNode })
 );
 
 export const StepReview = ({ form, channels }: StepReviewProps) => {
+  const t = useTranslations("textAgents.wizard.review");
+  const tCommon = useTranslations("common");
   const { name, template, instructions, firstMessage } = form.getValues();
   const { data: templateData } = useChatTemplates();
   const handles = channels.map(getChannelHandle).filter(Boolean);
   const isPaused = channels.length > 0 && channels.every((channel) => channel.status !== "active");
   const templateTitle =
-    templateData?.templates.find((item) => item.id === template)?.title ?? CUSTOM_TEMPLATE_LABEL;
+    templateData?.templates.find((item) => item.id === template)?.title ?? t("customTemplate");
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-xl font-bold">Перевірка і запуск</h2>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Так агент відповідатиме вашим клієнтам у Telegram
-        </p>
+        <h2 className="font-display text-xl font-bold">{t("title")}</h2>
+        <p className="text-muted-foreground mt-1 text-sm">{t("description")}</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-4">
           <dl className="bg-muted/50 rounded-2xl px-5 py-2">
-            <SummaryRow label="Ім'я">{name}</SummaryRow>
-            <SummaryRow label="Акаунт">
+            <SummaryRow label={tCommon("fields.name")}>{name}</SummaryRow>
+            <SummaryRow label={t("account")}>
               {handles.length > 0 ? (
                 <div className="flex flex-wrap justify-end gap-1.5">
                   {handles.map((handle) => (
@@ -55,28 +54,24 @@ export const StepReview = ({ form, channels }: StepReviewProps) => {
                   ))}
                 </div>
               ) : (
-                <Badge variant="muted">Не підключено</Badge>
+                <Badge variant="muted">{tCommon("status.notConnected")}</Badge>
               )}
             </SummaryRow>
-            <SummaryRow label="Шаблон">{templateTitle}</SummaryRow>
-            <SummaryRow label="Інструкція">{instructions.length} символів</SummaryRow>
+            <SummaryRow label={t("template")}>{templateTitle}</SummaryRow>
+            <SummaryRow label={t("instructions")}>
+              {t("instructionsLength", { count: instructions.length })}
+            </SummaryRow>
           </dl>
-          {isPaused && (
-            <p className="text-warning text-sm">
-              Telegram на паузі, тож агента буде створено неактивним. Увімкнути його можна на
-              сторінці агентів.
-            </p>
-          )}
+          {isPaused && <p className="text-warning text-sm">{t("pausedNote")}</p>}
           {handles.length > 0 && (
             <div className="border-border flex gap-3 rounded-2xl border p-4">
               <span className="bg-primary/10 text-primary grid size-9 shrink-0 place-items-center rounded-lg">
                 <Send className="size-4" aria-hidden="true" />
               </span>
               <div className="flex flex-col gap-1">
-                <b className="text-sm">Перевірте як клієнт</b>
+                <b className="text-sm">{t("testTitle")}</b>
                 <p className="text-muted-foreground text-xs">
-                  Напишіть на @{handles[0]} з іншого акаунта або попросіть знайомого. Агент
-                  відповість одразу, а ви будь-коли можете відповісти самі.
+                  {t("testDescription", { handle: handles[0] })}
                 </p>
               </div>
             </div>

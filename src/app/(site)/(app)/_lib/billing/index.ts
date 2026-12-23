@@ -7,3 +7,5 @@ export {
   formatSupport,
   DEFAULT_AUTO_RENEW,
 } from "./plan-capabilities";
+export { usePlanText } from "./plan-text";
+export type { PlanText } from "./plan-text";

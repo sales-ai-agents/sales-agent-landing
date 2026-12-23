@@ -1,0 +1,6 @@
+{
+  "title": "Interface language",
+  "description": "The language of your dashboard. The language your agents speak is set in “Business details”.",
+  "label": "Language",
+  "hint": "Your choice is saved to your account"
+}

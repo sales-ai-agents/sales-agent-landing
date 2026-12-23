@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MessageCircle, Mic, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import { getAgentsHref, type AgentType } from "../_lib/agent-type";
@@ -12,32 +13,21 @@ interface AgentTypeSwitchProps {
 
 interface TypeOption {
   type: AgentType;
-  title: string;
-  description: string;
   icon: LucideIcon;
 }
 
 const TYPE_OPTIONS: TypeOption[] = [
-  {
-    type: "voice",
-    title: "Голосові агенти",
-    description: "Дзвонять і приймають дзвінки",
-    icon: Mic,
-  },
-  {
-    type: "text",
-    title: "Текстові агенти",
-    description: "Відповідають у Telegram",
-    icon: MessageCircle,
-  },
+  { type: "voice", icon: Mic },
+  { type: "text", icon: MessageCircle },
 ];
 
 export const AgentTypeSwitch = ({ active, voiceCount, textCount }: AgentTypeSwitchProps) => {
+  const t = useTranslations("agents.typeSwitch");
   const counts: Record<AgentType, number | undefined> = { voice: voiceCount, text: textCount };
 
   return (
-    <nav aria-label="Тип агентів" className="grid gap-4 md:grid-cols-2">
-      {TYPE_OPTIONS.map(({ type, title, description, icon: Icon }) => {
+    <nav aria-label={t("label")} className="grid gap-4 md:grid-cols-2">
+      {TYPE_OPTIONS.map(({ type, icon: Icon }) => {
         const isActive = type === active;
         return (
           <Link
@@ -53,8 +43,10 @@ export const AgentTypeSwitch = ({ active, voiceCount, textCount }: AgentTypeSwit
               <Icon className="size-5" aria-hidden="true" />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <b className="font-heading text-lg">{title}</b>
-              <span className="text-muted-foreground truncate text-sm">{description}</span>
+              <b className="font-heading text-lg">{t(`options.${type}.title`)}</b>
+              <span className="text-muted-foreground truncate text-sm">
+                {t(`options.${type}.description`)}
+              </span>
             </span>
             {counts[type] !== undefined && (
               <span

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Eye, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Button,
   Dialog,
@@ -25,13 +26,15 @@ import {
 } from "../_lib/claude-connector";
 
 const CopyBlock = ({ value }: { value: string }) => {
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
   const { copied, copy } = useCopyToClipboard();
   return (
     <div className="bg-muted mt-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
       <code className="min-w-0 flex-1 font-mono text-xs break-all">{value}</code>
       <Button variant="secondary" size="sm" onClick={() => copy(value)}>
         <Copy aria-hidden="true" />
-        {copied ? "Скопійовано" : "Копіювати"}
+        {copied ? tStatus("copied") : tActions("copy")}
       </Button>
     </div>
   );
@@ -84,32 +87,44 @@ interface ClaudeConnectorDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export const ClaudeConnectorDialog = ({ open, onOpenChange }: ClaudeConnectorDialogProps) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-      <DialogHeader>
-        <DialogTitle>Підключити Calls4U до Claude</DialogTitle>
-        <DialogDescription>
-          Після підключення Claude бачить ваші дзвінки, агентів і контакти та відповідає на питання
-          про них прямо в чаті
-        </DialogDescription>
-      </DialogHeader>
-      <Tabs defaultValue="chat">
-        <TabsList>
-          <TabsTrigger value="chat">Чат Claude</TabsTrigger>
-          <TabsTrigger value="code">Claude Code</TabsTrigger>
-        </TabsList>
-        <TabsContent value="chat" className="mt-4">
-          <StepList steps={CLAUDE_CHAT_STEPS} copyValue={CLAUDE_CONNECTOR_URL} />
-        </TabsContent>
-        <TabsContent value="code" className="mt-4">
-          <StepList steps={CLAUDE_CODE_STEPS} copyValue={CLAUDE_CODE_COMMAND} />
-        </TabsContent>
-      </Tabs>
-      <div className="bg-muted/50 grid gap-4 rounded-2xl p-4 sm:grid-cols-2">
-        <CapabilityList title="Бачити" items={CLAUDE_CAN_SEE} icon={Eye} />
-        <CapabilityList title="Робити, лише з вашого дозволу" items={CLAUDE_CAN_DO} icon={Check} />
-      </div>
-    </DialogContent>
-  </Dialog>
-);
+export const ClaudeConnectorDialog = ({ open, onOpenChange }: ClaudeConnectorDialogProps) => {
+  const t = useTranslations("integrations.claude.dialog");
+
+  const chatSteps: ConnectorStep[] = CLAUDE_CHAT_STEPS.map((step) => ({
+    title: t(`chatSteps.${step}.title`),
+    description: t(`chatSteps.${step}.description`),
+  }));
+  const codeSteps: ConnectorStep[] = CLAUDE_CODE_STEPS.map((step) => ({
+    title: t(`codeSteps.${step}.title`),
+    description: t(`codeSteps.${step}.description`),
+  }));
+  const canSee = CLAUDE_CAN_SEE.map((item) => t(`canSee.items.${item}`));
+  const canDo = CLAUDE_CAN_DO.map((item) => t(`canDo.items.${item}`));
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
+        </DialogHeader>
+        <Tabs defaultValue="chat">
+          <TabsList>
+            <TabsTrigger value="chat">{t("tabs.chat")}</TabsTrigger>
+            <TabsTrigger value="code">{t("tabs.code")}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="chat" className="mt-4">
+            <StepList steps={chatSteps} copyValue={CLAUDE_CONNECTOR_URL} />
+          </TabsContent>
+          <TabsContent value="code" className="mt-4">
+            <StepList steps={codeSteps} copyValue={CLAUDE_CODE_COMMAND} />
+          </TabsContent>
+        </Tabs>
+        <div className="bg-muted/50 grid gap-4 rounded-2xl p-4 sm:grid-cols-2">
+          <CapabilityList title={t("canSee.title")} items={canSee} icon={Eye} />
+          <CapabilityList title={t("canDo.title")} items={canDo} icon={Check} />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};

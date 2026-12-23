@@ -1,13 +1,22 @@
-const CRM_REFERENCE_LABELS: Record<string, string> = {
-  card: "картка",
-  lead: "лід",
-  deal: "угода",
-};
+export type CrmReferenceKind = "card" | "lead" | "deal";
 
-export const formatCrmReference = (externalId: string | null): string | null => {
+export interface CrmReference {
+  kind: CrmReferenceKind;
+  id: string;
+}
+
+const CRM_REFERENCE_KINDS: ReadonlySet<string> = new Set<CrmReferenceKind>([
+  "card",
+  "lead",
+  "deal",
+]);
+
+const isCrmReferenceKind = (value: string): value is CrmReferenceKind =>
+  CRM_REFERENCE_KINDS.has(value);
+
+export const parseCrmReference = (externalId: string | null): CrmReference | null => {
   if (!externalId) return null;
 
   const [kind, id] = externalId.split(":");
-  const label = CRM_REFERENCE_LABELS[kind];
-  return label && id ? `${label} #${id}` : null;
+  return isCrmReferenceKind(kind) && id ? { kind, id } : null;
 };

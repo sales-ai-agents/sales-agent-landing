@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { TagBadge } from "@/components/dashboard/tag-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -9,20 +10,22 @@ interface ExportPreviewTableProps {
 }
 
 export const ExportPreviewTable = ({ contacts }: ExportPreviewTableProps) => {
+  const tConsent = useTranslations("contacts.consent");
+  const tFields = useTranslations("common.fields");
   return (
     <div className="border-border overflow-hidden rounded-2xl border">
       <Table>
         <TableHeader className="bg-muted/50">
           <TableRow>
-            <TableHead>Ім&apos;я</TableHead>
-            <TableHead>Телефон</TableHead>
-            <TableHead>Теги</TableHead>
-            <TableHead>Згода</TableHead>
+            <TableHead>{tFields("name")}</TableHead>
+            <TableHead>{tFields("phone")}</TableHead>
+            <TableHead>{tFields("tags")}</TableHead>
+            <TableHead>{tConsent("column")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {contacts.map((contact) => {
-            const consent = formatConsentLabel(contact.consent);
+            const consent = formatConsentLabel(contact.consent, tConsent);
             const tags = contact.tags ?? [];
             return (
               <TableRow key={contact.id}>

@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { Bot } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge, Button, Card } from "@/components/ui";
 import { CLAUDE_EXAMPLE_PROMPTS } from "../_lib/claude-connector";
 import { ClaudeConnectorDialog } from "./claude-connector-dialog";
 
 export const ClaudeConnectorCard = () => {
+  const t = useTranslations("integrations.claude.card");
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -18,24 +20,16 @@ export const ClaudeConnectorCard = () => {
           </span>
           <h3 className="font-heading text-2xl">Claude</h3>
         </div>
-        <p className="text-muted-foreground">
-          Розкажіть Claude про свій бізнес, і він допоможе створити агента: голос, сценарій, ціль. А
-          потім відповідатиме на питання про дзвінки звичайними словами. Працює в браузері, на ПК,
-          телефоні та в Claude Code
-        </p>
+        <p className="text-muted-foreground">{t("description")}</p>
         <Button size="sm" onClick={() => setIsOpen(true)}>
-          Підключити за 2 хвилини
+          {t("connect")}
         </Button>
       </div>
-      <div
-        className="flex flex-col items-start gap-2"
-        role="group"
-        aria-label="Приклади запитів до Claude"
-      >
-        <span className="caption text-muted-foreground">Приклади запитів</span>
+      <div className="flex flex-col items-start gap-2" role="group" aria-label={t("examplesLabel")}>
+        <span className="caption text-muted-foreground">{t("examplesTitle")}</span>
         {CLAUDE_EXAMPLE_PROMPTS.map((prompt) => (
           <Badge key={prompt} variant="muted" className="h-auto py-1.5 text-left whitespace-normal">
-            {prompt}
+            {t(`examples.${prompt}`)}
           </Badge>
         ))}
       </div>

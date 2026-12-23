@@ -1,14 +1,15 @@
+import type { Metadata } from "next";
+
 import { LegalDocumentView } from "@/components/legal/legal-document";
 import { privacyPolicy } from "@/content/legal";
+import { type LegalPageProps, resolveLegalLocale } from "@/content/legal/locale";
 import { buildLegalMetadata } from "@/content/legal/metadata";
 
-export const metadata = buildLegalMetadata(privacyPolicy);
-
-interface Props {
-  searchParams: Promise<{ lang?: string }>;
+export async function generateMetadata({ searchParams }: LegalPageProps): Promise<Metadata> {
+  return buildLegalMetadata(privacyPolicy, await resolveLegalLocale(searchParams));
 }
 
-export default async function PrivacyPolicyPage({ searchParams }: Props) {
-  const { lang } = await searchParams;
-  return <LegalDocumentView document={privacyPolicy} locale={lang} />;
+export default async function PrivacyPolicyPage({ searchParams }: LegalPageProps) {
+  const locale = await resolveLegalLocale(searchParams);
+  return <LegalDocumentView document={privacyPolicy} locale={locale} />;
 }

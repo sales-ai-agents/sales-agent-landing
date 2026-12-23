@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui";
@@ -42,6 +43,8 @@ export const SipSetupStep = ({
   verifyHint,
   onCancel,
 }: SipSetupStepProps) => {
+  const tCommon = useTranslations("common");
+
   return (
     <div className="space-y-4">
       <PhoneSection
@@ -72,7 +75,7 @@ export const SipSetupStep = ({
       {onCancel && (
         <div className="flex justify-start">
           <Button type="button" variant="outline" onClick={onCancel}>
-            Скасувати
+            {tCommon("actions.cancel")}
           </Button>
         </div>
       )}
@@ -97,22 +100,22 @@ const PhoneSection = ({
   isProvisioning,
   onProvision,
 }: PhoneSectionProps) => {
+  const t = useTranslations("connectNumber.sip.phoneSection");
+  const tCommon = useTranslations("common");
+
   return (
     <section className="border-border space-y-3 rounded-lg border p-4">
       <div className="space-y-1">
-        <h3 className="font-medium">Вкажіть номер, який підключаєте</h3>
-        <p className="text-muted-foreground text-sm">
-          Введіть номер телефону, який надсилатиме дзвінки на Calls4U — і ми видамо дані для вашої
-          АТС.
-        </p>
+        <h3 className="font-medium">{t("title")}</h3>
+        <p className="text-muted-foreground text-sm">{t("description")}</p>
       </div>
 
       <PhoneField
         id="sip-verify-phone"
-        label="Номер телефону"
+        label={tCommon("fields.phoneNumber")}
         value={phone}
         onChange={onPhoneChange}
-        hint="Вводьте у форматі +380 XX XXX XX XX"
+        hint={t("hint")}
       />
 
       <Button
@@ -123,7 +126,7 @@ const PhoneSection = ({
         disabled={!canProvision || isProvisioning}
       >
         {isProvisioning && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {hasTrunk ? "Видати новий пароль" : "Отримати дані для АТС"}
+        {hasTrunk ? t("reissuePassword") : t("getCredentials")}
       </Button>
     </section>
   );
@@ -137,36 +140,35 @@ interface CredentialsSectionProps {
 }
 
 const CredentialsSection = ({ sipUri, sipHost, username, password }: CredentialsSectionProps) => {
+  const t = useTranslations("connectNumber.sip.credentials");
+  const tCommon = useTranslations("common");
+
   return (
     <section className="border-border space-y-3 rounded-lg border p-4">
       <div className="space-y-1">
-        <h3 className="font-medium">Дані для вашої АТС</h3>
-        <p className="text-muted-foreground text-sm">
-          Налаштуйте в АТС переадресацію вхідних дзвінків на цю адресу, з логіном і паролем нижче.
-        </p>
+        <h3 className="font-medium">{t("title")}</h3>
+        <p className="text-muted-foreground text-sm">{t("description")}</p>
       </div>
 
-      <CopyField label="SIP-адреса" value={sipUri} />
-      <CopyField label="Сервер" value={sipHost} />
-      <CopyField label="Логін" value={username} />
+      <CopyField label={t("sipUri")} value={sipUri} />
+      <CopyField label={t("server")} value={sipHost} />
+      <CopyField label={t("username")} value={username} />
       <CopyField
-        label="Пароль"
+        label={tCommon("fields.password")}
         value={password ?? ""}
         masked
-        placeholder="Збережено лише у вашій АТС"
+        placeholder={t("passwordPlaceholder")}
       />
 
       {password ? (
         <InfoNote>
-          <b>Збережіть пароль — ми його не зберігаємо.</b> Після внесення логіна й пароля в АТС
-          зачекайте до {SIP_ACTIVATION_DELAY_SECONDS} секунд — стільки потрібно, щоб підключення
-          запрацювало.
+          {t.rich("savePasswordNote", {
+            seconds: SIP_ACTIVATION_DELAY_SECONDS,
+            b: (chunks) => <b>{chunks}</b>,
+          })}
         </InfoNote>
       ) : (
-        <InfoNote>
-          Пароль видається один раз при видачі й у нас не зберігається. Якщо ви його не зберегли —
-          натисніть «Видати новий пароль», старий перестане діяти.
-        </InfoNote>
+        <InfoNote>{t("passwordNotStoredNote")}</InfoNote>
       )}
     </section>
   );
@@ -179,23 +181,21 @@ interface VerifySectionProps {
 }
 
 const VerifySection = ({ onVerify, isVerifying, verifyHint }: VerifySectionProps) => {
+  const t = useTranslations("connectNumber.sip");
+  const tCommon = useTranslations("common");
+
   return (
     <section className="border-border space-y-3 rounded-lg border p-4">
       <div className="space-y-1">
-        <h3 className="font-medium">Перевірте підключення</h3>
-        <p className="text-muted-foreground text-sm">
-          Коли налаштуєте АТС, натисніть кнопку нижче. Ми перевіримо, чи надходять дзвінки на ваш
-          номер.
-        </p>
+        <h3 className="font-medium">{t("verifySection.title")}</h3>
+        <p className="text-muted-foreground text-sm">{t("verifySection.description")}</p>
       </div>
       <Button type="button" className="w-full" onClick={onVerify} disabled={isVerifying}>
         {isVerifying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {isVerifying ? "Перевіряємо..." : "Перевірити підключення"}
+        {isVerifying ? tCommon("status.checking") : t("verifySection.submit")}
       </Button>
       {verifyHint && <p className="text-muted-foreground text-center text-xs">{verifyHint}</p>}
-      <InfoNote>
-        Для перевірки ми чекаємо вхідний дзвінок на ваш номер. Це може зайняти до 1 хвилини.
-      </InfoNote>
+      <InfoNote>{t("verifyHint")}</InfoNote>
     </section>
   );
 };

@@ -11,27 +11,38 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+export type DashboardNavKey =
+  | "overview"
+  | "agents"
+  | "contacts"
+  | "callLogs"
+  | "numbers"
+  | "balance"
+  | "billing"
+  | "integrations"
+  | "settings";
+
 export interface NavItem {
   readonly href: string;
   readonly icon: LucideIcon;
-  readonly label: string;
+  readonly key: DashboardNavKey;
 }
 
 export const DASHBOARD_NAV_ITEMS = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Огляд" },
-  { href: "/dashboard/agents", icon: Bot, label: "Агенти" },
-  { href: "/dashboard/contacts", icon: Users, label: "Контакти" },
-  { href: "/dashboard/call-logs", icon: PhoneCall, label: "Дзвінки" },
-  { href: "/dashboard/numbers", icon: Grid3x3, label: "Номери" },
-  { href: "/dashboard/balance", icon: Wallet, label: "Баланс" },
-  { href: "/dashboard/billing", icon: CreditCard, label: "Тарифи і Оплата" },
-  { href: "/dashboard/integrations", icon: Puzzle, label: "Інтеграції" },
+  { href: "/dashboard", icon: LayoutDashboard, key: "overview" },
+  { href: "/dashboard/agents", icon: Bot, key: "agents" },
+  { href: "/dashboard/contacts", icon: Users, key: "contacts" },
+  { href: "/dashboard/call-logs", icon: PhoneCall, key: "callLogs" },
+  { href: "/dashboard/numbers", icon: Grid3x3, key: "numbers" },
+  { href: "/dashboard/balance", icon: Wallet, key: "balance" },
+  { href: "/dashboard/billing", icon: CreditCard, key: "billing" },
+  { href: "/dashboard/integrations", icon: Puzzle, key: "integrations" },
 ] as const satisfies readonly NavItem[];
 
 export const DASHBOARD_SETTINGS_ITEM: NavItem = {
   href: "/dashboard/settings",
   icon: Settings,
-  label: "Налаштування",
+  key: "settings",
 };
 
 export const CLAUDE_CONNECTOR_URL = "https://api.calls4u.ai/webhook/mcp";

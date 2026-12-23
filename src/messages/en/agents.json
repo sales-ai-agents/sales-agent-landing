@@ -1,0 +1,122 @@
+{
+  "overview": {
+    "word": "agents",
+    "title": "Agents",
+    "description": {
+      "voice": "Manage your AI voice agents",
+      "text": "Text agents reply to your customers on Telegram 24/7"
+    }
+  },
+  "typeSwitch": {
+    "label": "Agent type",
+    "options": {
+      "voice": {
+        "title": "Voice agents",
+        "description": "Make and take calls"
+      },
+      "text": {
+        "title": "Text agents",
+        "description": "Reply on Telegram"
+      }
+    }
+  },
+  "identity": {
+    "revision": "Instructions version",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "templatePicker": {
+    "label": "Agent templates"
+  },
+  "instructionFields": {
+    "templateLabel": "Start from a template",
+    "instructionsLabel": "Instructions",
+    "unfilledPlaceholders": "Fill in the fields in [brackets], {count} left",
+    "reportFieldsLabel": "What the post-call report should include",
+    "tipsTitle": "Helpful tips"
+  },
+  "voiceSample": {
+    "play": "Listen to the {name} voice",
+    "stop": "Stop the {name} voice"
+  },
+  "voiceOrb": {
+    "label": "Playing the {name} voice",
+    "paused": "Paused",
+    "closeHint": "Click outside the orb to close"
+  },
+  "card": {
+    "metrics": {
+      "totalCalls": "Total calls",
+      "efficiency": "Efficiency",
+      "timeSaved": "Time saved",
+      "minutesUsed": "Minutes used"
+    },
+    "actions": {
+      "test": "Test",
+      "startCampaign": "Start campaign",
+      "pause": "Pause",
+      "activate": "Activate"
+    },
+    "testUnavailable": {
+      "default": "Test calls aren't available right now",
+      "reasons": {
+        "no_instructions": "Add instructions for the agent to make a test call",
+        "minutes_exhausted": "You've run out of minutes. Top up your balance",
+        "plan_expired": "Your plan has expired. Renew your subscription",
+        "calls_blocked": "Calls are paused. Please contact support",
+        "email_not_verified": "Confirm your email in your profile settings",
+        "daily_limit": "You've reached the daily call limit. Try again tomorrow"
+      }
+    }
+  },
+  "voiceList": {
+    "loading": "Loading agents...",
+    "toggled": {
+      "activated": "Agent activated",
+      "paused": "Agent paused"
+    },
+    "createAgent": "Create agent",
+    "empty": {
+      "title": "No agents yet",
+      "description": "Create your first AI voice agent"
+    },
+    "createCardDescription": "Choose a voice and a script, and your new agent will start calling",
+    "filters": {
+      "status": {
+        "all": "All statuses",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "type": {
+        "label": "Type",
+        "all": "All types",
+        "inbound": "Inbound",
+        "outbound": "Outbound"
+      },
+      "sort": {
+        "label": "Sort by",
+        "efficiency": "Efficiency",
+        "calls": "Calls",
+        "name": "Name"
+      },
+      "period": "Stats period"
+    },
+    "shown": "Showing 1–{shown} of {total, plural, one {# agent} other {# agents}}"
+  },
+  "testCall": {
+    "title": "Test call — {name}",
+    "description": "The call will come to your number. We won't call your customers",
+    "pending": "Starting the call...",
+    "pendingHint": "Please wait, this will only take a few seconds",
+    "phoneLabel": "Phone number for the test call",
+    "submit": "Call me",
+    "started": "You'll get a call from +380 91 481 05 42 shortly. Please pick up."
+  },
+  "notFound": {
+    "title": "Agent not found",
+    "description": "It may have been deleted, or the URL is incorrect",
+    "back": "Back to agents"
+  }
+}

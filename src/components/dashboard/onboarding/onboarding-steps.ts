@@ -1,13 +1,19 @@
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import type { Step } from "onborda";
 
 export const TOUR_NAME = "dashboard-welcome";
 
-export const dashboardWelcomeSteps: Step[] = [
+type WelcomeStepKey = "welcome" | "navigation" | "createAgent" | "stats";
+
+interface WelcomeStepConfig extends Omit<Step, "title" | "content"> {
+  key: WelcomeStepKey;
+}
+
+const DASHBOARD_WELCOME_STEPS: readonly WelcomeStepConfig[] = [
   {
+    key: "welcome",
     icon: "👋",
-    title: "Ласкаво просимо до Calls4U!",
-    content:
-      "Це ваш дашборд — тут ви бачите загальну статистику дзвінків та продуктивність ваших AI-агентів. Давайте проведемо короткий тур.",
     selector: "#onboarding-dashboard-header",
     side: "bottom-left",
     showControls: true,
@@ -15,10 +21,8 @@ export const dashboardWelcomeSteps: Step[] = [
     pointerRadius: 16,
   },
   {
+    key: "navigation",
     icon: "🧭",
-    title: "Навігація",
-    content:
-      "Бічна панель — ваш головний навігатор. Тут ви знайдете всі розділи: дашборд, агенти, контакти, журнал дзвінків та налаштування.",
     selector: "#onboarding-sidebar-nav",
     side: "right",
     showControls: true,
@@ -26,10 +30,8 @@ export const dashboardWelcomeSteps: Step[] = [
     pointerRadius: 12,
   },
   {
+    key: "createAgent",
     icon: "🤖",
-    title: "Створіть свого першого агента",
-    content:
-      "Натисніть цю кнопку, щоб створити AI-агента, який буде здійснювати дзвінки за вас. Це займе лише кілька хвилин!",
     selector: "#onboarding-create-agent-btn",
     side: "bottom-right",
     showControls: true,
@@ -37,10 +39,8 @@ export const dashboardWelcomeSteps: Step[] = [
     pointerRadius: 12,
   },
   {
+    key: "stats",
     icon: "📊",
-    title: "Статистика дзвінків",
-    content:
-      "Тут ви бачите ключові метрики: загальну кількість дзвінків, успішні та пропущені. Після першого дзвінка дані почнуть оновлюватись автоматично.",
     selector: "#onboarding-stats-cards",
     side: "bottom",
     showControls: true,
@@ -48,3 +48,17 @@ export const dashboardWelcomeSteps: Step[] = [
     pointerRadius: 16,
   },
 ];
+
+export const useDashboardWelcomeSteps = (): Step[] => {
+  const t = useTranslations("onboarding.steps");
+
+  return useMemo(
+    () =>
+      DASHBOARD_WELCOME_STEPS.map(({ key, ...step }) => ({
+        ...step,
+        title: t(`${key}.title`),
+        content: t(`${key}.content`),
+      })),
+    [t]
+  );
+};

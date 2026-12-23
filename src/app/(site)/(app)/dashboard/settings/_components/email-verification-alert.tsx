@@ -1,14 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { MailWarning } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle, Button } from "@/components/ui";
 import { ApiError } from "@/lib/api-client";
-import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
-import { useEmailCode } from "@/lib/hooks";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useEmailCode } from "@/lib/hooks";
 
 const EMAIL_CONFIRM_PATH = "/email-confirm";
 const CODE_ALREADY_SENT_ERROR = "too_soon";
@@ -18,6 +17,10 @@ interface EmailVerificationAlertProps {
 }
 
 export const EmailVerificationAlert = ({ email }: EmailVerificationAlertProps) => {
+  const t = useTranslations("settings.emailVerification");
+  const tEmailStatus = useTranslations("settings.profile.emailStatus");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
   const router = useRouter();
   const emailCode = useEmailCode();
 
@@ -25,7 +28,7 @@ export const EmailVerificationAlert = ({ email }: EmailVerificationAlertProps) =
     emailCode.mutate(undefined, {
       onSuccess: (response) => {
         if (response.already_verified) {
-          toast.success("Пошта вже підтверджена");
+          toast.success(t("alreadyVerified"));
           return;
         }
         router.push(EMAIL_CONFIRM_PATH);
@@ -35,7 +38,7 @@ export const EmailVerificationAlert = ({ email }: EmailVerificationAlertProps) =
           router.push(EMAIL_CONFIRM_PATH);
           return;
         }
-        handleMutationError(error, AUTH_ERROR_MESSAGES);
+        showApiError(error, "auth");
       },
     });
   };
@@ -43,12 +46,9 @@ export const EmailVerificationAlert = ({ email }: EmailVerificationAlertProps) =
   return (
     <Alert variant="warning">
       <MailWarning aria-hidden="true" />
-      <AlertTitle>Пошту не підтверджено</AlertTitle>
+      <AlertTitle>{tEmailStatus("notVerified")}</AlertTitle>
       <AlertDescription className="gap-2">
-        <p>
-          Поки пошта не підтверджена, агенти не телефонують, а тестові дзвінки та обдзвін
-          недоступні. Код надійде на {email}.
-        </p>
+        <p>{t("description", { email })}</p>
         <Button
           type="button"
           variant="outline"
@@ -57,7 +57,7 @@ export const EmailVerificationAlert = ({ email }: EmailVerificationAlertProps) =
           onClick={handleSendCode}
           disabled={emailCode.isPending}
         >
-          {emailCode.isPending ? "Надсилаємо..." : "Підтвердити пошту"}
+          {emailCode.isPending ? tStatus("sending") : t("confirm")}
         </Button>
       </AlertDescription>
     </Alert>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -13,9 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
-import { useUpdateProfile } from "@/lib/hooks";
-import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useUpdateProfile } from "@/lib/hooks";
+import { LOCALE_NATIVE_NAME } from "@/lib/i18n/config";
 import { SettingsSection } from "./settings-section";
 import type { AgentLanguage } from "@/lib/types";
 
@@ -26,10 +26,7 @@ interface BusinessProps {
   initialLanguage: AgentLanguage;
 }
 
-const LANGUAGE_OPTIONS = [
-  { value: "uk", label: "Українська" },
-  { value: "en", label: "English" },
-];
+const LANGUAGE_OPTIONS = ["uk", "en"] as const satisfies readonly AgentLanguage[];
 
 export const Business = ({
   initialCompany,
@@ -37,32 +34,32 @@ export const Business = ({
   initialWebsite,
   initialLanguage,
 }: BusinessProps) => {
+  const t = useTranslations("settings.business");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
   const [company, setCompany] = useState(initialCompany);
   const [shortName, setShortName] = useState(initialShortName);
   const [website, setWebsite] = useState(initialWebsite);
   const [language, setLanguage] = useState<AgentLanguage>(initialLanguage);
 
   const updateProfile = useUpdateProfile();
-  const selectedLabel = LANGUAGE_OPTIONS.find((opt) => opt.value === language)?.label;
 
   const handleSave = () => {
     updateProfile.mutate(
       { company, short_name: shortName, website, agent_language: language },
       {
-        onSuccess: () => toast.success("Дані бізнесу оновлено"),
-        onError: (err) => handleMutationError(err, AUTH_ERROR_MESSAGES),
+        onSuccess: () => toast.success(t("updated")),
+        onError: (err) => showApiError(err, "auth"),
       }
     );
   };
 
   return (
-    <SettingsSection
-      title="Дані бізнесу"
-      description="Інформація про ваш бізнес, яку агент використовує під час дзвінків"
-    >
+    <SettingsSection title={t("title")} description={t("description")}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="company-name">Назва компанії (вимовляється агентом)</Label>
+          <Label htmlFor="company-name">{t("companyNameLabel")}</Label>
           <Input
             id="company-name"
             value={company}
@@ -71,7 +68,7 @@ export const Business = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="short-name">Коротка назва для відображення</Label>
+          <Label htmlFor="short-name">{t("shortNameLabel")}</Label>
           <Input
             id="short-name"
             value={shortName}
@@ -80,7 +77,7 @@ export const Business = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="website">Сайт компанії (необов&apos;язково)</Label>
+          <Label htmlFor="website">{t("websiteLabel")}</Label>
           <Input
             id="website"
             value={website}
@@ -89,15 +86,15 @@ export const Business = ({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label>Мова спілкування агентів за замовчуванням</Label>
+          <Label>{t("agentLanguageLabel")}</Label>
           <Select value={language} onValueChange={(val) => setLanguage(val as AgentLanguage)}>
             <SelectTrigger className="w-full">
-              <SelectValue>{selectedLabel}</SelectValue>
+              <SelectValue>{LOCALE_NATIVE_NAME[language]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
+              {LANGUAGE_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option} lang={option}>
+                  {LOCALE_NATIVE_NAME[option]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -105,7 +102,7 @@ export const Business = ({
         </div>
       </div>
       <Button className="self-start" onClick={handleSave} disabled={updateProfile.isPending}>
-        {updateProfile.isPending ? "Збереження..." : "Зберегти зміни"}
+        {updateProfile.isPending ? tStatus("saving") : tActions("saveChanges")}
       </Button>
     </SettingsSection>
   );

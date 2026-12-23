@@ -1,8 +1,9 @@
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import {
-  FEEDBACK_STEPS,
+  FEEDBACK_STAGES,
   resolveFeedbackStepState,
   type FeedbackPromoStage,
   type FeedbackStepState,
@@ -31,28 +32,32 @@ const StepDot = ({ state, position }: StepDotProps) => (
   </span>
 );
 
-export const FeedbackBannerSteps = ({ stage }: FeedbackBannerStepsProps) => (
-  <ol className="flex flex-col items-start gap-1.5 pt-1.5 sm:flex-row sm:flex-wrap">
-    {FEEDBACK_STEPS.map((step, index) => {
-      const state = resolveFeedbackStepState(step.stage, stage);
+export const FeedbackBannerSteps = ({ stage }: FeedbackBannerStepsProps) => {
+  const t = useTranslations("feedback.promo");
 
-      return (
-        <li
-          key={step.stage}
-          aria-current={state === "current" ? "step" : undefined}
-          className={cn(
-            "text-primary-foreground flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-[13px]",
-            state === "current"
-              ? "bg-primary-foreground/25 font-semibold"
-              : "bg-primary-foreground/15",
-            state === "upcoming" && "opacity-75"
-          )}
-        >
-          <StepDot state={state} position={index + 1} />
-          {step.label}
-          {state === "done" && <span className="sr-only">(виконано)</span>}
-        </li>
-      );
-    })}
-  </ol>
-);
+  return (
+    <ol className="flex flex-col items-start gap-1.5 pt-1.5 sm:flex-row sm:flex-wrap">
+      {FEEDBACK_STAGES.map((stepStage, index) => {
+        const state = resolveFeedbackStepState(stepStage, stage);
+
+        return (
+          <li
+            key={stepStage}
+            aria-current={state === "current" ? "step" : undefined}
+            className={cn(
+              "text-primary-foreground flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-[13px]",
+              state === "current"
+                ? "bg-primary-foreground/25 font-semibold"
+                : "bg-primary-foreground/15",
+              state === "upcoming" && "opacity-75"
+            )}
+          >
+            <StepDot state={state} position={index + 1} />
+            {t(`steps.${stepStage}`)}
+            {state === "done" && <span className="sr-only">{t("stepDone")}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+};

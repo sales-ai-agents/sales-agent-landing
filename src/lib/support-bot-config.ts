@@ -1,8 +1,1 @@
-export const SUPPORT_BOT_WELCOME_MESSAGE =
-  "Привіт! 👋 Я AI Дмитро. Відповім на питання про Calls4U і зроблю за вас: створю агента, покажу дзвінки, зроблю тестовий дзвінок чи запущу обдзвін. Дзвінки та витрати хвилин — лише після вашого підтвердження.";
-
-export const SUPPORT_BOT_SUGGESTIONS = [
-  "Які у вас тарифи?",
-  "Створи агента для барбершопу",
-  "Покажи останні дзвінки",
-] as const;
+export const SUPPORT_BOT_SUGGESTION_KEYS = ["plans", "barbershopAgent", "recentCalls"] as const;

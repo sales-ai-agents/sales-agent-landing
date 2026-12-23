@@ -1,0 +1,24 @@
+{
+  "emailInvalid": "Enter a valid email address",
+  "passwordMinLength": "Your password must be at least {min, plural, one {# character} other {# characters}} long",
+  "nameMinLength": "Your name must be at least {min, plural, one {# character} other {# characters}} long",
+  "termsRequired": "Accept the terms to continue",
+  "confirmPasswordRequired": "Confirm your password",
+  "passwordsMismatch": "Passwords don't match",
+  "codeLength": "Enter the {length}-digit code",
+  "maxLength": "Maximum {max, plural, one {# character} other {# characters}}",
+  "agentNameRequired": "Agent name is required",
+  "voiceRequired": "Choose a voice",
+  "instructionsRequired": "Instructions are required",
+  "contactsRequired": "Choose at least one contact",
+  "numberRequired": "Choose a number for the agent",
+  "contactNameRequired": "Name is required",
+  "phoneInvalid": "Enter a valid phone number",
+  "callFieldLabelRequired": "Enter a field name",
+  "callFieldsMax": "Maximum {max, plural, one {# field} other {# fields}}",
+  "passwordRules": {
+    "minLength": "At least {min, plural, one {# character} other {# characters}}",
+    "uppercase": "An uppercase letter",
+    "digitOrSpecial": "A digit or special character"
+  }
+}

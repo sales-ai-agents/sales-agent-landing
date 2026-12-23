@@ -2,9 +2,10 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api-client";
+import { useErrorMessages } from "@/lib/hooks";
 import {
   clearGoogleSheetsOAuthState,
   verifyGoogleSheetsOAuthState,
@@ -25,6 +26,8 @@ const CallbackLoader = ({ message }: { message: string }) => (
 const GoogleSheetsCallbackContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("auth");
+  const errorMessages = useErrorMessages();
   const connectGoogleSheets = useConnectGoogleSheets();
   const processedRef = useRef(false);
 
@@ -43,17 +46,17 @@ const GoogleSheetsCallbackContent = () => {
     };
 
     if (error) {
-      failAndRedirect("Підключення Google Sheets скасовано.");
+      failAndRedirect(t("googleSheetsCallback.cancelled"));
       return;
     }
 
     if (!verifyGoogleSheetsOAuthState(state)) {
-      failAndRedirect("Помилка безпеки: невідповідність параметра state.");
+      failAndRedirect(t("oauth.stateMismatch"));
       return;
     }
 
     if (!code) {
-      failAndRedirect("Не вдалося отримати код авторизації.");
+      failAndRedirect(t("oauth.codeMissing"));
       return;
     }
 
@@ -61,15 +64,11 @@ const GoogleSheetsCallbackContent = () => {
       { code },
       {
         onSuccess: () => {
-          toast.success("Google Sheets успішно підключено!");
+          toast.success(t("googleSheetsCallback.connected"));
           router.replace(INTEGRATIONS_ROUTE);
         },
         onError: (err) => {
-          const message =
-            err instanceof ApiError
-              ? (err.message ?? "Не вдалося підключити Google Sheets.")
-              : "Щось пішло не так.";
-          toast.error(message);
+          toast.error(errorMessages.fromError(err, "googleSheets"));
           router.replace(INTEGRATIONS_ROUTE);
         },
       }
@@ -77,13 +76,16 @@ const GoogleSheetsCallbackContent = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, router]);
 
-  return <CallbackLoader message="Підключаємо Google Sheets..." />;
+  return <CallbackLoader message={t("googleSheetsCallback.connecting")} />;
 };
 
-const GoogleSheetsCallbackPage = () => (
-  <Suspense fallback={<CallbackLoader message="Завантаження..." />}>
-    <GoogleSheetsCallbackContent />
-  </Suspense>
-);
+const GoogleSheetsCallbackPage = () => {
+  const tCommon = useTranslations("common");
+  return (
+    <Suspense fallback={<CallbackLoader message={tCommon("status.loading")} />}>
+      <GoogleSheetsCallbackContent />
+    </Suspense>
+  );
+};
 
 export default GoogleSheetsCallbackPage;

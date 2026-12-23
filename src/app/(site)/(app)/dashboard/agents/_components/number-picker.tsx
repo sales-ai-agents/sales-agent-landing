@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 import { Checkbox } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -14,29 +15,25 @@ interface NumberPickerProps {
   primaryPhone?: string;
 }
 
-const resolveCallerIdCaption = (callerId: boolean): string =>
-  callerId ? "Клієнти бачитимуть цей номер" : "Клієнти бачитимуть номер Calls4U";
-
 interface StatusBadge {
   label: string;
   className: string;
 }
 
-const STATUS_BADGES: Record<NumberStatus, StatusBadge> = {
-  ready: { label: "Готовий", className: "bg-success/15 text-success" },
-  verification_required: {
-    label: "Потрібна перевірка",
-    className: "bg-muted text-muted-foreground",
-  },
-  disabled: { label: "Вимкнено", className: "bg-muted text-muted-foreground" },
+const STATUS_BADGE_CLASSES: Record<NumberStatus, string> = {
+  ready: "bg-success/15 text-success",
+  verification_required: "bg-muted text-muted-foreground",
+  disabled: "bg-muted text-muted-foreground",
 };
 
-const PRIMARY_BADGE: StatusBadge = { label: "Основний", className: "bg-success/15 text-success" };
+const PRIMARY_BADGE_CLASS = "bg-success/15 text-success";
 
-const resolveBadge = (number: AgentNumber, isPrimary: boolean): StatusBadge => {
-  if (isPrimary) return PRIMARY_BADGE;
-  return STATUS_BADGES[number.status] ?? STATUS_BADGES.disabled;
-};
+const FALLBACK_STATUS: NumberStatus = "disabled";
+
+const KNOWN_STATUSES: ReadonlySet<string> = new Set(Object.keys(STATUS_BADGE_CLASSES));
+
+const resolveStatus = (status: string): NumberStatus =>
+  KNOWN_STATUSES.has(status) ? (status as NumberStatus) : FALLBACK_STATUS;
 
 export const NumberPicker = ({
   numbers,
@@ -45,8 +42,16 @@ export const NumberPicker = ({
   showCallerId,
   primaryPhone,
 }: NumberPickerProps) => {
+  const t = useTranslations("agentForm.numberPicker");
+
+  const resolveBadge = (number: AgentNumber, isPrimary: boolean): StatusBadge => {
+    if (isPrimary) return { label: t("primary"), className: PRIMARY_BADGE_CLASS };
+    const status = resolveStatus(number.status);
+    return { label: t(`status.${status}`), className: STATUS_BADGE_CLASSES[status] };
+  };
+
   return (
-    <div role="radiogroup" aria-label="Номер для дзвінків" className="space-y-2.5">
+    <div role="radiogroup" aria-label={t("label")} className="space-y-2.5">
       {numbers.map((number) => {
         const isSelected = value === number.id;
         const isPrimary = Boolean(showCallerId) && number.phone === primaryPhone;
@@ -70,7 +75,7 @@ export const NumberPicker = ({
               <span className="text-sm font-medium">{number.phone}</span>
               {showCallerId && (
                 <p className="text-muted-foreground text-xs">
-                  {resolveCallerIdCaption(number.caller_id)}
+                  {number.caller_id ? t("callerId.own") : t("callerId.platform")}
                 </p>
               )}
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { PhoneForwarded } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Alert, AlertDescription, Button } from "@/components/ui";
 import { formatUaPhone } from "@/lib/utils";
 
@@ -13,38 +14,21 @@ interface CallerIdBannerProps {
   onConnected: () => void;
 }
 
-interface BannerContent {
-  text: string;
-  cta: string | null;
-}
+type BannerVariant = "own" | "inboundOnly" | "notCalling";
 
-const resolveContent = (phone: string, isOwn: boolean, used: number): BannerContent => {
-  const formatted = formatUaPhone(phone);
-
-  if (isOwn) {
-    return {
-      text: `Коли агент дзвонить, ваші клієнти бачать номер ${formatted}`,
-      cta: null,
-    };
-  }
-
-  if (used > 0) {
-    return {
-      text: "Ваш номер працює лише на вхідні. Щоб клієнти бачили ваш номер, отримайте номер у нас.",
-      cta: "Отримати номер",
-    };
-  }
-
-  return {
-    text: "Агент поки не дзвонить",
-    cta: "Отримати свій номер",
-  };
+const resolveVariant = (isOwn: boolean, used: number): BannerVariant => {
+  if (isOwn) return "own";
+  return used > 0 ? "inboundOnly" : "notCalling";
 };
 
 export const CallerIdBanner = ({ phone, isOwn, used, onConnected }: CallerIdBannerProps) => {
+  const t = useTranslations("numbers.callerIdBanner");
+
   if (!phone) return null;
 
-  const { text, cta } = resolveContent(phone, isOwn, used);
+  const variant = resolveVariant(isOwn, used);
+  const text = t(`${variant}.text`, { phone: formatUaPhone(phone) });
+  const cta = variant === "own" ? null : t(`${variant}.cta`);
 
   return (
     <Alert variant="info" className="flex items-center gap-3">

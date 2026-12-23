@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   Badge,
   Card,
@@ -8,7 +9,8 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/components/ui";
-import { cn, formatUsd, pluralizeMonths } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 import type { BillingPeriod, BillingPlan } from "@dashboard/types";
 
 interface BillingCycleSelectorProps {
@@ -48,28 +50,31 @@ export const BillingCycleSelector = ({
   isTrial,
   onChange,
 }: BillingCycleSelectorProps) => {
+  const t = useTranslations("billing");
+  const units = useTranslations("common.units");
+  const format = useFormatters();
   const annualPlan = currentPlan?.year;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Оплата тарифу</CardTitle>
+        <CardTitle>{t("cycle.title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <RadioGroup
           value={cycle}
           onValueChange={(value) => onChange(value as BillingPeriod)}
-          aria-label="Період оплати"
+          aria-label={t("cycle.ariaLabel")}
           className="md:grid-cols-2"
         >
-          <CycleOption value="month" selected={cycle === "month"} title="Щомісячна оплата">
+          <CycleOption value="month" selected={cycle === "month"} title={t("cycle.month.title")}>
             {currentPlan && (
               <>
                 <span className="font-heading text-lg tabular-nums">
-                  {formatUsd(currentPlan.price_usd)} / місяць
+                  {t("pricing.per.month", { price: format.usd(currentPlan.price_usd) })}
                 </span>
                 <small className="text-muted-foreground">
-                  {formatUsd(currentPlan.price_usd)} щомісяця, без зобов&apos;язань
+                  {t("cycle.month.note", { price: format.usd(currentPlan.price_usd) })}
                 </small>
               </>
             )}
@@ -79,10 +84,12 @@ export const BillingCycleSelector = ({
             selected={cycle === "year"}
             title={
               <>
-                Річна оплата
+                {t("cycle.year.title")}
                 {annualPlan && annualPlan.months_free > 0 && (
                   <Badge variant="success">
-                    Економія {annualPlan.months_free} {pluralizeMonths(annualPlan.months_free)}
+                    {t("cycle.year.saving", {
+                      months: units("monthsCount", { count: annualPlan.months_free }),
+                    })}
                   </Badge>
                 )}
               </>
@@ -91,17 +98,17 @@ export const BillingCycleSelector = ({
             {annualPlan ? (
               <>
                 <span className="font-heading text-lg tabular-nums">
-                  {formatUsd(annualPlan.price_usd)} / рік
+                  {t("pricing.per.year", { price: format.usd(annualPlan.price_usd) })}
                 </span>
                 <small className="text-muted-foreground">
-                  {formatUsd(annualPlan.price_usd / MONTHS_IN_YEAR)} / місяць при річній оплаті
+                  {t("cycle.year.note", {
+                    price: format.usd(annualPlan.price_usd / MONTHS_IN_YEAR),
+                  })}
                 </small>
               </>
             ) : (
               <small className="text-muted-foreground">
-                {isTrial
-                  ? "Оберіть річний варіант у каталозі тарифів нижче"
-                  : "Річна оплата наразі недоступна для цього тарифу"}
+                {isTrial ? t("cycle.year.trialHint") : t("cycle.year.unavailable")}
               </small>
             )}
           </CycleOption>

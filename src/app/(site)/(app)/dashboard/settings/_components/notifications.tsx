@@ -1,12 +1,14 @@
 "use client";
 
+import { useMemo } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button, Input, Label, Skeleton, Switch } from "@/components/ui";
-import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { ApiError } from "@/lib/api-client";
+import { useApiErrorToast, useErrorMessages } from "@/lib/hooks";
 import { SettingsSection } from "./settings-section";
 import { useNotifications, useUpdateNotifications } from "@dashboard/hooks";
 import type { NotificationSetting } from "@dashboard/types";
@@ -15,35 +17,24 @@ import {
   NOTIFICATION_TELEGRAM_MAX_LENGTH,
   VISIBLE_NOTIFICATION_KINDS,
   buildNotificationChanges,
+  buildNotificationFormSchema,
   buildNotificationFormValues,
-  notificationFormSchema,
   type NotificationFormData,
   type VisibleNotificationKind,
 } from "../_lib/notification-form";
 
-interface NotificationKindCopy {
-  title: string;
-  description: string;
-}
-
-const KIND_COPY: Record<VisibleNotificationKind, NotificationKindCopy> = {
-  call_result: {
-    title: "Результати дзвінків",
-    description:
-      "Новий запис, просить передзвонити, заявка, оплата, зірваний запис. Відмови й недозвони лише в кабінеті.",
-  },
-  limit_exhausted: {
-    title: "Хвилини закінчуються",
-    description: "Лист, коли витрачено 80 % хвилин, і ще один, коли вони скінчились.",
-  },
-  escalation: {
-    title: "Клієнт просить менеджера",
-    description: "Агент не зміг розв'язати питання і клієнт хоче поговорити з людиною.",
-  },
-};
-
 const EMAIL_FIELD_ID = "notification-email";
 const TELEGRAM_FIELD_ID = "notification-telegram";
+
+type ContactField = "email" | "telegram";
+
+const FIELD_BY_ERROR_CODE: Readonly<Record<string, ContactField>> = {
+  invalid_email: "email",
+  invalid_telegram: "telegram",
+};
+
+const isFieldError = (error: unknown): error is ApiError =>
+  error instanceof ApiError && Object.hasOwn(FIELD_BY_ERROR_CODE, error.code);
 
 interface KindRowProps {
   kind: VisibleNotificationKind;
@@ -51,13 +42,14 @@ interface KindRowProps {
 }
 
 const KindRow = ({ kind, control }: KindRowProps) => {
-  const { title, description } = KIND_COPY[kind];
+  const t = useTranslations("settings.notifications");
+  const title = t(`kinds.${kind}.title`);
 
   return (
     <div className="grid grid-cols-[1fr_4.5rem_4.5rem] items-center gap-4 border-b py-4 last:border-b-0 sm:grid-cols-[1fr_6rem_6rem]">
       <div>
         <p className="text-sm font-semibold">{title}</p>
-        <p className="text-muted-foreground mt-0.5 text-xs">{description}</p>
+        <p className="text-muted-foreground mt-0.5 text-xs">{t(`kinds.${kind}.description`)}</p>
       </div>
       <div className="flex justify-center">
         <Controller
@@ -67,7 +59,7 @@ const KindRow = ({ kind, control }: KindRowProps) => {
             <Switch
               checked={field.value}
               onCheckedChange={field.onChange}
-              aria-label={`Пошта: ${title}`}
+              aria-label={t("channelSwitch.email", { kind: title })}
             />
           )}
         />
@@ -80,7 +72,7 @@ const KindRow = ({ kind, control }: KindRowProps) => {
             <Switch
               checked={field.value}
               onCheckedChange={field.onChange}
-              aria-label={`Telegram: ${title}`}
+              aria-label={t("channelSwitch.telegram", { kind: title })}
             />
           )}
         />
@@ -94,18 +86,41 @@ interface NotificationsFormProps {
 }
 
 const NotificationsForm = ({ settings }: NotificationsFormProps) => {
+  const t = useTranslations("settings.notifications");
+  const tFormValidation = useTranslations("settings.notifications.validation");
+  const tValidation = useTranslations("validation");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
+  const errorMessages = useErrorMessages();
   const updateNotifications = useUpdateNotifications();
+
+  const schema = useMemo(
+    () => buildNotificationFormSchema(tFormValidation, tValidation),
+    [tFormValidation, tValidation]
+  );
 
   const {
     control,
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isDirty },
   } = useForm<NotificationFormData>({
-    resolver: zodResolver(notificationFormSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildNotificationFormValues(settings),
   });
+
+  const handleSaveError = (error: unknown): void => {
+    if (!isFieldError(error)) {
+      showApiError(error, "auth");
+      return;
+    }
+    setError(FIELD_BY_ERROR_CODE[error.code], {
+      message: errorMessages.fromCode(error.code, "auth"),
+    });
+  };
 
   const onSubmit = (data: NotificationFormData): void => {
     const changes = buildNotificationChanges(settings, data);
@@ -118,25 +133,22 @@ const NotificationsForm = ({ settings }: NotificationsFormProps) => {
       { notifications: changes },
       {
         onSuccess: (response) => {
-          toast.success("Сповіщення збережено");
+          toast.success(t("saved"));
           reset(buildNotificationFormValues(response.notifications));
         },
-        onError: (error) => handleMutationError(error, AUTH_ERROR_MESSAGES),
+        onError: handleSaveError,
       }
     );
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <SettingsSection
-        title="Сповіщення"
-        description="Куди писати, коли після дзвінка треба щось зробити"
-      >
+      <SettingsSection title={t("title")} description={t("description")}>
         <div>
           <div className="caption text-muted-foreground border-border grid grid-cols-[1fr_4.5rem_4.5rem] gap-4 border-b pb-2 sm:grid-cols-[1fr_6rem_6rem]">
-            <span>Подія</span>
-            <span className="text-center">Пошта</span>
-            <span className="text-center">Telegram</span>
+            <span>{t("columns.event")}</span>
+            <span className="text-center">{t("columns.email")}</span>
+            <span className="text-center">{t("columns.telegram")}</span>
           </div>
           {VISIBLE_NOTIFICATION_KINDS.map((kind) => (
             <KindRow key={kind} kind={kind} control={control} />
@@ -144,13 +156,13 @@ const NotificationsForm = ({ settings }: NotificationsFormProps) => {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor={EMAIL_FIELD_ID}>Пошта</Label>
+            <Label htmlFor={EMAIL_FIELD_ID}>{t("email.label")}</Label>
             <Input
               id={EMAIL_FIELD_ID}
               type="email"
               autoComplete="off"
               maxLength={NOTIFICATION_EMAIL_MAX_LENGTH}
-              placeholder="Порожньо: на пошту акаунта"
+              placeholder={t("email.placeholder")}
               aria-invalid={Boolean(errors.email)}
               {...register("email")}
             />
@@ -162,13 +174,13 @@ const NotificationsForm = ({ settings }: NotificationsFormProps) => {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor={TELEGRAM_FIELD_ID}>Telegram chat ID</Label>
+            <Label htmlFor={TELEGRAM_FIELD_ID}>{t("telegram.label")}</Label>
             <Input
               id={TELEGRAM_FIELD_ID}
               inputMode="numeric"
               autoComplete="off"
               maxLength={NOTIFICATION_TELEGRAM_MAX_LENGTH}
-              placeholder="Наприклад, 123456789"
+              placeholder={t("telegram.placeholder")}
               aria-invalid={Boolean(errors.telegram)}
               {...register("telegram")}
             />
@@ -177,16 +189,14 @@ const NotificationsForm = ({ settings }: NotificationsFormProps) => {
                 {errors.telegram.message}
               </p>
             ) : (
-              <p className="text-muted-foreground text-xs">
-                Лише цифри. Спершу натисніть /start у боті Calls4U.
-              </p>
+              <p className="text-muted-foreground text-xs">{t("telegram.hint")}</p>
             )}
           </div>
         </div>
 
         <div className="flex justify-end">
           <Button type="submit" disabled={!isDirty || updateNotifications.isPending}>
-            {updateNotifications.isPending ? "Збереження..." : "Зберегти"}
+            {updateNotifications.isPending ? tStatus("saving") : tActions("save")}
           </Button>
         </div>
       </SettingsSection>

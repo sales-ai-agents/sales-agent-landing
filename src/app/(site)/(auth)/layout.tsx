@@ -3,15 +3,12 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 
-import { AuthMarketingPanel } from "@/components/auth/auth-marketing-panel";
+import { AuthMarketingPanel, type AuthPanelVariant } from "@/components/auth/auth-marketing-panel";
 
-const MARKETING_PANEL_VARIANTS: Record<
-  string,
-  "sign-in" | "sign-up" | "forgot-password" | "email-confirm" | "verified"
-> = {
-  "/sign-up": "sign-up",
-  "/forgot-password": "forgot-password",
-  "/email-confirm": "email-confirm",
+const MARKETING_PANEL_VARIANTS: Record<string, AuthPanelVariant> = {
+  "/sign-up": "signUp",
+  "/forgot-password": "forgotPassword",
+  "/email-confirm": "emailConfirm",
   "/email-confirmed": "verified",
 };
 
@@ -22,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     return <main className="font-body min-h-screen">{children}</main>;
   }
 
-  const variant = MARKETING_PANEL_VARIANTS[pathname] ?? "sign-in";
+  const variant = MARKETING_PANEL_VARIANTS[pathname] ?? "signIn";
 
   return (
     <div className="bg-ground flex min-h-screen items-center justify-center p-4 md:p-8">

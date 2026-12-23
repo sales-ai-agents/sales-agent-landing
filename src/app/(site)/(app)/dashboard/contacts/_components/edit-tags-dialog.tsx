@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import {
   Button,
@@ -29,6 +30,8 @@ export const EditTagsDialog = ({
   onSave,
   onClose,
 }: EditTagsDialogProps) => {
+  const t = useTranslations("contacts.editTagsDialog");
+  const tActions = useTranslations("common.actions");
   const [tags, setTags] = useState<string[]>(contact.tags ?? []);
   const options = [...new Set([...tagOptions, ...tags])];
 
@@ -36,16 +39,16 @@ export const EditTagsDialog = ({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Теги контакту</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{contact.name || contact.phone}</DialogDescription>
         </DialogHeader>
         <TagPicker options={options} value={tags} onChange={setTags} />
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>
-            Скасувати
+            {tActions("cancel")}
           </Button>
           <Button type="button" onClick={() => onSave(tags)} disabled={isSaving}>
-            Зберегти
+            {tActions("save")}
           </Button>
         </DialogFooter>
       </DialogContent>

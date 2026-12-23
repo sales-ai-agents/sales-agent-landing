@@ -1,8 +1,10 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
-import { formatNumber, getPageIndex } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
+import { getPageIndex } from "@/lib/utils";
 
 interface PaginationProps {
   total: number;
@@ -19,8 +21,10 @@ export const Pagination = ({
   pageSize,
   currentPage,
   onPageChange,
-  itemLabel = "записів",
+  itemLabel,
 }: PaginationProps) => {
+  const t = useTranslations("shell.pagination");
+  const format = useFormatters();
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const startRow = total > 0 ? currentPage * pageSize + 1 : 0;
   const endRow = Math.min((currentPage + 1) * pageSize, total);
@@ -30,8 +34,13 @@ export const Pagination = ({
     <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
       <span>
         {total > 0
-          ? `Показано ${startRow}-${endRow} з ${formatNumber(total)} ${itemLabel}`
-          : "Немає результатів"}
+          ? t("summary", {
+              start: startRow,
+              end: endRow,
+              total: format.number(total),
+              items: itemLabel ?? t("defaultItems"),
+            })
+          : t("empty")}
       </span>
       <div className="flex items-center gap-1">
         <Button
@@ -40,7 +49,7 @@ export const Pagination = ({
           size="icon-sm"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 0}
-          aria-label="Попередня сторінка"
+          aria-label={t("previous")}
         >
           <ChevronLeft aria-hidden="true" />
         </Button>
@@ -81,7 +90,7 @@ export const Pagination = ({
           size="icon-sm"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= pageCount - 1}
-          aria-label="Наступна сторінка"
+          aria-label={t("next")}
         >
           <ChevronRight aria-hidden="true" />
         </Button>

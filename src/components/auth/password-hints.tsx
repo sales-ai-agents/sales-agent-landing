@@ -1,7 +1,9 @@
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 import {
+  PASSWORD_MIN_LENGTH,
   RECOMMENDED_PASSWORD_RULES,
   REQUIRED_PASSWORD_RULE,
   type PasswordRule,
@@ -13,6 +15,7 @@ interface HintItemProps {
 }
 
 const HintItem = ({ rule, value }: HintItemProps) => {
+  const t = useTranslations("validation.passwordRules");
   const passed = rule.test(value);
   return (
     <li className="flex items-center gap-3 text-sm">
@@ -21,24 +24,27 @@ const HintItem = ({ rule, value }: HintItemProps) => {
         aria-hidden="true"
       />
       <span className={passed ? "text-muted-foreground" : "text-muted-foreground/60"}>
-        {rule.label}
+        {t(rule.key, { min: PASSWORD_MIN_LENGTH })}
       </span>
     </li>
   );
 };
 
-export const PasswordHints = ({ value }: { value: string }) => (
-  <div className="space-y-3">
-    <ul className="space-y-1" aria-label="Вимога до пароля">
-      <HintItem rule={REQUIRED_PASSWORD_RULE} value={value} />
-    </ul>
-    <div>
-      <p className="text-muted-foreground mb-1 text-xs">Для надійності рекомендуємо:</p>
-      <ul className="space-y-1" aria-label="Рекомендації до пароля">
-        {RECOMMENDED_PASSWORD_RULES.map((rule) => (
-          <HintItem key={rule.label} rule={rule} value={value} />
-        ))}
+export const PasswordHints = ({ value }: { value: string }) => {
+  const t = useTranslations("auth.passwordHints");
+  return (
+    <div className="space-y-3">
+      <ul className="space-y-1" aria-label={t("requiredLabel")}>
+        <HintItem rule={REQUIRED_PASSWORD_RULE} value={value} />
       </ul>
+      <div>
+        <p className="text-muted-foreground mb-1 text-xs">{t("recommendedTitle")}</p>
+        <ul className="space-y-1" aria-label={t("recommendedLabel")}>
+          {RECOMMENDED_PASSWORD_RULES.map((rule) => (
+            <HintItem key={rule.key} rule={rule} value={value} />
+          ))}
+        </ul>
+      </div>
     </div>
-  </div>
-);
+  );
+};

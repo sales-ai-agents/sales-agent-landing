@@ -1,14 +1,15 @@
+import type { Metadata } from "next";
+
 import { LegalDocumentView } from "@/components/legal/legal-document";
 import { cookiePolicy } from "@/content/legal";
+import { type LegalPageProps, resolveLegalLocale } from "@/content/legal/locale";
 import { buildLegalMetadata } from "@/content/legal/metadata";
 
-export const metadata = buildLegalMetadata(cookiePolicy);
-
-interface Props {
-  searchParams: Promise<{ lang?: string }>;
+export async function generateMetadata({ searchParams }: LegalPageProps): Promise<Metadata> {
+  return buildLegalMetadata(cookiePolicy, await resolveLegalLocale(searchParams));
 }
 
-export default async function CookiePolicyPage({ searchParams }: Props) {
-  const { lang } = await searchParams;
-  return <LegalDocumentView document={cookiePolicy} locale={lang} />;
+export default async function CookiePolicyPage({ searchParams }: LegalPageProps) {
+  const locale = await resolveLegalLocale(searchParams);
+  return <LegalDocumentView document={cookiePolicy} locale={locale} />;
 }

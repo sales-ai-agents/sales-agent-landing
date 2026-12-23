@@ -1,4 +1,5 @@
 import { getAuthToken, clearAuthToken } from "@/lib/auth-token";
+import { isLocale, toAppLocale, type AppLocale } from "@/lib/i18n/config";
 
 export type AuthFlowCode =
   | "bad_credentials"
@@ -31,6 +32,23 @@ export const AUTH_FLOW_CODES: ReadonlySet<string> = new Set<AuthFlowCode>([
   "code_required",
 ]);
 
+const NETWORK_ERROR_CODE = "network_error";
+const SESSION_EXPIRED_CODE = "session_expired";
+const UNKNOWN_ERROR_CODE = "unknown";
+const TOO_MANY_REQUESTS_STATUS = 429;
+const UNAUTHORIZED_STATUS = 401;
+
+interface ApiErrorDetails {
+  readonly status: number;
+  readonly code: string;
+  readonly serverMessage?: string;
+  readonly retryAfter?: number;
+  readonly attemptsLeft?: number;
+  readonly hint?: string;
+  readonly fields?: string[];
+  readonly field?: string;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -40,25 +58,16 @@ export class ApiError extends Error {
   readonly fields?: string[];
   readonly field?: string;
 
-  constructor(
-    status: number,
-    code: string,
-    message: string,
-    retryAfter?: number,
-    attemptsLeft?: number,
-    hint?: string,
-    fields?: string[],
-    field?: string
-  ) {
-    super(message);
+  constructor(details: ApiErrorDetails) {
+    super(details.serverMessage ?? details.code);
     this.name = "ApiError";
-    this.status = status;
-    this.code = code;
-    this.retryAfter = retryAfter;
-    this.attemptsLeft = attemptsLeft;
-    this.hint = hint;
-    this.fields = fields;
-    this.field = field;
+    this.status = details.status;
+    this.code = details.code;
+    this.retryAfter = details.retryAfter;
+    this.attemptsLeft = details.attemptsLeft;
+    this.hint = details.hint;
+    this.fields = details.fields;
+    this.field = details.field;
   }
 }
 
@@ -80,63 +89,67 @@ interface RequestOptions {
   rawBody?: BodyInit;
 }
 
-async function request<T>(url: string, method: HttpMethod, options?: RequestOptions): Promise<T> {
-  let response: Response;
+const readContentLanguage = (): AppLocale | undefined => {
+  if (typeof document === "undefined") return undefined;
+  const language = document.documentElement.lang;
+  return isLocale(language) ? toAppLocale(language) : undefined;
+};
 
-  const headers: Record<string, string> = {
-    ...options?.headers,
-  };
+const buildHeaders = (options?: RequestOptions): Record<string, string> => {
+  const headers: Record<string, string> = { ...options?.headers };
 
-  if (!options?.rawBody) {
-    headers["Content-Type"] = "application/json";
-  }
+  if (!options?.rawBody) headers["Content-Type"] = "application/json";
+
+  const language = readContentLanguage();
+  if (language) headers["Accept-Language"] = language;
 
   const token = getAuthToken();
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  return headers;
+};
+
+const resolveRetryAfter = (response: Response, body: ApiErrorBody): number | undefined =>
+  body.retry_after ?? (Number(response.headers.get("Retry-After")) || undefined);
+
+const toApiError = (response: Response, body: ApiErrorBody): ApiError => {
+  const code = body.error ?? UNKNOWN_ERROR_CODE;
+
+  if (response.status === UNAUTHORIZED_STATUS && !AUTH_FLOW_CODES.has(code)) {
+    clearAuthToken();
+    return new ApiError({ status: UNAUTHORIZED_STATUS, code: SESSION_EXPIRED_CODE });
   }
+
+  return new ApiError({
+    status: response.status,
+    code,
+    serverMessage: body.message,
+    retryAfter:
+      response.status === TOO_MANY_REQUESTS_STATUS ? resolveRetryAfter(response, body) : undefined,
+    attemptsLeft: body.attempts_left,
+    hint: body.hint,
+    fields: body.fields,
+    field: body.field,
+  });
+};
+
+async function request<T>(url: string, method: HttpMethod, options?: RequestOptions): Promise<T> {
+  let response: Response;
 
   try {
     response = await fetch(url, {
       method,
       credentials: "include",
-      headers,
+      headers: buildHeaders(options),
       body: options?.rawBody ?? (options?.body ? JSON.stringify(options.body) : undefined),
     });
   } catch {
-    throw new ApiError(
-      0,
-      "network_error",
-      "Не вдалося з'єднатися з сервером. Перевірте інтернет і спробуйте ще раз."
-    );
+    throw new ApiError({ status: 0, code: NETWORK_ERROR_CODE });
   }
 
   if (!response.ok) {
     const body: ApiErrorBody = await response.json().catch(() => ({}));
-    const code: string = body?.error ?? "unknown";
-    const message: string = body?.message ?? "Щось пішло не так.";
-
-    if (response.status === 429) {
-      const retryAfter =
-        body?.retry_after ?? (Number(response.headers.get("Retry-After")) || undefined);
-      throw new ApiError(429, code, message, retryAfter, undefined, body?.hint);
-    }
-
-    if (response.status === 401 && !AUTH_FLOW_CODES.has(code)) {
-      clearAuthToken();
-      throw new ApiError(401, "session_expired", "Сесія закінчилася. Увійдіть знову.");
-    }
-
-    throw new ApiError(
-      response.status,
-      code,
-      message,
-      undefined,
-      body?.attempts_left,
-      body?.hint,
-      body?.fields,
-      body?.field
-    );
+    throw toApiError(response, body ?? {});
   }
 
   return response.json();

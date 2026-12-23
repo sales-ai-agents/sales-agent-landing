@@ -47,6 +47,11 @@ export const claudeUrl = (locale: Locale): string => postUrl(locale, CLAUDE_PAGE
 
 export const rssPath = (locale: Locale): string => `${blogPath(locale)}/rss.xml`;
 
+export const LEGAL_LANGUAGE_PARAM = "lang";
+
+export const legalPath = (locale: Locale, href: string): string =>
+  locale === DEFAULT_LOCALE ? href : `${href}?${LEGAL_LANGUAGE_PARAM}=${locale}`;
+
 export const languageAlternates = (
   urlFor: (locale: Locale) => string,
   locales: readonly Locale[] = LOCALES

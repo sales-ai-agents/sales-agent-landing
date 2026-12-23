@@ -1,6 +1,7 @@
 "use client";
 
 import { Controller, type UseFormReturn } from "react-hook-form";
+import { useTranslations } from "next-intl";
 
 import { Input, Label, RadioGroup, RadioGroupItem } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,7 @@ interface StepBasicsProps {
 }
 
 export const StepBasics = ({ form, voices }: StepBasicsProps) => {
+  const t = useTranslations("agentForm");
   const {
     control,
     register,
@@ -23,17 +25,17 @@ export const StepBasics = ({ form, voices }: StepBasicsProps) => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-xl font-bold">Назва агента та голос</h2>
+        <h2 className="font-display text-xl font-bold">{t("steps.basics.title")}</h2>
         <p className="text-muted-foreground mt-1 max-w-sm text-sm">
-          Вкажіть назву агенту та оберіть голос, який буде спілкуватися з клієнтами.
+          {t("steps.basics.description")}
         </p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="agent-name">Назва агента</Label>
+        <Label htmlFor="agent-name">{t("basics.nameLabel")}</Label>
         <Input
           id="agent-name"
-          placeholder="напр., Дмитро - бот нагадування про зустріч"
+          placeholder={t("steps.basics.namePlaceholder")}
           {...register("name")}
         />
         {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
@@ -41,10 +43,8 @@ export const StepBasics = ({ form, voices }: StepBasicsProps) => {
 
       <div className="space-y-3">
         <div>
-          <h3 className="text-base font-semibold">Оберіть голос</h3>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Оберіть голос, який ваш агент використовуватиме під час дзвінків.
-          </p>
+          <h3 className="text-base font-semibold">{t("basics.chooseVoice")}</h3>
+          <p className="text-muted-foreground mt-1 text-sm">{t("steps.basics.voiceDescription")}</p>
         </div>
 
         <Controller
@@ -52,7 +52,7 @@ export const StepBasics = ({ form, voices }: StepBasicsProps) => {
           name="voice"
           render={({ field }) => (
             <RadioGroup
-              aria-label="Оберіть голос"
+              aria-label={t("basics.chooseVoice")}
               value={field.value || null}
               onValueChange={(value) => field.onChange(value ?? "")}
               className="grid grid-cols-1 gap-3 sm:grid-cols-2"

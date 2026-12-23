@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { Pause, Play, Square } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge, Button, Progress } from "@/components/ui";
 import { ApiError } from "@/lib/api-client";
-import { CAMPAIGN_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
-import { useAccountTimeZone } from "@/lib/hooks";
-import { formatDateShort, formatNumber } from "@/lib/utils";
+import { useAccountTimeZone, useApiErrorToast, useFormatters } from "@/lib/hooks";
 import { useCampaigns, useControlCampaign } from "@dashboard/hooks";
 import type { Campaign, CampaignAction, CampaignStatus } from "@dashboard/types";
 import {
@@ -18,24 +16,22 @@ import {
   type CampaignBlockCode,
 } from "./campaign-blocked-alert";
 
-interface StatusView {
-  label: string;
-  variant: "success" | "warning" | "secondary";
-}
+type StatusVariant = "success" | "warning" | "secondary";
 
-const STATUS_VIEWS: Record<CampaignStatus, StatusView> = {
-  running: { label: "Йде", variant: "success" },
-  paused: { label: "Пауза", variant: "warning" },
-  stopped: { label: "Зупинено", variant: "secondary" },
-  done: { label: "Завершено", variant: "secondary" },
+const STATUS_VARIANTS: Record<CampaignStatus, StatusVariant> = {
+  running: "success",
+  paused: "warning",
+  stopped: "secondary",
+  done: "secondary",
 };
 
 const CONTROLLABLE_STATUSES: ReadonlySet<string> = new Set<CampaignStatus>(["running", "paused"]);
 
-const UNKNOWN_VIEW: StatusView = { label: "Статус невідомий", variant: "secondary" };
+const UNKNOWN_VARIANT: StatusVariant = "secondary";
 
-const resolveStatusView = ({ status }: Campaign): StatusView =>
-  STATUS_VIEWS[status as CampaignStatus] ?? UNKNOWN_VIEW;
+const KNOWN_STATUSES: ReadonlySet<string> = new Set(Object.keys(STATUS_VARIANTS));
+
+const isKnownStatus = (status: string): status is CampaignStatus => KNOWN_STATUSES.has(status);
 
 const PERCENT = 100;
 
@@ -43,6 +39,9 @@ const calcProgress = ({ done, total }: Campaign): number =>
   total > 0 ? Math.min(PERCENT, (done / total) * PERCENT) : 0;
 
 export const CampaignsSection = () => {
+  const t = useTranslations("campaigns.section");
+  const format = useFormatters();
+  const showApiError = useApiErrorToast();
   const { data: campaigns = [] } = useCampaigns();
   const controlCampaign = useControlCampaign();
   const timeZone = useAccountTimeZone();
@@ -53,6 +52,11 @@ export const CampaignsSection = () => {
   if (campaigns.length === 0) return null;
 
   const pendingId = controlCampaign.isPending ? controlCampaign.variables?.campaign_id : null;
+
+  const resolveStatusView = ({ status }: Campaign): { label: string; variant: StatusVariant } =>
+    isKnownStatus(status)
+      ? { label: t(`status.${status}`), variant: STATUS_VARIANTS[status] }
+      : { label: t("status.unknown"), variant: UNKNOWN_VARIANT };
 
   const control = (campaign: Campaign, action: CampaignAction, onDone?: () => void): void => {
     setBlockCode(null);
@@ -65,7 +69,7 @@ export const CampaignsSection = () => {
             setBlockCode(error.code);
             return;
           }
-          handleMutationError(error, CAMPAIGN_ERROR_MESSAGES);
+          showApiError(error, "campaign");
         },
       }
     );
@@ -74,7 +78,7 @@ export const CampaignsSection = () => {
   return (
     <section aria-labelledby="campaigns-title" className="space-y-3">
       <h2 id="campaigns-title" className="text-base font-semibold">
-        Обдзвони
+        {t("title")}
       </h2>
 
       {blockCode && <CampaignBlockedAlert code={blockCode} />}
@@ -93,7 +97,7 @@ export const CampaignsSection = () => {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{campaign.name}</p>
                   <p className="text-muted-foreground text-xs">
-                    Запущено {formatDateShort(campaign.created_at, timeZone)}
+                    {t("startedAt", { date: format.dateShort(campaign.created_at, timeZone) })}
                   </p>
                 </div>
                 <Badge variant={status.variant}>{status.label}</Badge>
@@ -102,7 +106,7 @@ export const CampaignsSection = () => {
               <div className="flex items-center gap-3">
                 <Progress value={calcProgress(campaign)} className="w-full" />
                 <span className="shrink-0 text-xs">
-                  {formatNumber(campaign.done)} / {formatNumber(campaign.total)}
+                  {format.number(campaign.done)} / {format.number(campaign.total)}
                 </span>
               </div>
 
@@ -117,7 +121,7 @@ export const CampaignsSection = () => {
                       onClick={() => control(campaign, "pause")}
                     >
                       <Pause aria-hidden="true" />
-                      Пауза
+                      {t("actions.pause")}
                     </Button>
                   ) : (
                     <Button
@@ -128,7 +132,7 @@ export const CampaignsSection = () => {
                       onClick={() => control(campaign, "resume")}
                     >
                       <Play aria-hidden="true" />
-                      Продовжити
+                      {t("actions.resume")}
                     </Button>
                   )}
                   <Button
@@ -140,7 +144,7 @@ export const CampaignsSection = () => {
                     onClick={() => setStopTarget(campaign)}
                   >
                     <Square aria-hidden="true" />
-                    Зупинити
+                    {t("actions.stop")}
                   </Button>
                 </div>
               )}
@@ -151,9 +155,9 @@ export const CampaignsSection = () => {
 
       <ConfirmDialog
         open={stopTarget !== null}
-        title="Зупинити обдзвін?"
-        description="Зупинку не можна скасувати: ненабрані номери лишаться без дзвінка, а щоб продовжити, доведеться запускати новий обдзвін."
-        confirmLabel="Зупинити"
+        title={t("stopDialog.title")}
+        description={t("stopDialog.description")}
+        confirmLabel={t("stopDialog.confirm")}
         isDestructive
         isPending={controlCampaign.isPending}
         onConfirm={() => stopTarget && control(stopTarget, "stop", () => setStopTarget(null))}

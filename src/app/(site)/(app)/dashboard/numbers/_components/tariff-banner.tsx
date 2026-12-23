@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { Info } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle, buttonVariants } from "@/components/ui";
-import { cn, formatUsd, pluralizeNumbers } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 
 interface TariffBannerProps {
   limit: number;
@@ -16,8 +18,6 @@ interface TariffBannerProps {
   extraPriceUsd?: number | null;
 }
 
-const formatCount = (count: number): string => `${count} ${pluralizeNumbers(count)}`;
-
 export const TariffBanner = ({
   limit,
   used,
@@ -28,27 +28,32 @@ export const TariffBanner = ({
   nextIsExtra,
   extraPriceUsd,
 }: TariffBannerProps) => {
+  const t = useTranslations("numbers.tariff");
+  const tUnits = useTranslations("common.units");
+  const format = useFormatters();
   const isUnlimited = limit === 0;
 
-  const title = isUnlimited
-    ? "Тариф не обмежує кількість власних номерів"
-    : `У вашому тарифі включено ${formatCount(limit)}`;
+  const formatCount = (count: number): string => tUnits("numbersCount", { count });
+
+  const title = isUnlimited ? t("unlimited") : t("included", { numbers: formatCount(limit) });
 
   const subtitle = isUnlimited
-    ? `Підключено ${formatCount(used)}`
+    ? t("connectedCount", { numbers: formatCount(used) })
     : canAdd
-      ? `Підключено ${used} з ${limit}. Ви можете додати ще ${formatCount(limit - used)}`
-      : `Підключено ${used} з ${limit}`;
+      ? t("connectedCanAdd", { used, limit, numbers: formatCount(limit - used) })
+      : t("connectedOf", { used, limit });
 
   const showPool = typeof poolLimit === "number" && poolLimit > 0;
   const poolSubtitle = showPool
     ? canClaim
-      ? `Номерів від Calls4U: ${poolUsed ?? 0} з ${poolLimit}`
-      : `Номерів від Calls4U у тарифі — до ${poolLimit}. Ліміт досягнуто`
+      ? t("pool", { used: poolUsed ?? 0, limit: poolLimit })
+      : t("poolReached", { limit: poolLimit })
     : null;
 
   const extraNote = nextIsExtra
-    ? `Наступний номер коштує ${extraPriceUsd ? formatUsd(extraPriceUsd) : "окремо"}/міс і списується з балансу`
+    ? extraPriceUsd
+      ? t("extraPrice", { price: format.usd(extraPriceUsd) })
+      : t("extraPriceSeparate")
     : null;
 
   return (
@@ -66,7 +71,7 @@ export const TariffBanner = ({
         className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
         href="/dashboard/balance"
       >
-        Баланс
+        {t("balance")}
       </Link>
     </Alert>
   );

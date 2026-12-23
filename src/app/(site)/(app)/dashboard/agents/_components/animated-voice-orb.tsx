@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 import type { AudioAnalyserControls } from "@/app/(site)/(app)/_lib/hooks/use-audio-analyser";
 
@@ -125,6 +126,8 @@ export const AnimatedVoiceOrb = ({
   analyser,
   onClose,
 }: AnimatedVoiceOrbProps): React.ReactElement | null => {
+  const t = useTranslations("agents.voiceOrb");
+  const tStatus = useTranslations("common.status");
   const amplitude = useAmplitude(isPlaying, analyser);
   useCloudAnimation(isVisible, amplitude);
 
@@ -132,7 +135,7 @@ export const AnimatedVoiceOrb = ({
   const glowScale = useTransform(amplitude, [0, 1], [1.05, 1.5]);
   const glowOpacity = useTransform(amplitude, [0, 0.05, 1], [0.3, 0.5, 0.75]);
 
-  const statusLabel = isLoading ? "Завантаження..." : isPlaying ? voiceName : "Пауза";
+  const statusLabel = isLoading ? tStatus("loading") : isPlaying ? voiceName : t("paused");
 
   const overlay = (
     <AnimatePresence>
@@ -180,7 +183,7 @@ export const AnimatedVoiceOrb = ({
           <motion.div
             key="orb-panel"
             role="dialog"
-            aria-label={`Відтворення голосу ${voiceName}`}
+            aria-label={t("label", { name: voiceName })}
             aria-modal="true"
             aria-live="polite"
             initial={{ opacity: 0, scale: 0.6, y: 40 }}
@@ -279,7 +282,7 @@ export const AnimatedVoiceOrb = ({
             </div>
 
             <p className="text-sm font-medium text-white drop-shadow-md">{statusLabel}</p>
-            <p className="text-center text-xs text-white/50">Натисніть поза орбом, щоб закрити</p>
+            <p className="text-center text-xs text-white/50">{t("closeHint")}</p>
           </motion.div>
         </>
       )}

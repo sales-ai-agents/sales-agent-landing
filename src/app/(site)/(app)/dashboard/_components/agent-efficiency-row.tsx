@@ -1,5 +1,7 @@
+import { useTranslations } from "next-intl";
+
 import { Progress } from "@/components/ui";
-import { cn, formatNumber, pluralizeGoals } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { Agent } from "@dashboard/types";
 
 export interface AgentEfficiencyRowProps {
@@ -9,12 +11,11 @@ export interface AgentEfficiencyRowProps {
 }
 
 export const AgentEfficiencyRow = ({ agent, index, periodDays }: AgentEfficiencyRowProps) => {
+  const t = useTranslations("overview.efficiency");
   const efficiency = agent.stats?.efficiency_pct ?? null;
   const goals = agent.stats?.meetings ?? 0;
   const subtitle =
-    efficiency !== null
-      ? `${formatNumber(goals)} ${pluralizeGoals(goals)} досягнуто`
-      : `Немає дзвінків за ${periodDays} днів`;
+    efficiency !== null ? t("goalsReached", { count: goals }) : t("noCalls", { count: periodDays });
 
   return (
     <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
@@ -29,7 +30,7 @@ export const AgentEfficiencyRow = ({ agent, index, periodDays }: AgentEfficiency
       <div className="flex min-w-0 flex-col gap-1">
         <b className="truncate font-medium">{agent.name}</b>
         <span className="text-muted-foreground text-xs">{subtitle}</span>
-        <Progress value={efficiency ?? 0} aria-label={`Ефективність ${agent.name}`} />
+        <Progress value={efficiency ?? 0} aria-label={t("progressLabel", { name: agent.name })} />
       </div>
       <span className="font-heading text-lg tabular-nums">
         {efficiency !== null ? `${Math.round(efficiency)}%` : "—"}

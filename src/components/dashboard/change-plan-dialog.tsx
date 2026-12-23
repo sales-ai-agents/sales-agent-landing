@@ -6,15 +6,15 @@ import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/components/ui";
 import {
   buildBillingReturnUrl,
-  SAVE_INVOICE_ERROR,
+  INVOICE_STORAGE_ERROR_CODE,
   savePendingBillingPayment,
 } from "@/lib/billing-checkout";
-import { useMe } from "@/lib/hooks";
+import { useErrorMessages, useMe } from "@/lib/hooks";
 import { useCheckout } from "@dashboard/hooks";
 import type { BillingPeriod, BillingPlan } from "@dashboard/types";
 
 import { CheckoutSummaryStep } from "./change-plan/checkout-summary-step";
-import { resolveCheckoutErrorMessage } from "./change-plan/checkout-error";
+import { useCheckoutErrorMessage } from "./change-plan/checkout-error";
 import { ConfirmStep } from "./change-plan/confirm-step";
 
 interface ChangePlanDialogProps {
@@ -34,6 +34,8 @@ export const ChangePlanDialog = ({
 }: ChangePlanDialogProps) => {
   const checkout = useCheckout();
   const { data: account } = useMe();
+  const errorMessages = useErrorMessages();
+  const resolveCheckoutError = useCheckoutErrorMessage();
   const [showSummary, setShowSummary] = useState(false);
   const [saveCard, setSaveCard] = useState(true);
   const [autoRenew, setAutoRenew] = useState(false);
@@ -69,13 +71,13 @@ export const ChangePlanDialog = ({
             accountId: account.id,
           });
           if (!saved) {
-            toast.error(SAVE_INVOICE_ERROR);
+            toast.error(errorMessages.fromCode(INVOICE_STORAGE_ERROR_CODE, "billingCheckout"));
             return;
           }
 
           window.location.assign(invoice.payment_url);
         },
-        onError: (error) => toast.error(resolveCheckoutErrorMessage(error)),
+        onError: (error) => toast.error(resolveCheckoutError(error)),
       }
     );
   };

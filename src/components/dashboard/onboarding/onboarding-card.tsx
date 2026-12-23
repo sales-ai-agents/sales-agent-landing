@@ -5,6 +5,7 @@ import { X, ArrowLeft, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useOnborda } from "onborda";
 import type { CardComponentProps } from "onborda";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,8 @@ export function OnboardingCard({
   nextStep,
   prevStep,
 }: CardComponentProps) {
+  const t = useTranslations("onboarding.card");
+  const tActions = useTranslations("common.actions");
   const { closeOnborda } = useOnborda();
   const { skipTour, completeTour } = useOnboardingStore();
   const isFirstStep = currentStep === 0;
@@ -45,7 +48,7 @@ export function OnboardingCard({
       >
         <Image
           src="/image/onboarding-agent.png"
-          alt="AI-агент помічник"
+          alt={t("imageAlt")}
           width={100}
           height={100}
           className="h-40 w-auto drop-shadow-lg"
@@ -57,7 +60,7 @@ export function OnboardingCard({
         <button
           onClick={handleSkip}
           className="text-muted-foreground hover:text-foreground absolute top-3 right-3 rounded-md p-1 transition-colors"
-          aria-label="Пропустити тур"
+          aria-label={t("skipTour")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -90,11 +93,11 @@ export function OnboardingCard({
             {!isFirstStep && (
               <Button variant="ghost" size="sm" onClick={prevStep}>
                 <ArrowLeft className="mr-1 h-4 w-4" />
-                Назад
+                {tActions("back")}
               </Button>
             )}
             <Button size="sm" onClick={handleNext}>
-              {isLastStep ? "Готово" : "Далі"}
+              {isLastStep ? tActions("done") : tActions("next")}
               {!isLastStep && <ArrowRight className="ml-1 h-4 w-4" />}
             </Button>
           </div>

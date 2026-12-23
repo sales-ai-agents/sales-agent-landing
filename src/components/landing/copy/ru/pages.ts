@@ -38,7 +38,6 @@ export const RU_FOOTER: FooterCopy = {
     "Calls4U — ИИ-агент для рутинных звонков: подтверждает записи и передаёт результат в CRM или менеджеру.",
   navTitle: "Навигация",
   documentsTitle: "Документы",
-  documentsNote: "Юридические документы доступны на украинском языке.",
   contactsTitle: "Контакты",
   leaveRequest: "Оставить заявку",
   claudeLink: "Calls4U в Claude",

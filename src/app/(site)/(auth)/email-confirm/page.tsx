@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Loader2, Mail } from "lucide-react";
 
 import { Button, InputOTP, InputOTPGroup, InputOTPSlot, Label } from "@/components/ui";
-import { useEmailCode, useEmailConfirm, useMe } from "@/lib/hooks";
+import { useApiErrorToast, useEmailCode, useEmailConfirm, useMe } from "@/lib/hooks";
 import { ApiError } from "@/lib/api-client";
-import { resolveErrorMessage, AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
 
 const RESEND_COOLDOWN_SEC = 60;
 
 export default function EmailConfirmPage() {
   const router = useRouter();
+  const t = useTranslations("auth");
+  const showApiError = useApiErrorToast();
   const [code, setCode] = useState("");
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SEC);
 
@@ -28,6 +30,24 @@ export default function EmailConfirmPage() {
     return () => clearTimeout(id);
   }, [cooldown]);
 
+  const handleConfirmError = (error: unknown): void => {
+    setCode("");
+    if (error instanceof ApiError && error.code === "bad_code") {
+      const remaining = error.attemptsLeft ?? 0;
+      toast.error(
+        remaining === 0
+          ? t("emailConfirm.codeBlocked")
+          : t("emailConfirm.invalidCodeAttempts", { count: remaining })
+      );
+      return;
+    }
+    if (error instanceof ApiError && error.code === "too_many_attempts") {
+      toast.error(t("emailConfirm.tooManyAttempts"));
+      return;
+    }
+    showApiError(error, "auth");
+  };
+
   const handleOtpChange = (value: string): void => {
     setCode(value);
     if (value.length === 6) {
@@ -39,25 +59,7 @@ export default function EmailConfirmPage() {
               router.replace("/email-confirmed");
             }
           },
-          onError: (error) => {
-            setCode("");
-            if (error instanceof ApiError) {
-              if (error.code === "bad_code") {
-                const remaining = error.attemptsLeft ?? 0;
-                toast.error(
-                  remaining === 0
-                    ? "Код заблоковано. Запросіть новий."
-                    : `Невірний код. Залишилось спроб: ${remaining}`
-                );
-              } else if (error.code === "too_many_attempts") {
-                toast.error("Занадто багато спроб — запросіть новий код.");
-              } else {
-                toast.error(resolveErrorMessage(error.code, AUTH_ERROR_MESSAGES));
-              }
-            } else {
-              toast.error("Щось пішло не так.");
-            }
-          },
+          onError: handleConfirmError,
         }
       );
     }
@@ -68,20 +70,16 @@ export default function EmailConfirmPage() {
     emailCode.mutate(undefined, {
       onSuccess: (response) => {
         if (response.already_verified) {
-          toast.success("Пошта вже підтверджена");
+          toast.success(t("emailConfirm.alreadyVerified"));
           router.replace("/dashboard");
         } else {
           setCode("");
-          toast.success("Новий код надіслано");
+          toast.success(t("shared.newCodeSent"));
           setCooldown(RESEND_COOLDOWN_SEC);
         }
       },
       onError: (error) => {
-        if (error instanceof ApiError) {
-          toast.error(resolveErrorMessage(error.code, AUTH_ERROR_MESSAGES));
-        } else {
-          toast.error("Щось пішло не так.");
-        }
+        showApiError(error, "auth");
       },
     });
   };
@@ -89,10 +87,8 @@ export default function EmailConfirmPage() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">Підтвердження пошти</h2>
-        <p className="text-muted-foreground mt-2 text-base">
-          Введіть код із листа, щоб підтвердити свою електронну адресу
-        </p>
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">{t("emailConfirm.title")}</h2>
+        <p className="text-muted-foreground mt-2 text-base">{t("emailConfirm.description")}</p>
       </div>
 
       <div className="space-y-6">
@@ -102,22 +98,22 @@ export default function EmailConfirmPage() {
           </div>
           <div>
             <p className="text-sm font-medium">
-              Лист надіслано{account?.email ? ` на ${account.email}` : ""}
+              {account?.email
+                ? t("shared.emailSentTo", { email: account.email })
+                : t("shared.emailSent")}
             </p>
-            <p className="text-muted-foreground mt-0.5 text-sm">
-              Перевірте поштову скриньку та папку &ldquo;Спам&rdquo;
-            </p>
+            <p className="text-muted-foreground mt-0.5 text-sm">{t("shared.checkInbox")}</p>
           </div>
         </div>
 
         <div className="flex flex-col gap-3">
-          <Label>Код із листа</Label>
+          <Label>{t("shared.code.label")}</Label>
           <InputOTP
             maxLength={6}
             value={code}
             onChange={handleOtpChange}
             disabled={emailConfirm.isPending}
-            aria-label="Код підтвердження"
+            aria-label={t("shared.code.ariaLabel")}
           >
             <InputOTPGroup className="gap-2">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -129,7 +125,7 @@ export default function EmailConfirmPage() {
           {emailConfirm.isPending && (
             <div className="text-muted-foreground flex items-center gap-2 text-sm">
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Перевірка коду...</span>
+              <span>{t("emailConfirm.verifying")}</span>
             </div>
           )}
         </div>
@@ -145,12 +141,12 @@ export default function EmailConfirmPage() {
           {emailCode.isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Надсилання...
+              {t("shared.sending")}
             </>
           ) : cooldown > 0 ? (
-            `Надіслати повторно (${cooldown}с)`
+            t("emailConfirm.resendIn", { seconds: cooldown })
           ) : (
-            "Надіслати код повторно"
+            t("shared.resendCode")
           )}
         </Button>
       </div>
@@ -159,7 +155,7 @@ export default function EmailConfirmPage() {
         href="/dashboard"
         className="text-primary mt-8 block text-sm font-medium hover:underline"
       >
-        ← Повернутися до кабінету
+        {t("emailConfirm.backToDashboard")}
       </Link>
     </div>
   );

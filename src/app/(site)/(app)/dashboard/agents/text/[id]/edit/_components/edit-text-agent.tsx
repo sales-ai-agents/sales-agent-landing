@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
@@ -11,8 +12,7 @@ import { toast } from "sonner";
 import { Button, Card, Input, Label, buttonVariants } from "@/components/ui";
 import { PageHead, PageLoading } from "@/components/dashboard";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
-import { CHAT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import {
   useChatAgent,
   useChatTemplates,
@@ -26,7 +26,7 @@ import { TextInstructionFields } from "../../../../_components/text-instruction-
 import { getAgentsHref } from "../../../../_lib/agent-type";
 import {
   CHAT_AGENT_NAME_MAX_LENGTH,
-  chatAgentEditSchema,
+  buildChatAgentEditSchema,
   toChatAgentEditInput,
   type ChatAgentEditFormData,
 } from "../../../../_lib/chat-agent-schema";
@@ -46,13 +46,22 @@ const toFormValues = (agent: ChatAgent): ChatAgentEditFormData => ({
 });
 
 const EditTextAgentForm = ({ agent }: { agent: ChatAgent }) => {
+  const t = useTranslations("textAgents");
+  const tSchema = useTranslations("textAgents.validation");
+  const tValidation = useTranslations("validation");
+  const tCommon = useTranslations("common");
+  const showApiError = useApiErrorToast();
   const router = useRouter();
   const { data: templateData } = useChatTemplates();
   const updateAgent = useUpdateChatAgent();
   const deleteAgent = useDeleteChatAgent();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const schema = useMemo(
+    () => buildChatAgentEditSchema(tSchema, tValidation),
+    [tSchema, tValidation]
+  );
   const form = useForm<ChatAgentEditFormData>({
-    resolver: zodResolver(chatAgentEditSchema),
+    resolver: zodResolver(schema),
     defaultValues: toFormValues(agent),
     mode: "onChange",
   });
@@ -72,10 +81,10 @@ const EditTextAgentForm = ({ agent }: { agent: ChatAgent }) => {
       { id: agent.id, ...toChatAgentEditInput(data) },
       {
         onSuccess: () => {
-          toast.success("Зміни збережено");
+          toast.success(tCommon("status.saved"));
           router.push(getAgentsHref("text"));
         },
-        onError: (error) => handleMutationError(error, CHAT_ERROR_MESSAGES),
+        onError: (error) => showApiError(error, "chat"),
       }
     );
   });
@@ -83,20 +92,20 @@ const EditTextAgentForm = ({ agent }: { agent: ChatAgent }) => {
   const handleDelete = (): void => {
     deleteAgent.mutate(agent.id, {
       onSuccess: ({ hint }) => {
-        toast.success(hint ?? "Агента видалено");
+        toast.success(t(hint ? "edit.deletedBusiness" : "edit.deleted"));
         router.push(getAgentsHref("text"));
       },
-      onError: (error) => handleMutationError(error, CHAT_ERROR_MESSAGES),
+      onError: (error) => showApiError(error, "chat"),
     });
   };
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHead word="агент" title="Редагувати агента" description={agent.name} tone="b" />
+      <PageHead word={t("headWord")} title={t("edit.title")} description={agent.name} tone="b" />
       <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-3xl flex-col gap-4">
         <Card className="space-y-6 p-6">
           <div className="space-y-2">
-            <Label htmlFor="text-agent-name">Ім&apos;я агента</Label>
+            <Label htmlFor="text-agent-name">{t("nameLabel")}</Label>
             <Input
               id="text-agent-name"
               maxLength={templateData?.name_max ?? CHAT_AGENT_NAME_MAX_LENGTH}
@@ -130,26 +139,26 @@ const EditTextAgentForm = ({ agent }: { agent: ChatAgent }) => {
             onClick={() => setIsDeleteOpen(true)}
           >
             <Trash2 aria-hidden="true" />
-            Видалити агента
+            {t("edit.delete")}
           </Button>
           <div className="flex items-center gap-3">
             <Link className={buttonVariants({ variant: "outline" })} href={getAgentsHref("text")}>
-              Скасувати
+              {tCommon("actions.cancel")}
             </Link>
             <Button
               type="submit"
               disabled={updateAgent.isPending || !isValid || unfilledPlaceholders > 0}
             >
-              {updateAgent.isPending ? "Збереження..." : "Зберегти зміни"}
+              {updateAgent.isPending ? tCommon("status.saving") : tCommon("actions.saveChanges")}
             </Button>
           </div>
         </div>
       </form>
       <ConfirmDialog
         open={isDeleteOpen}
-        title="Видалити агента?"
-        description="Агента буде видалено разом з його Telegram-каналами, бот перестане відповідати. Переписка залишиться в кабінеті."
-        confirmLabel="Видалити"
+        title={t("edit.deleteDialog.title")}
+        description={t("edit.deleteDialog.description")}
+        confirmLabel={tCommon("actions.delete")}
         isDestructive
         isPending={deleteAgent.isPending}
         onConfirm={handleDelete}

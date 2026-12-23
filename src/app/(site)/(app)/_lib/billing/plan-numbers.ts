@@ -1,11 +1,15 @@
-import { pluralizeNumbers } from "@/lib/utils";
 import type { BillingPlan } from "@dashboard/types";
 
-export const formatPlanNumbers = ({ numbers, pool_numbers }: BillingPlan): string | null => {
+import type { PlanText } from "./plan-text";
+
+export const formatPlanNumbers = (
+  { numbers, pool_numbers }: BillingPlan,
+  { t, units, format }: PlanText
+): string | null => {
   if (numbers === undefined) return null;
 
-  const total = numbers === 0 ? "Необмежено номерів" : `${numbers} ${pluralizeNumbers(numbers)}`;
+  const total = numbers === 0 ? t("numbers.unlimited") : units("numbersCount", { count: numbers });
   if (!pool_numbers) return total;
 
-  return `${total}, з них ${pool_numbers} від Calls4U`;
+  return t("numbers.withPool", { total, pool: format.number(pool_numbers) });
 };

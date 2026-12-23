@@ -75,7 +75,7 @@ function ChatBubble({ message, speakers }: { message: ChatMessage; speakers: Spe
 }
 
 export function DemoPlayer() {
-  const { copy } = useLandingCopy();
+  const { locale, copy } = useLandingCopy();
   const text = copy.demoPlayer;
   const { index, playing, progress, duration, failed, toggle, select, seek } = useDemoPlayback();
   const chatRef = useRef<HTMLDivElement>(null);
@@ -85,6 +85,7 @@ export function DemoPlayer() {
   const messages = buildChatMessages({
     scenario,
     scenarioIndex: index,
+    locale,
     currentTime,
     playing,
   });
@@ -172,6 +173,9 @@ export function DemoPlayer() {
             ))
           )}
         </div>
+        {text.audioLanguageNote ? (
+          <p className="chat-hint chat-note">{text.audioLanguageNote}</p>
+        ) : null}
         <div className={cn("result", isDone && "done")}>
           <span className="r">
             <i>

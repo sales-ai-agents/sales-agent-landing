@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui";
 
@@ -16,14 +17,16 @@ interface SipFlowProps {
   onCancel: () => void;
 }
 
-const STEPS = ["Налаштування", "Перевірка", "Готово"];
-
 export const SipFlow = ({ agentId, onDone, onCancel }: SipFlowProps) => {
+  const t = useTranslations("connectNumber");
+  const tCommon = useTranslations("common");
   const [step, setStep] = useState(0);
   const sip = useSipConnect({
     agentId,
     onVerified: () => setStep(2),
   });
+
+  const steps = [t("steps.setup"), t("steps.verify"), t("steps.done")];
 
   const handleVerify = (): void => {
     setStep(1);
@@ -33,13 +36,11 @@ export const SipFlow = ({ agentId, onDone, onCancel }: SipFlowProps) => {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h2 className="text-lg font-bold">Підключити номер через АТС</h2>
-        <p className="text-muted-foreground text-sm">
-          Налаштуйте з&apos;єднання між вашою телефонною системою та Calls4U
-        </p>
+        <h2 className="text-lg font-bold">{t("sip.title")}</h2>
+        <p className="text-muted-foreground text-sm">{t("sip.description")}</p>
       </header>
 
-      <Stepper steps={STEPS} current={step} />
+      <Stepper steps={steps} current={step} />
 
       {step === 0 && (
         <SipSetupStep
@@ -62,19 +63,21 @@ export const SipFlow = ({ agentId, onDone, onCancel }: SipFlowProps) => {
         <div className="space-y-4 text-center">
           <PhonePulse animated={sip.isPolling} />
           <p className="font-medium">
-            {sip.isPolling ? "Перевіряємо підключення..." : "Ще не бачили дзвінка"}
+            {sip.isPolling ? t("sip.checkingConnection") : t("sip.noCallYet")}
           </p>
           <p className="text-muted-foreground text-sm">{sip.verifyHint}</p>
           <InfoNote>
-            Подзвоніть на <b>{sip.normalizedPhone}</b> з будь-якого іншого телефону — ваша АТС
-            переадресує дзвінок нам, і ми його побачимо.
+            {t.rich("sip.callPrompt", {
+              phone: sip.normalizedPhone,
+              b: (chunks) => <b>{chunks}</b>,
+            })}
           </InfoNote>
           <div className="flex justify-between">
             <Button type="button" variant="outline" onClick={onCancel}>
-              Скасувати
+              {tCommon("actions.cancel")}
             </Button>
             <Button type="button" onClick={sip.startVerify} disabled={sip.isPolling}>
-              {sip.isPolling ? "Перевіряємо..." : "Перевірити ще раз"}
+              {sip.isPolling ? tCommon("status.checking") : t("verifyAgain")}
             </Button>
           </div>
         </div>
@@ -83,14 +86,13 @@ export const SipFlow = ({ agentId, onDone, onCancel }: SipFlowProps) => {
       {step === 2 && (
         <div className="space-y-4 text-center">
           <SuccessMark />
-          <p className="font-medium">Номер {sip.normalizedPhone} підключено!</p>
+          <p className="font-medium">{t("connectedTitle", { phone: sip.normalizedPhone })}</p>
           <p className="text-muted-foreground mx-auto max-w-sm text-sm">
-            Дзвінки на цей номер тепер прийматиме агент. Ви можете призначити агента та налаштувати
-            напрямок дзвінків у таблиці «Номери».
+            {t("sip.successDescription")}
           </p>
           <div className="flex justify-end">
             <Button type="button" onClick={() => sip.numberId && onDone(sip.numberId)}>
-              Готово
+              {tCommon("actions.done")}
             </Button>
           </div>
         </div>

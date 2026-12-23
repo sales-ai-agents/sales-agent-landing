@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Rocket } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -16,9 +17,7 @@ import {
   Label,
 } from "@/components/ui";
 import { ApiError } from "@/lib/api-client";
-import { CAMPAIGN_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
-import { formatNumber, pluralizeUk } from "@/lib/utils";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useStartCampaign } from "@dashboard/hooks";
 import type { Agent } from "@dashboard/types";
 import {
@@ -35,10 +34,10 @@ interface StartCampaignDialogProps {
 const NAME_MAX_LENGTH = 120;
 const NAME_FIELD_ID = "campaign-name";
 
-const formatContacts = (count: number): string =>
-  `${formatNumber(count)} ${pluralizeUk(count, ["контакт", "контакти", "контактів"])}`;
-
 export const StartCampaignDialog = ({ agent, onClose }: StartCampaignDialogProps) => {
+  const t = useTranslations("campaigns");
+  const tCommon = useTranslations("common.actions");
+  const showApiError = useApiErrorToast();
   const startCampaign = useStartCampaign();
   const [name, setName] = useState("");
   const [blockCode, setBlockCode] = useState<CampaignBlockCode | null>(null);
@@ -55,7 +54,7 @@ export const StartCampaignDialog = ({ agent, onClose }: StartCampaignDialogProps
       return;
     }
 
-    handleMutationError(error, CAMPAIGN_ERROR_MESSAGES);
+    showApiError(error, "campaign");
   };
 
   const handleStart = (): void => {
@@ -66,7 +65,9 @@ export const StartCampaignDialog = ({ agent, onClose }: StartCampaignDialogProps
       { agent_id: agent.id, ...(name.trim() && { name: name.trim() }) },
       {
         onSuccess: ({ targets }) => {
-          toast.success(`Обдзвін запущено: ${formatContacts(targets)} у черзі`);
+          toast.success(
+            t("startDialog.started", { contacts: t("contactsCount", { count: targets }) })
+          );
           close();
         },
         onError: handleError,
@@ -82,15 +83,16 @@ export const StartCampaignDialog = ({ agent, onClose }: StartCampaignDialogProps
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Запустити обдзвін — {agent?.name}</DialogTitle>
+          <DialogTitle>{t("startDialog.title", { agent: agent?.name ?? "" })}</DialogTitle>
           <DialogDescription>
-            Агент зателефонує контактам зі свого списку:{" "}
-            {formatContacts(agent?.contacts_count ?? 0)}.
+            {t("startDialog.description", {
+              contacts: t("contactsCount", { count: agent?.contacts_count ?? 0 }),
+            })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-1.5">
-          <Label htmlFor={NAME_FIELD_ID}>Назва обдзвону</Label>
+          <Label htmlFor={NAME_FIELD_ID}>{t("startDialog.nameLabel")}</Label>
           <Input
             id={NAME_FIELD_ID}
             value={name}
@@ -98,10 +100,7 @@ export const StartCampaignDialog = ({ agent, onClose }: StartCampaignDialogProps
             placeholder={agent?.name}
             onChange={(event) => setName(event.target.value)}
           />
-          <p className="text-muted-foreground text-xs">
-            Обдзвін іде з 9:00 до 20:00 за Києвом у будні, з паузою 20 секунд між дзвінками. Поза
-            цим часом він сам стає на паузу. Контакти без згоди пропускаються.
-          </p>
+          <p className="text-muted-foreground text-xs">{t("startDialog.scheduleHint")}</p>
         </div>
 
         {blockCode && <CampaignBlockedAlert code={blockCode} />}
@@ -113,11 +112,11 @@ export const StartCampaignDialog = ({ agent, onClose }: StartCampaignDialogProps
             onClick={close}
             disabled={startCampaign.isPending}
           >
-            Скасувати
+            {tCommon("cancel")}
           </Button>
           <Button type="button" onClick={handleStart} disabled={startCampaign.isPending}>
             <Rocket aria-hidden="true" />
-            {startCampaign.isPending ? "Запускаємо..." : "Запустити"}
+            {startCampaign.isPending ? t("startDialog.starting") : t("startDialog.start")}
           </Button>
         </DialogFooter>
       </DialogContent>

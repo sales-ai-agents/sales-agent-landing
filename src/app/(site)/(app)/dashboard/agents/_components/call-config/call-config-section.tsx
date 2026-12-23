@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { getCallTypeDefinition } from "@/lib/call-config/defaults";
@@ -29,6 +30,8 @@ interface CallConfigSectionProps {
 }
 
 export const CallConfigSection = ({ value, onChange }: CallConfigSectionProps) => {
+  const t = useTranslations("callConfig");
+  const tCommon = useTranslations("common.actions");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingType, setPendingType] = useState<CallTypeId | null>(null);
   const { callType, callFields } = value;
@@ -37,14 +40,14 @@ export const CallConfigSection = ({ value, onChange }: CallConfigSectionProps) =
     if (nextType === null) {
       onChange({ ...value, callType: null });
     } else {
-      onChange(buildCallConfigValue(nextType));
+      onChange(buildCallConfigValue(t, nextType));
     }
   };
 
   const handleSelect = (nextType: CallTypeId | null): void => {
     if (nextType === callType) return;
 
-    if (nextType !== null && hasUnsavedCallConfigChanges(value)) {
+    if (nextType !== null && hasUnsavedCallConfigChanges(t, value)) {
       setPendingType(nextType);
       setConfirmOpen(true);
       return;
@@ -66,22 +69,19 @@ export const CallConfigSection = ({ value, onChange }: CallConfigSectionProps) =
 
   const handleReset = (): void => {
     if (!callType) return;
-    onChange(buildCallConfigValue(callType));
-    toast.success("Повернуто стандартні інструкції та поля");
+    onChange(buildCallConfigValue(t, callType));
+    toast.success(t("section.resetDone"));
   };
 
-  const pendingTitle = pendingType ? getCallTypeDefinition(pendingType).title : "";
+  const pendingTitle = pendingType ? getCallTypeDefinition(t, pendingType).title : "";
 
   return (
     <section className="space-y-4" aria-labelledby="call-config-title">
       <div>
         <h3 id="call-config-title" className="text-base font-semibold">
-          Дані, які агент збирає після дзвінка
+          {t("section.title")}
         </h3>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Оберіть тип дзвінка, щоб завантажити поля збору. «Інше» — зберігає ваші інструкції та поля
-          без шаблону.
-        </p>
+        <p className="text-muted-foreground mt-1 text-sm">{t("section.description")}</p>
       </div>
 
       <CallTypeSelect value={callType} onChange={handleSelect} />
@@ -94,7 +94,7 @@ export const CallConfigSection = ({ value, onChange }: CallConfigSectionProps) =
       {callType && (
         <div className="flex justify-end">
           <ResetCallTypeDialog
-            callTypeTitle={getCallTypeDefinition(callType).title}
+            callTypeTitle={getCallTypeDefinition(t, callType).title}
             onConfirm={handleReset}
           />
         </div>
@@ -103,18 +103,17 @@ export const CallConfigSection = ({ value, onChange }: CallConfigSectionProps) =
       <Dialog open={confirmOpen} onOpenChange={(open) => !open && handleCancel()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Замінити інструкцію шаблоном?</DialogTitle>
+            <DialogTitle>{t("section.replaceDialog.title")}</DialogTitle>
             <DialogDescription>
-              Поточна інструкція та поля будуть замінені стандартними для типу «{pendingTitle}».
-              Ваші зміни буде втрачено.
+              {t("section.replaceDialog.description", { type: pendingTitle })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={handleCancel}>
-              Скасувати
+              {tCommon("cancel")}
             </Button>
             <Button variant="destructive" onClick={handleConfirm}>
-              Замінити
+              {t("section.replaceDialog.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

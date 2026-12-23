@@ -1,5 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
+
 import {
   Label,
   Select,
@@ -8,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui";
-import { CALL_TYPES, getCallTypeDefinition } from "@/lib/call-config/defaults";
+import { buildCallTypes, getCallTypeDefinition } from "@/lib/call-config/defaults";
 import type { CallTypeId } from "@/lib/call-config/schema";
 
 interface CallTypeSelectProps {
@@ -17,33 +20,42 @@ interface CallTypeSelectProps {
 }
 
 const SELECT_ID = "call-type-select";
-const PLACEHOLDER = "Оберіть тип дзвінка";
 const NULL_VALUE = "__none__";
 
-const renderCallTypeLabel = (value: CallTypeId | null) =>
-  value ? getCallTypeDefinition(value).title : PLACEHOLDER;
+export const CallTypeSelect = ({ value, onChange }: CallTypeSelectProps) => {
+  const t = useTranslations("callConfig");
+  const callTypes = useMemo(() => buildCallTypes(t), [t]);
+  const placeholder = t("typeSelect.placeholder");
 
-export const CallTypeSelect = ({ value, onChange }: CallTypeSelectProps) => (
-  <div className="space-y-1.5">
-    <Label htmlFor={SELECT_ID}>Тип дзвінка</Label>
-    <Select
-      value={value ?? NULL_VALUE}
-      onValueChange={(next) => onChange(next === NULL_VALUE ? null : (next as CallTypeId))}
-    >
-      <SelectTrigger id={SELECT_ID} className="w-full sm:w-64">
-        <SelectValue placeholder={PLACEHOLDER}>{renderCallTypeLabel}</SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {CALL_TYPES.map((callType) => (
-          <SelectItem key={callType.id} value={callType.id}>
-            {callType.title}
-          </SelectItem>
-        ))}
-        <SelectItem value={NULL_VALUE}>Інше</SelectItem>
-      </SelectContent>
-    </Select>
-    {value && (
-      <p className="text-muted-foreground text-xs">{getCallTypeDefinition(value).description}</p>
-    )}
-  </div>
-);
+  const renderCallTypeLabel = (selected: string | null): string => {
+    if (selected === NULL_VALUE) return t("typeSelect.other");
+    return selected ? getCallTypeDefinition(t, selected as CallTypeId).title : placeholder;
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={SELECT_ID}>{t("typeSelect.label")}</Label>
+      <Select
+        value={value ?? NULL_VALUE}
+        onValueChange={(next) => onChange(next === NULL_VALUE ? null : (next as CallTypeId))}
+      >
+        <SelectTrigger id={SELECT_ID} className="w-full sm:w-64">
+          <SelectValue placeholder={placeholder}>{renderCallTypeLabel}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {callTypes.map((callType) => (
+            <SelectItem key={callType.id} value={callType.id}>
+              {callType.title}
+            </SelectItem>
+          ))}
+          <SelectItem value={NULL_VALUE}>{t("typeSelect.other")}</SelectItem>
+        </SelectContent>
+      </Select>
+      {value && (
+        <p className="text-muted-foreground text-xs">
+          {getCallTypeDefinition(t, value).description}
+        </p>
+      )}
+    </div>
+  );
+};

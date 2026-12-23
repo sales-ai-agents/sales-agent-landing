@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ExternalLink, Loader2 } from "lucide-react";
 
 import { Button, Input, Label, buttonVariants } from "@/components/ui";
-import { CHAT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { useConnectChatBot } from "@dashboard/hooks";
 import { getTelegramUrl } from "../../_lib/text-channel";
@@ -19,6 +19,9 @@ interface OwnBotConnectProps {
 const BOT_FATHER_HANDLE = "BotFather";
 
 export const OwnBotConnect = ({ canConnect, ensureAgentId }: OwnBotConnectProps) => {
+  const t = useTranslations("telegram.ownBot");
+  const tCommon = useTranslations("common");
+  const showApiError = useApiErrorToast();
   const connectBot = useConnectChatBot();
   const [token, setToken] = useState("");
   const [isStarting, setIsStarting] = useState(false);
@@ -30,7 +33,7 @@ export const OwnBotConnect = ({ canConnect, ensureAgentId }: OwnBotConnectProps)
       const textAgentId = await ensureAgentId();
       await connectBot.mutateAsync({ token: trimmedToken, text_agent_id: textAgentId });
     } catch (error) {
-      handleMutationError(error, CHAT_ERROR_MESSAGES);
+      showApiError(error, "chat");
     } finally {
       setIsStarting(false);
     }
@@ -38,8 +41,8 @@ export const OwnBotConnect = ({ canConnect, ensureAgentId }: OwnBotConnectProps)
 
   return (
     <ol className="flex flex-col gap-3">
-      <ConnectStepCard index={1} title="Створіть бота в @BotFather" state="active">
-        <p>Надішліть команду /newbot, придумайте назву й скопіюйте токен.</p>
+      <ConnectStepCard index={1} title={t("createStep.title")} state="active">
+        <p>{t("createStep.description")}</p>
         <a
           className={cn(buttonVariants({ variant: "outline", size: "sm" }), "self-start")}
           href={getTelegramUrl(BOT_FATHER_HANDLE)}
@@ -47,14 +50,14 @@ export const OwnBotConnect = ({ canConnect, ensureAgentId }: OwnBotConnectProps)
           rel="noopener noreferrer"
         >
           <ExternalLink aria-hidden="true" />
-          Відкрити @{BOT_FATHER_HANDLE}
+          {t("createStep.open", { handle: BOT_FATHER_HANDLE })}
         </a>
       </ConnectStepCard>
-      <ConnectStepCard index={2} title="Вставте токен бота" state="active">
+      <ConnectStepCard index={2} title={t("tokenStep.title")} state="active">
         <div className="flex items-end gap-2">
           <div className="flex-1 space-y-1.5">
             <Label htmlFor="text-agent-bot-token" className="sr-only">
-              Токен бота
+              {t("tokenStep.label")}
             </Label>
             <Input
               id="text-agent-bot-token"
@@ -71,7 +74,7 @@ export const OwnBotConnect = ({ canConnect, ensureAgentId }: OwnBotConnectProps)
             onClick={handleConnect}
           >
             {isStarting && <Loader2 className="animate-spin" aria-hidden="true" />}
-            Підключити
+            {tCommon("actions.connect")}
           </Button>
         </div>
       </ConnectStepCard>

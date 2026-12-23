@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, FileSpreadsheet, Info, Loader2, Table2 } from "lucide-react";
-import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import {
   Button,
@@ -16,8 +16,8 @@ import {
 import { useGooglePicker, useGoogleSheetsPreview } from "@dashboard/hooks";
 import type { AvailableIntegration } from "@dashboard/types";
 import { isGooglePickerConfigured, type PickedSpreadsheet } from "@/lib/google-picker";
-import { GOOGLE_SHEETS_ERROR_MESSAGES, resolveErrorMessage } from "@/lib/error-messages";
 import { ApiError } from "@/lib/api-client";
+import { useApiErrorToast, useErrorMessages } from "@/lib/hooks";
 
 import { ColumnMapping } from "./column-mapping";
 
@@ -44,6 +44,10 @@ export const GoogleSheetsImportPanel = ({
   isConnecting,
   onSelectionChange,
 }: GoogleSheetsImportPanelProps) => {
+  const t = useTranslations("contactImport.googleSheets");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
+  const errorMessages = useErrorMessages();
   const { pick, isOpening } = useGooglePicker();
   const [spreadsheet, setSpreadsheet] = useState<PickedSpreadsheet | null>(null);
   const [sheet, setSheet] = useState<string>("");
@@ -94,7 +98,7 @@ export const GoogleSheetsImportPanel = ({
       setPhoneOverride(null);
       setNameOverride(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Не вдалося відкрити вибір таблиці.");
+      showApiError(error, "googlePicker");
     }
   };
 
@@ -105,17 +109,15 @@ export const GoogleSheetsImportPanel = ({
           <div className="bg-success/15 mb-3 flex h-12 w-12 items-center justify-center rounded-full">
             <Table2 className="text-success h-5 w-5" />
           </div>
-          <p className="text-sm font-medium">Google Sheets не підключено</p>
+          <p className="text-sm font-medium">{t("notConnected.title")}</p>
           <p className="text-muted-foreground mt-1 max-w-2xs text-xs">
-            Підключіть Google-акаунт, щоб імпортувати контакти з ваших таблиць.
+            {t("notConnected.description")}
           </p>
           <Button type="button" className="mt-4" onClick={onConnect} disabled={isConnecting}>
             {isConnecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-            Підключити Google Sheets
+            {t("notConnected.connect")}
           </Button>
-          <p className="text-muted-foreground mt-4 text-xs">
-            Відкриється вікно Google для безпечної авторизації.
-          </p>
+          <p className="text-muted-foreground mt-4 text-xs">{t("notConnected.popupHint")}</p>
         </div>
         <SecurityNote />
       </div>
@@ -128,19 +130,19 @@ export const GoogleSheetsImportPanel = ({
         <div className="flex min-w-0 items-center gap-3">
           <CheckCircle2 className="text-success h-5 w-5 shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-sm font-medium">Google Sheets підключено</p>
+            <p className="text-sm font-medium">{t("connected")}</p>
             {integration?.account_email && (
               <p className="text-muted-foreground truncate text-xs">{integration.account_email}</p>
             )}
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={onConnect} disabled={isConnecting}>
-          Змінити акаунт
+          {t("changeAccount")}
         </Button>
       </div>
 
       <div className="space-y-2">
-        <Label>Таблиця</Label>
+        <Label>{t("spreadsheet")}</Label>
         <Button
           type="button"
           variant="outline"
@@ -154,27 +156,24 @@ export const GoogleSheetsImportPanel = ({
             <FileSpreadsheet className="text-success mr-2 h-4 w-4" aria-hidden="true" />
           )}
           <span className="truncate">
-            {spreadsheet?.name ??
-              (pickerReady ? "Обрати таблицю з Google Drive" : "Вибір таблиці недоступний")}
+            {spreadsheet?.name ?? (pickerReady ? t("pickSpreadsheet") : t("pickerUnavailable"))}
           </span>
         </Button>
         {!pickerReady && (
-          <p className="text-muted-foreground text-xs">
-            Вибір таблиці тимчасово недоступний. Зверніться до підтримки.
-          </p>
+          <p className="text-muted-foreground text-xs">{t("pickerUnavailableHint")}</p>
         )}
       </div>
 
       {spreadsheet && (
         <div className="space-y-2">
-          <Label htmlFor="sheet-select">Аркуш</Label>
+          <Label htmlFor="sheet-select">{t("sheet")}</Label>
           <Select
             value={sheet || undefined}
             onValueChange={(value) => handleSheetChange(value ?? "")}
             disabled={preview.isLoading || sheetTitles.length === 0}
           >
             <SelectTrigger id="sheet-select" className="w-full">
-              <SelectValue placeholder={preview.isLoading ? "Завантаження..." : "Перший аркуш"} />
+              <SelectValue placeholder={preview.isLoading ? tStatus("loading") : t("firstSheet")} />
             </SelectTrigger>
             <SelectContent>
               {sheetTitles.map((title) => (
@@ -190,8 +189,8 @@ export const GoogleSheetsImportPanel = ({
       {spreadsheet && preview.isError && (
         <p className="text-destructive text-xs">
           {preview.error instanceof ApiError
-            ? resolveErrorMessage(preview.error.code, GOOGLE_SHEETS_ERROR_MESSAGES)
-            : "Не вдалося прочитати таблицю."}
+            ? errorMessages.fromCode(preview.error.code, "googleSheets")
+            : t("readFailed")}
         </p>
       )}
 
@@ -208,7 +207,7 @@ export const GoogleSheetsImportPanel = ({
       {preview.data && phoneColumn < 0 && (
         <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
           <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Підтвердьте колонку з номером телефону перед імпортом.
+          {t("confirmPhoneColumn")}
         </p>
       )}
 
@@ -217,15 +216,15 @@ export const GoogleSheetsImportPanel = ({
   );
 };
 
-const SecurityNote = () => (
-  <div className="bg-primary/5 rounded-lg p-4">
-    <div className="flex items-center gap-2">
-      <Info className="text-primary h-4 w-4 shrink-0" aria-hidden="true" />
-      <p className="text-sm font-medium">Про безпеку</p>
+const SecurityNote = () => {
+  const t = useTranslations("contactImport.googleSheets.security");
+  return (
+    <div className="bg-primary/5 rounded-lg p-4">
+      <div className="flex items-center gap-2">
+        <Info className="text-primary h-4 w-4 shrink-0" aria-hidden="true" />
+        <p className="text-sm font-medium">{t("title")}</p>
+      </div>
+      <p className="text-muted-foreground mt-2 text-xs">{t("description")}</p>
     </div>
-    <p className="text-muted-foreground mt-2 text-xs">
-      Ми отримаємо доступ тільки до обраної вами таблиці. Ваші дані в Google залишаються
-      конфіденційними.
-    </p>
-  </div>
-);
+  );
+};

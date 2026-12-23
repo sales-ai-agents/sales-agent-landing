@@ -1,0 +1,81 @@
+{
+  "connect": {
+    "loadError": "Couldn't load the Telegram status. Please refresh the page.",
+    "nameRequired": "Enter the agent's name to connect Telegram.",
+    "disconnected": "Telegram disconnected",
+    "disconnectedBusiness": "Telegram disconnected. Also remove the bot in Telegram: Settings → Telegram Business → Chatbots.",
+    "agentActivated": "Agent activated",
+    "premiumNote": "The “Telegram Business → Chatbots” menu in the Telegram app requires Telegram Premium. Without Premium, choose “Your own bot”.",
+    "planRequired": {
+      "title": "Telegram is available on the PRO+ plan",
+      "description": "You can create the agent now and connect Telegram after upgrading your plan.",
+      "action": "Change plan"
+    }
+  },
+  "methodPicker": {
+    "label": "Connection method",
+    "business": {
+      "title": "Telegram Business",
+      "description": "The agent replies on your behalf from your personal account"
+    },
+    "bot": {
+      "title": "Your own bot",
+      "description": "Free: a separate bot from @BotFather"
+    }
+  },
+  "business": {
+    "settingsPath": {
+      "settings": "Settings",
+      "business": "Telegram Business",
+      "chatbots": "Chatbots"
+    },
+    "openStep": {
+      "title": "Open the Calls4U bot",
+      "description": "Tap “Start” in {bot}. This is how we know the account is yours.",
+      "defaultBot": "the Calls4U bot",
+      "reopen": "Open again",
+      "linkExpires": "The link is valid for {minutes} min",
+      "open": "Open in Telegram",
+      "reassignNote": "If this Telegram account is already connected to another agent, it will move to this one."
+    },
+    "linkStep": {
+      "title": "Connect the bot to your account",
+      "openIn": "In Telegram, open:",
+      "premiumRequired": "This requires Telegram Premium."
+    },
+    "waitStep": {
+      "title": "Waiting for the connection",
+      "description": "As soon as you add the bot in “Chatbots”, we'll detect it automatically."
+    }
+  },
+  "ownBot": {
+    "createStep": {
+      "title": "Create a bot in @BotFather",
+      "description": "Send the /newbot command, choose a name and copy the token.",
+      "open": "Open @{handle}"
+    },
+    "tokenStep": {
+      "title": "Paste the bot token",
+      "label": "Bot token"
+    }
+  },
+  "channel": {
+    "status": {
+      "active": "Telegram connected",
+      "pending": "Waiting for Telegram to connect",
+      "disabled": "Telegram paused",
+      "error": "Telegram connection error"
+    },
+    "enable": "Turn on"
+  },
+  "channelKind": {
+    "tg_business": "personal account",
+    "tg_bot": "own bot"
+  },
+  "channelErrors": {
+    "no_reply_rights": "Telegram hasn't allowed the bot to reply. Turn on replies in the “Chatbots” settings.",
+    "disconnected": "The bot was disconnected in Telegram. Please connect it again.",
+    "business_connection_invalid": "The Telegram connection is no longer valid. Please connect the bot again.",
+    "paused_by_owner": "The bot is paused in your Telegram settings."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "importDialog": {
+    "title": "Import contacts",
+    "description": "Choose how you'd like to add contacts to your list",
+    "readingFile": "Reading the file...",
+    "import": "Import",
+    "importing": "Importing...",
+    "fileImported": "Added {added, plural, one {# contact} other {# contacts}}{duplicates, plural, =0 {} one {, # duplicate skipped} other {, # duplicates skipped}}",
+    "sheetsImported": "Added {added, plural, one {# contact} other {# contacts}}{duplicates, plural, =0 {} one {, # duplicate} other {, # duplicates}}{invalid, plural, =0 {} other {, # invalid}}"
+  },
+  "fileUpload": {
+    "dropzoneLabel": "Choose a contacts file",
+    "dropHere": "Drag your file here",
+    "orClick": "or click to choose one",
+    "chooseFile": "Choose file",
+    "supportedFormats": "Supported formats: CSV, XLSX",
+    "maxSize": "Maximum file size: 10 MB",
+    "requirements": {
+      "title": "File requirements",
+      "columns": "Recommended columns: Name, Phone",
+      "phoneFormats": "Accepted phone formats: +380 67 123 45 67, 0671234567",
+      "header": "The first row can be a header",
+      "maxContacts": "Up to 50,000 contacts per import"
+    }
+  },
+  "columnMapping": {
+    "phone": "Phone column",
+    "name": "Name column",
+    "placeholder": "Choose a column",
+    "skip": "Don't import",
+    "fallback": "Column {number}"
+  },
+  "consent": {
+    "legend": "Consent to calls",
+    "granted": "All these contacts have agreed to be called",
+    "sourceLabel": "Where the consent came from",
+    "sourcePlaceholder": "Website form, contract, CRM",
+    "sourceHint": "We'll save this to each contact along with the date and your email.",
+    "withoutConsent": "Contacts without consent will still be added, but campaigns will skip them until consent is confirmed."
+  },
+  "googleSheets": {
+    "notConnected": {
+      "title": "Google Sheets isn't connected",
+      "description": "Connect your Google account to import contacts from your spreadsheets.",
+      "connect": "Connect Google Sheets",
+      "popupHint": "A Google window will open so you can sign in securely."
+    },
+    "connected": "Google Sheets connected",
+    "changeAccount": "Change account",
+    "spreadsheet": "Spreadsheet",
+    "pickSpreadsheet": "Choose a spreadsheet from Google Drive",
+    "pickerUnavailable": "Spreadsheet selection unavailable",
+    "pickerUnavailableHint": "Spreadsheet selection is temporarily unavailable. Please contact support.",
+    "sheet": "Sheet",
+    "firstSheet": "First sheet",
+    "readFailed": "Couldn't read the spreadsheet.",
+    "confirmPhoneColumn": "Confirm the phone number column before importing.",
+    "security": {
+      "title": "About security",
+      "description": "We'll only access the spreadsheet you choose. Your Google data stays private."
+    }
+  },
+  "exportDialog": {
+    "title": "Export",
+    "description": "Check your data before exporting",
+    "previewFailed": "Couldn't load the preview. Please try again.",
+    "stats": {
+      "total": "Total rows in file",
+      "exportable": "Ready to export",
+      "duplicates": "Duplicates found",
+      "invalid": "Invalid numbers"
+    },
+    "summary": "{count, plural, one {# contact will be exported} other {# contacts will be exported}}. Duplicates and invalid numbers will be skipped.",
+    "truncated": "The list is over the limit, so not everything will make it into the file.",
+    "sampleTitle": "Sample of contacts ready to export",
+    "sampleEmpty": "No data to show",
+    "submit": "Export {count, plural, one {# contact} other {# contacts}}",
+    "securityNote": "Your data is safe. Nothing will be exported without your confirmation"
+  }
+}

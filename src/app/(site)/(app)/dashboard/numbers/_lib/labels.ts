@@ -1,29 +1,12 @@
+import type { TranslationKey, Translator } from "@/lib/i18n/types";
 import { formatHour } from "./number-schedule";
-import type { AgentNumber, NumberDirection, NumberStatus } from "@dashboard/types";
+import type { AgentNumber } from "@dashboard/types";
 
-export const DIRECTION_LABELS: Record<NumberDirection, string> = {
-  inbound: "Вхідні",
-  outbound: "Вихідні",
-  both: "Обидва",
-};
+type NumbersTranslator = Translator<"numbers">;
 
-export const STATUS_LABELS: Record<NumberStatus, string> = {
-  ready: "Працює",
-  verification_required: "Очікує першого дзвінка",
-  disabled: "Вимкнено",
-};
-
-export const resolveNumberTypeLabel = (number: AgentNumber): string => {
-  switch (number.source) {
-    case "assigned":
-      return "Номер Calls4U";
-    case "sip":
-      return "Ваша АТС";
-    case "forward":
-      return "Переадресація з вашого номера";
-    default:
-      return "";
-  }
+export const resolveNumberTypeLabel = (t: NumbersTranslator, { source }: AgentNumber): string => {
+  const key = `table.numberType.${source}` as TranslationKey<"numbers">;
+  return t.has(key) ? t(key) : "";
 };
 
 interface CallerIdBadge {
@@ -32,22 +15,17 @@ interface CallerIdBadge {
   hint?: string;
 }
 
-const CALLER_ID_VISIBLE: CallerIdBadge = {
-  label: "Видно при дзвінках агента",
-  className: "bg-success/10 text-success",
-};
-
-const CALLER_ID_INBOUND_ONLY: CallerIdBadge = {
-  label: "Лише вхідні",
-  className: "bg-muted text-muted-foreground",
-  hint: "Коли агент дзвонить, людина бачить номер Calls4U, а не цей: оператор не пропускає номер, який не належить Calls4U.",
-};
-
-export const resolveCallerIdBadge = (callerId: boolean): CallerIdBadge =>
-  callerId ? CALLER_ID_VISIBLE : CALLER_ID_INBOUND_ONLY;
+export const resolveCallerIdBadge = (t: NumbersTranslator, callerId: boolean): CallerIdBadge =>
+  callerId
+    ? { label: t("table.callerId.visible"), className: "bg-success/10 text-success" }
+    : {
+        label: t("table.callerId.inboundOnly"),
+        className: "bg-muted text-muted-foreground",
+        hint: t("table.callerId.inboundOnlyHint"),
+      };
 
 export const formatNumberHours = ({ hour_from: from, hour_to: to }: AgentNumber): string | null =>
   from > 0 || to > 0 ? `${formatHour(from)}–${formatHour(to)}` : null;
 
-export const formatDailyCap = (dailyCap: number): string | null =>
-  dailyCap > 0 ? `${dailyCap} дзвінків/день` : null;
+export const formatDailyCap = (t: NumbersTranslator, dailyCap: number): string | null =>
+  dailyCap > 0 ? t("table.dailyCap", { count: dailyCap }) : null;

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { Translator } from "@/lib/i18n/types";
+
 export const CALL_TYPE_IDS = ["booking", "support", "sales"] as const;
 export type CallTypeId = (typeof CALL_TYPE_IDS)[number];
 
@@ -9,22 +11,26 @@ export type CallFieldType = (typeof CALL_FIELD_TYPES)[number];
 export const CALL_FIELD_LABEL_MAX_LENGTH = 60;
 export const CALL_FIELDS_MAX_COUNT = 15;
 
-export const callFieldSchema = z.object({
-  id: z.string().min(1).max(64),
-  label: z
-    .string()
-    .trim()
-    .min(1, "Вкажіть назву поля")
-    .max(CALL_FIELD_LABEL_MAX_LENGTH, `Максимум ${CALL_FIELD_LABEL_MAX_LENGTH} символів`),
-  type: z.enum(CALL_FIELD_TYPES),
-  required: z.boolean(),
-});
+const CALL_FIELD_ID_MAX_LENGTH = 64;
 
-export type CallField = z.infer<typeof callFieldSchema>;
+export const buildCallFieldSchema = (t: Translator<"validation">) =>
+  z.object({
+    id: z.string().min(1).max(CALL_FIELD_ID_MAX_LENGTH),
+    label: z
+      .string()
+      .trim()
+      .min(1, t("callFieldLabelRequired"))
+      .max(CALL_FIELD_LABEL_MAX_LENGTH, t("maxLength", { max: CALL_FIELD_LABEL_MAX_LENGTH })),
+    type: z.enum(CALL_FIELD_TYPES),
+    required: z.boolean(),
+  });
 
-export const callFieldsSchema = z
-  .array(callFieldSchema)
-  .max(CALL_FIELDS_MAX_COUNT, `Максимум ${CALL_FIELDS_MAX_COUNT} полів`);
+export type CallField = z.infer<ReturnType<typeof buildCallFieldSchema>>;
+
+export const buildCallFieldsSchema = (t: Translator<"validation">) =>
+  z
+    .array(buildCallFieldSchema(t))
+    .max(CALL_FIELDS_MAX_COUNT, t("callFieldsMax", { max: CALL_FIELDS_MAX_COUNT }));
 
 export interface CallTypeConfig {
   instructions: string;

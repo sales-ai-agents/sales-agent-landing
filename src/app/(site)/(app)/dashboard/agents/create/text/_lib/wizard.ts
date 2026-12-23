@@ -1,8 +1,8 @@
 import type { DeepPartial } from "react-hook-form";
 
-import {
-  chatAgentContentSchema,
-  type ChatAgentContentFormData,
+import type {
+  ChatAgentContentFormData,
+  ChatAgentContentSchema,
 } from "../../../_lib/chat-agent-schema";
 
 export const TEXT_WIZARD_STEPS = ["connect", "instructions", "review"] as const;
@@ -19,6 +19,7 @@ export const getStepFields = (step: TextWizardStep): (keyof ChatAgentContentForm
   STEP_FIELDS[step];
 
 export const isStepValid = (
+  schema: ChatAgentContentSchema,
   step: TextWizardStep,
   values: DeepPartial<ChatAgentContentFormData>
 ): boolean => {
@@ -27,5 +28,5 @@ export const isStepValid = (
   const mask = Object.fromEntries(fields.map((field) => [field, true])) as Partial<
     Record<keyof ChatAgentContentFormData, true>
   >;
-  return chatAgentContentSchema.pick(mask).safeParse(values).success;
+  return schema.pick(mask).safeParse(values).success;
 };

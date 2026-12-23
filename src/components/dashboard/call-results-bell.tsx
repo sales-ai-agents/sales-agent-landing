@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 import { Bell } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger, buttonVariants } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useUnseenImportantCount } from "@dashboard/hooks";
 import { CallResultsFeed } from "./call-results-feed";
 
 export const CallResultsBell = () => {
+  const t = useTranslations("callResults.bell");
   const [isOpen, setIsOpen] = useState(false);
   const { data: unseenImportant = 0 } = useUnseenImportantCount();
   const label =
-    unseenImportant > 0
-      ? `Результати дзвінків, потребують дії: ${unseenImportant}`
-      : "Результати дзвінків";
+    unseenImportant > 0 ? t("labelWithPending", { count: unseenImportant }) : t("label");
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger

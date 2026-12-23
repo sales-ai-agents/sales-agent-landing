@@ -1,0 +1,150 @@
+{
+  "loading": "Loading numbers...",
+  "head": {
+    "word": "numbers",
+    "title": "Numbers",
+    "description": "The numbers your customers call and the agent calls from. An inbound call goes to the agent linked to the dialled number",
+    "connect": "Connect a number"
+  },
+  "callerIdBanner": {
+    "own": {
+      "text": "When the agent calls, your customers see {phone}"
+    },
+    "inboundOnly": {
+      "text": "Your number only works for inbound calls. To let customers see your number, get a number from us.",
+      "cta": "Get a number"
+    },
+    "notCalling": {
+      "text": "The agent isn't making calls yet",
+      "cta": "Get your own number"
+    }
+  },
+  "table": {
+    "columns": {
+      "display": "Caller ID",
+      "assignedAgent": "Assigned agent",
+      "direction": "Direction",
+      "active": "Active"
+    },
+    "source": {
+      "assigned": "Our number",
+      "forward": "Call forwarding",
+      "sip": "Your SIP"
+    },
+    "numberType": {
+      "assigned": "Calls4U number",
+      "sip": "Your PBX",
+      "forward": "Call forwarding from your number"
+    },
+    "direction": {
+      "inbound": "Inbound",
+      "outbound": "Outbound",
+      "both": "Both"
+    },
+    "status": {
+      "ready": "Working",
+      "verification_required": "Waiting for the first call",
+      "disabled": "Disabled"
+    },
+    "callerId": {
+      "visible": "Shown when the agent calls",
+      "inboundOnly": "Inbound only",
+      "inboundOnlyHint": "When the agent calls, people see the Calls4U number, not this one: carriers don't pass through a number that doesn't belong to Calls4U."
+    },
+    "dailyCap": "{count, plural, one {# call/day} other {# calls/day}}",
+    "agent": {
+      "placeholder": "Select an agent",
+      "label": "Agent on {phone}",
+      "createFirst": "First <link>create an agent</link> to assign it to this number.",
+      "missing": "Assign an agent"
+    },
+    "directionLabel": "Direction for {phone}",
+    "activeLabel": "Number {phone} active",
+    "yes": "Yes",
+    "no": "No",
+    "toasts": {
+      "agentUpdated": "Agent updated",
+      "directionUpdated": "Direction updated",
+      "enabled": "Number enabled",
+      "disabled": "Number disabled"
+    },
+    "summary": "Showing 1–{count} of {count, plural, one {# number} other {# numbers}}"
+  },
+  "schedule": {
+    "title": "Schedule for {phone}",
+    "description": "Hours, days and the daily limit apply to outbound calls from this number. Inbound calls are accepted 24/7.",
+    "customHours": "Custom hours",
+    "hourFrom": "From",
+    "hourTo": "To",
+    "accountHours": "Your account's general hours apply.",
+    "workingDays": "Working days",
+    "workingDaysLabel": "Working days for this number",
+    "noDaysHint": "If no days are selected, there are no day restrictions.",
+    "dailyCap": "Calls per day from this number",
+    "dailyCapHint": "0 means no custom limit.",
+    "saved": "Number schedule saved",
+    "errors": {
+      "dailyCapRequired": "Enter a number from 0",
+      "dailyCapInteger": "Enter a whole number",
+      "dailyCapMin": "Must be 0 or more",
+      "hoursOrder": "Start time must be before end time"
+    }
+  },
+  "deleteDialog": {
+    "trigger": "Remove number {phone}",
+    "title": "Remove number {phone}?",
+    "assignedDescription": "The number will go back to Calls4U. It will no longer accept calls, and callers will hear “number not in service”. You won't be able to get this exact number again.",
+    "connectedDescription": "Disconnect the number? Calls from your PBX or call forwarding will no longer reach the agent.",
+    "confirm": "Remove",
+    "success": "Number removed"
+  },
+  "tariff": {
+    "unlimited": "Your plan has no limit on your own numbers",
+    "included": "Your plan includes {numbers}",
+    "connectedCount": "Connected: {numbers}",
+    "connectedOf": "{used} of {limit} connected",
+    "connectedCanAdd": "{used} of {limit} connected. You can add {numbers} more",
+    "pool": "Calls4U numbers: {used} of {limit}",
+    "poolReached": "Your plan includes up to {limit} Calls4U numbers. Limit reached",
+    "extraPrice": "The next number costs {price}/month and is charged to your balance",
+    "extraPriceSeparate": "The next number is charged separately each month from your balance",
+    "balance": "Balance"
+  },
+  "connectMethods": {
+    "title": "How would you like to connect a number?",
+    "description": "Choose the option that suits your business",
+    "recommended": "Recommended",
+    "methods": {
+      "sip": {
+        "title": "I already have a PBX",
+        "description": "Connect your phone system (Binotel, Ringostat, Phonet, 3CX and others) via SIP.",
+        "cta": "Connect PBX",
+        "features": {
+          "compatibility": "Works with most PBXs",
+          "directions": "Inbound and outbound calls",
+          "requirement": "SIP access required"
+        }
+      },
+      "forward": {
+        "title": "Take calls on your number",
+        "description": "Set up call forwarding from your number to a Calls4U number.",
+        "cta": "Set up call forwarding",
+        "features": {
+          "inboundOnly": "Inbound calls only",
+          "routing": "Calls go to the agent you choose",
+          "anyCarrier": "Works with any carrier"
+        }
+      },
+      "buy": {
+        "title": "Get a Calls4U number",
+        "description": "A Calls4U number works straight away for inbound and outbound calls, and customers see that number.",
+        "cta": "Get a number",
+        "features": {
+          "instant": "Ready straight away",
+          "directions": "Inbound and outbound calls",
+          "callerId": "Customers see this exact number"
+        }
+      }
+    }
+  }
+}

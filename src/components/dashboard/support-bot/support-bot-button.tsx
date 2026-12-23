@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 import Image from "next/image";
 
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui";
 import { SupportBotChat } from "./support-bot-chat";
 
 export const SupportBotButton = () => {
+  const t = useTranslations("assistant.button");
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -31,7 +33,7 @@ export const SupportBotButton = () => {
         className="h-20 w-20 hover:bg-transparent"
         size="icon"
         variant="ghost"
-        aria-label={isOpen ? "Закрити чат підтримки" : "Відкрити чат підтримки"}
+        aria-label={isOpen ? t("close") : t("open")}
       >
         <motion.div
           className="pointer-events-none relative z-10 -mr-2 shrink-0"
@@ -40,7 +42,7 @@ export const SupportBotButton = () => {
         >
           <Image
             src="/image/support-agent.svg"
-            alt="AI-агент помічник-супорт"
+            alt={t("imageAlt")}
             width={80}
             height={80}
             className="h-20 w-20"

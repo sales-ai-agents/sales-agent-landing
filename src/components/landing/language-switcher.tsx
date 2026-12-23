@@ -1,55 +1,50 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import {
-  DEFAULT_LOCALE,
+  APP_LOCALES,
   LOCALE_LABEL,
-  UI_LOCALES,
+  LOCALE_META,
+  LOCALE_NATIVE_NAME,
+  LOCALES,
   type Locale,
-  type UiLocale,
 } from "@/lib/i18n/config";
+import { persistLocale } from "@/lib/i18n/locale-cookie";
+import { localizedPath } from "@/lib/i18n/paths";
+
+const LOCALE_SEGMENT = new RegExp(`^/(?:${LOCALES.join("|")})(?=/|$)`);
+
+const ROOT_PATH = "/";
+
+const stripLocalePrefix = (pathname: string): string =>
+  pathname.replace(LOCALE_SEGMENT, "") || ROOT_PATH;
 
 interface LanguageSwitcherProps {
   locale: Locale;
+  label: string;
 }
 
-const toUiLocale = (locale: Locale): UiLocale =>
-  (UI_LOCALES as readonly string[]).includes(locale) ? (locale as UiLocale) : DEFAULT_LOCALE;
-
-const buildPath = (pathname: string, from: Locale, to: UiLocale): string => {
-  const fromPrefix = from === DEFAULT_LOCALE ? "" : `/${from}`;
-  const stripped =
-    fromPrefix && pathname.startsWith(fromPrefix)
-      ? pathname.slice(fromPrefix.length) || "/"
-      : pathname;
-  if (to === DEFAULT_LOCALE) return stripped;
-  return `/${to}${stripped === "/" ? "" : stripped}`;
-};
-
-export function LanguageSwitcher({ locale }: LanguageSwitcherProps) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const active = toUiLocale(locale);
-
-  const handleSwitch = (target: UiLocale): void => {
-    if (target === active) return;
-    router.push(buildPath(pathname, locale, target));
-  };
+export function LanguageSwitcher({ locale, label }: LanguageSwitcherProps) {
+  const basePath = stripLocalePrefix(usePathname());
 
   return (
-    <div className="nav-lang" role="group" aria-label="Language">
-      {UI_LOCALES.map((loc) => (
-        <button
-          key={loc}
-          type="button"
-          lang={loc}
-          aria-current={loc === active ? "true" : undefined}
-          onClick={() => handleSwitch(loc)}
+    <nav className="nav-lang" aria-label={label}>
+      {APP_LOCALES.map((target) => (
+        <Link
+          key={target}
+          href={localizedPath(target, basePath)}
+          hrefLang={LOCALE_META[target].hreflang}
+          lang={target}
+          title={LOCALE_NATIVE_NAME[target]}
+          aria-current={target === locale ? "true" : undefined}
+          prefetch={false}
+          onClick={() => persistLocale(target)}
         >
-          {LOCALE_LABEL[loc]}
-        </button>
+          {LOCALE_LABEL[target]}
+        </Link>
       ))}
-    </div>
+    </nav>
   );
 }

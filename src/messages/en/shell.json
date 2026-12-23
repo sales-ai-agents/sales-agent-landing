@@ -1,0 +1,62 @@
+{
+  "sidebar": {
+    "sectionsLabel": "Dashboard sections",
+    "accountLabel": "Account",
+    "plan": {
+      "caption": "Plan",
+      "trialDaysLeft": "{count, plural, one {# day} other {# days}} free",
+      "trialEnded": "Free trial ended",
+      "trial": "Free trial",
+      "choose": "Choose a plan",
+      "change": "Change plan"
+    }
+  },
+  "nav": {
+    "overview": "Overview",
+    "agents": "Agents",
+    "contacts": "Contacts",
+    "callLogs": "Calls",
+    "numbers": "Numbers",
+    "balance": "Balance",
+    "billing": "Plans & billing",
+    "integrations": "Integrations",
+    "settings": "Settings"
+  },
+  "header": {
+    "newAgent": "New agent"
+  },
+  "userMenu": {
+    "trigger": "User menu",
+    "fallbackName": "User",
+    "links": {
+      "profile": "Profile",
+      "billing": "Plans & billing",
+      "balance": "Balance"
+    },
+    "logout": "Sign out"
+  },
+  "alerts": {
+    "label": "Notifications",
+    "labelUnread": "Notifications: {count} unread",
+    "tabsLabel": "Notification type",
+    "tabs": {
+      "alerts": "System",
+      "results": "Call results"
+    },
+    "markAllRead": "Mark all as read",
+    "loading": "Loading...",
+    "loadFailed": "Couldn't load notifications.",
+    "empty": "No notifications",
+    "unread": "Unread"
+  },
+  "pagination": {
+    "summary": "Showing {start}–{end} of {total} {items}",
+    "defaultItems": "records",
+    "empty": "No results",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "confirmDialog": {
+    "pending": "Please wait..."
+  }
+}

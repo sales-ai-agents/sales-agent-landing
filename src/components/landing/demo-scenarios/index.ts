@@ -4,7 +4,11 @@ import { DELIVERY_RIVNE_SCENARIO } from "@/components/landing/demo-scenarios/del
 import { LOGISTICS_SCENARIO } from "@/components/landing/demo-scenarios/logistics";
 import type { DemoScenario } from "@/components/landing/demo-scenarios/types";
 
-export type { DemoLine, DemoScenario } from "@/components/landing/demo-scenarios/types";
+export type {
+  DemoLine,
+  DemoLineText,
+  DemoScenario,
+} from "@/components/landing/demo-scenarios/types";
 
 export const DEMO_SCENARIOS: readonly DemoScenario[] = [
   LOGISTICS_SCENARIO,

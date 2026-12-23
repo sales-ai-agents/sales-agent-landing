@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button, Card } from "@/components/ui";
 import type { AvailableIntegration } from "@dashboard/types";
 import { IntegrationLogo } from "./integration-logo";
@@ -9,6 +11,8 @@ interface GenericIntegrationCardProps {
 }
 
 export const GenericIntegrationCard = ({ integration }: GenericIntegrationCardProps) => {
+  const t = useTranslations("integrations.shared");
+  const tStatus = useTranslations("common.status");
   const isError = integration.status === "error" || Boolean(integration.error);
 
   return (
@@ -21,7 +25,7 @@ export const GenericIntegrationCard = ({ integration }: GenericIntegrationCardPr
             <>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="bg-destructive h-1.5 w-1.5 rounded-full" />
-                <span className="text-destructive text-xs font-medium">Помилка</span>
+                <span className="text-destructive text-xs font-medium">{tStatus("error")}</span>
               </div>
               {integration.error && (
                 <p className="text-muted-foreground mt-1 text-xs">{integration.error}</p>
@@ -32,7 +36,7 @@ export const GenericIntegrationCard = ({ integration }: GenericIntegrationCardPr
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="bg-success h-1.5 w-1.5 rounded-full" />
                 <span className="text-muted-foreground text-xs">
-                  {integration.account_email ? "Підключено як" : "Підключено"}
+                  {integration.account_email ? t("connectedAs") : tStatus("connected")}
                 </span>
               </div>
               {integration.account_email && (
@@ -42,7 +46,7 @@ export const GenericIntegrationCard = ({ integration }: GenericIntegrationCardPr
           ) : (
             <div className="mt-1 flex items-center gap-1.5">
               <span className="bg-muted-foreground h-1.5 w-1.5 rounded-full" />
-              <span className="text-muted-foreground text-xs">Незабаром</span>
+              <span className="text-muted-foreground text-xs">{tStatus("comingSoon")}</span>
             </div>
           )}
         </div>
@@ -51,11 +55,11 @@ export const GenericIntegrationCard = ({ integration }: GenericIntegrationCardPr
       <div className="mt-4 flex justify-end">
         {integration.connected ? (
           <Button variant="outline" size="sm" disabled>
-            Підключено
+            {tStatus("connected")}
           </Button>
         ) : (
           <Button variant="outline" size="sm" disabled>
-            Незабаром
+            {tStatus("comingSoon")}
           </Button>
         )}
       </div>

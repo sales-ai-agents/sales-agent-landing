@@ -1,17 +1,24 @@
 import Link from "next/link";
 
+import { LegalFooter } from "@/components/legal/legal-footer";
 import { LegalHeader } from "@/components/legal/legal-header";
+import { localizeLegalHref, resolveLegalDocument } from "@/content/legal/locale";
 import type { LegalBlock, LegalDocument, LegalInline } from "@/content/legal/types";
+import { LOCALE_META, type Locale } from "@/lib/i18n/config";
 
 const isInternalHref = (href: string): boolean => href.startsWith("/");
 
-const renderInline = (content: readonly LegalInline[]) =>
+const renderInline = (content: readonly LegalInline[], locale: Locale) =>
   content.map((part, index) => {
     if (typeof part === "string") return part;
 
     if (isInternalHref(part.href)) {
       return (
-        <Link key={index} href={part.href} className="text-primary hover:underline">
+        <Link
+          key={index}
+          href={localizeLegalHref(locale, part.href)}
+          className="text-primary hover:underline"
+        >
           {part.label}
         </Link>
       );
@@ -24,18 +31,18 @@ const renderInline = (content: readonly LegalInline[]) =>
     );
   });
 
-const renderBlock = (block: LegalBlock, index: number) => {
+const renderBlock = (block: LegalBlock, index: number, locale: Locale) => {
   switch (block.type) {
     case "paragraph":
       return (
         <p key={index} className="text-muted-foreground leading-relaxed">
-          {renderInline(block.content)}
+          {renderInline(block.content, locale)}
         </p>
       );
     case "list": {
       const className = "text-muted-foreground ml-5 flex flex-col gap-2 leading-relaxed";
       const items = block.items.map((item, itemIndex) => (
-        <li key={itemIndex}>{renderInline(item)}</li>
+        <li key={itemIndex}>{renderInline(item, locale)}</li>
       ));
 
       return block.ordered ? (
@@ -94,51 +101,49 @@ const renderBlock = (block: LegalBlock, index: number) => {
   }
 };
 
-const BACK_LABEL: Record<string, string> = {
-  en: "Back",
-};
-
-const resolveLocale = (doc: LegalDocument, locale: string | undefined): LegalDocument => {
-  if (!locale || !doc.translations?.[locale]) return doc;
-  return { slug: doc.slug, ...doc.translations[locale], translations: doc.translations };
-};
-
 interface LegalDocumentViewProps {
   document: LegalDocument;
-  locale?: string;
+  locale: Locale;
 }
 
 export function LegalDocumentView({ document, locale }: LegalDocumentViewProps) {
-  const resolved = resolveLocale(document, locale);
-  const backLabel = (locale && BACK_LABEL[locale]) ?? "Назад";
+  const resolved = resolveLegalDocument(document, locale);
 
   return (
     <>
-      <LegalHeader backLabel={backLabel} />
-      <article className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-20">
-        <header className="mb-10">
-          <h1 className="font-display text-3xl font-bold sm:text-4xl">{resolved.title}</h1>
-          {resolved.updatedNote && (
-            <p className="text-muted-foreground mt-3 text-sm">{resolved.updatedNote}</p>
-          )}
-          {resolved.intro && (
-            <p className="text-muted-foreground mt-6 leading-relaxed">
-              {renderInline(resolved.intro)}
-            </p>
-          )}
-        </header>
+      <LegalHeader locale={locale} />
+      <main className="flex-1">
+        <article
+          lang={LOCALE_META[locale].hreflang}
+          className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-20"
+        >
+          <header className="mb-10">
+            <h1 className="font-display text-3xl font-bold sm:text-4xl">{resolved.title}</h1>
+            {resolved.updatedNote && (
+              <p className="text-muted-foreground mt-3 text-sm">{resolved.updatedNote}</p>
+            )}
+            {resolved.intro && (
+              <p className="text-muted-foreground mt-6 leading-relaxed">
+                {renderInline(resolved.intro, locale)}
+              </p>
+            )}
+          </header>
 
-        <div className="flex flex-col gap-10">
-          {resolved.sections.map((sectionItem, sectionIndex) => (
-            <section key={sectionIndex} className="flex flex-col gap-4">
-              {sectionItem.heading && (
-                <h2 className="text-foreground text-xl font-semibold">{sectionItem.heading}</h2>
-              )}
-              {sectionItem.blocks.map(renderBlock)}
-            </section>
-          ))}
-        </div>
-      </article>
+          <div className="flex flex-col gap-10">
+            {resolved.sections.map((sectionItem, sectionIndex) => (
+              <section key={sectionIndex} className="flex flex-col gap-4">
+                {sectionItem.heading && (
+                  <h2 className="text-foreground text-xl font-semibold">{sectionItem.heading}</h2>
+                )}
+                {sectionItem.blocks.map((block, blockIndex) =>
+                  renderBlock(block, blockIndex, locale)
+                )}
+              </section>
+            ))}
+          </div>
+        </article>
+      </main>
+      <LegalFooter locale={locale} />
     </>
   );
 }

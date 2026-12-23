@@ -56,7 +56,7 @@ async function handler(req: NextRequest) {
       {
         ok: false,
         error: "gateway_error",
-        message: "Не вдалося з'єднатися з сервером. Спробуйте ще раз.",
+        message: "The upstream API is unreachable.",
       },
       { status: 502 }
     );

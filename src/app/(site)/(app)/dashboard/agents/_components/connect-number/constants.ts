@@ -3,11 +3,7 @@ export const UA_COUNTRY_CODE = "+380";
 
 export type ConnectMethod = "sip" | "forward" | "buy";
 
-export const OPERATOR_FORWARD_HINTS: string[] = [
-  "Binotel: Налаштування → Переадресація → додати зовнішній номер.",
-  "Ringostat: Схема обробки дзвінків → переадресація на зовнішній номер.",
-  "Kyivstar/Vodafone/lifecell: наберіть **21*номер# для безумовної переадресації.",
-];
+export const OPERATOR_FORWARD_HINTS = ["binotel", "ringostat", "mobile"] as const;
 
 export const SIP_ACTIVATION_DELAY_SECONDS = 60;
 

@@ -1,0 +1,48 @@
+{
+  "features": {
+    "agentMinutes": "{minutes} хвилин AI-агента",
+    "callMinutes": "{minutes} хв розмов",
+    "agents": {
+      "unlimited": "Необмежено ШІ-агентів",
+      "count": "{count, plural, one {# ШІ-агент} few {# ШІ-агенти} many {# ШІ-агентів} other {# ШІ-агента}}",
+      "upTo": "До {count} ШІ-агентів"
+    },
+    "balanceRefill": "Рахунок поповнюється до {amount} при кожній оплаті",
+    "callLog": "Журнал дзвінків",
+    "callResults": "Перегляд результатів розмов",
+    "basicScript": "Базове налаштування сценарію",
+    "allIntegrations": "Усі доступні інтеграції",
+    "prioritySupport": "Пріоритетна підтримка"
+  },
+  "numbers": {
+    "unlimited": "Необмежено номерів",
+    "withPool": "{total}, з них {pool} від Calls4U"
+  },
+  "capabilities": {
+    "integrations": {
+      "limited": "Обмежені",
+      "all": "Усі доступні"
+    },
+    "support": {
+      "basic": "Базова",
+      "priority": "Пріоритетна"
+    }
+  },
+  "comparison": {
+    "labels": {
+      "minutes": "Хвилин розмов",
+      "agents": "ШІ-агенти",
+      "phoneNumbers": "Телефонні номери",
+      "callLog": "Журнал дзвінків",
+      "csvCampaigns": "CSV-кампанії",
+      "webhooks": "Webhooks",
+      "integrations": "Інтеграції",
+      "support": "Пріоритетна підтримка",
+      "businessProcess": "Підключення до бізнес-процесів"
+    },
+    "agents": {
+      "unlimited": "Необмежено",
+      "upTo": "До {count}"
+    }
+  }
+}

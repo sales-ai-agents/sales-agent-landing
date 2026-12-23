@@ -1,51 +1,61 @@
-import { formatNumber } from "@/lib/utils";
 import type { BillingPlan } from "@dashboard/types";
 
 import { formatPlanNumbers } from "./plan-numbers";
+import type { PlanText } from "./plan-text";
 
 type Feature = string | null;
 
-const formatMinutesFeature = (plan: BillingPlan): string =>
-  `${formatNumber(plan.minutes)} хвилин AI-агента`;
+type AgentsLimit = "exact" | "upTo";
 
-const formatAgentsFeature = (plan: BillingPlan, singular: string): string =>
-  plan.agents === 0 ? "Необмежено ШІ-агентів" : singular;
+const formatMinutesFeature = (plan: BillingPlan, { t, format }: PlanText): string =>
+  t("features.agentMinutes", { minutes: format.number(plan.minutes) });
 
-const formatPlanBalance = ({ balance_usd }: BillingPlan): Feature =>
-  balance_usd ? `Рахунок поповнюється до $${balance_usd} при кожній оплаті` : null;
+const formatAgentsFeature = (
+  plan: BillingPlan,
+  { t, format }: PlanText,
+  limit: AgentsLimit
+): string => {
+  if (plan.agents === 0) return t("features.agents.unlimited");
+  if (limit === "exact") return t("features.agents.count", { count: plan.agents });
+  return t("features.agents.upTo", { count: format.number(plan.agents) });
+};
 
-const buildFeatures = (plan: BillingPlan): Feature[] => {
-  const numbers = formatPlanNumbers(plan);
-  const balance = formatPlanBalance(plan);
+const formatPlanBalance = ({ balance_usd }: BillingPlan, { t, format }: PlanText): Feature =>
+  balance_usd ? t("features.balanceRefill", { amount: `$${format.number(balance_usd)}` }) : null;
+
+const buildFeatures = (plan: BillingPlan, text: PlanText): Feature[] => {
+  const { t, format } = text;
+  const numbers = formatPlanNumbers(plan, text);
+  const balance = formatPlanBalance(plan, text);
 
   switch (plan.key) {
     case "start":
       return [
-        formatMinutesFeature(plan),
-        formatAgentsFeature(plan, `${plan.agents} ШІ-агент`),
+        formatMinutesFeature(plan, text),
+        formatAgentsFeature(plan, text, "exact"),
         numbers,
         balance,
-        "Журнал дзвінків",
-        "Перегляд результатів розмов",
-        "Базове налаштування сценарію",
+        t("features.callLog"),
+        t("features.callResults"),
+        t("features.basicScript"),
       ];
     case "pro":
       return [
-        formatMinutesFeature(plan),
-        formatAgentsFeature(plan, `До ${plan.agents} ШІ-агентів`),
+        formatMinutesFeature(plan, text),
+        formatAgentsFeature(plan, text, "upTo"),
         numbers,
         balance,
-        "Усі доступні інтеграції",
-        "Пріоритетна підтримка",
+        t("features.allIntegrations"),
+        t("features.prioritySupport"),
       ];
     default:
       return [
-        `${formatNumber(plan.minutes)} хв розмов`,
-        formatAgentsFeature(plan, `До ${plan.agents} ШІ-агентів`),
+        t("features.callMinutes", { minutes: format.number(plan.minutes) }),
+        formatAgentsFeature(plan, text, "upTo"),
         numbers,
       ];
   }
 };
 
-export const getPlanFeatures = (plan: BillingPlan): string[] =>
-  buildFeatures(plan).filter((feature): feature is string => feature !== null);
+export const getPlanFeatures = (plan: BillingPlan, text: PlanText): string[] =>
+  buildFeatures(plan, text).filter((feature): feature is string => feature !== null);

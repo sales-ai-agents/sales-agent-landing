@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, Search, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { TagBadge } from "@/components/dashboard";
 import {
   Badge,
@@ -13,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui";
-import { formatDateShort } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
 import type { Contact } from "@dashboard/types";
 import { formatConsentLabel, formatLastCallResult } from "../_lib/utils";
 
@@ -36,18 +37,21 @@ const matchesSearch = (contact: Contact, search: string): boolean => {
   return normalize(contact.name).includes(query) || normalize(contact.phone).includes(query);
 };
 
-const EmptyRow = () => (
-  <TableRow>
-    <TableCell colSpan={COLUMN_COUNT}>
-      <div className="text-muted-foreground flex flex-col items-center gap-2 py-10">
-        <span className="bg-muted grid size-12 place-items-center rounded-full">
-          <Search className="size-5" aria-hidden="true" />
-        </span>
-        <b className="text-foreground">Нічого не знайдено</b>
-      </div>
-    </TableCell>
-  </TableRow>
-);
+const EmptyRow = () => {
+  const t = useTranslations("contacts.table");
+  return (
+    <TableRow>
+      <TableCell colSpan={COLUMN_COUNT}>
+        <div className="text-muted-foreground flex flex-col items-center gap-2 py-10">
+          <span className="bg-muted grid size-12 place-items-center rounded-full">
+            <Search className="size-5" aria-hidden="true" />
+          </span>
+          <b className="text-foreground">{t("empty")}</b>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+};
 
 interface ContactRowProps {
   contact: Contact;
@@ -61,15 +65,17 @@ const ConsentCell = ({
   contact,
   onToggleConsent,
 }: Pick<ContactRowProps, "contact" | "onToggleConsent">) => {
+  const t = useTranslations("contacts.consent");
+  const format = useFormatters();
   if (contact.consent === "") return <span className="text-muted-foreground">—</span>;
-  const consent = formatConsentLabel(contact.consent);
+  const consent = formatConsentLabel(contact.consent, t);
   return (
     <div className="flex flex-col items-start gap-1">
       <button
         type="button"
         className="cursor-pointer rounded-full"
         onClick={() => onToggleConsent(contact.id, contact.consent)}
-        aria-label="Змінити згоду на дзвінки"
+        aria-label={t("toggle")}
       >
         <Badge variant={contact.consent === "granted" ? "success" : "warning"} dot>
           {consent.label}
@@ -77,7 +83,7 @@ const ConsentCell = ({
       </button>
       {contact.consent_at && (
         <span className="text-muted-foreground text-xs">
-          {formatDateShort(contact.consent_at)}
+          {format.dateShort(contact.consent_at)}
           {contact.consent_source ? ` · ${contact.consent_source}` : ""}
         </span>
       )}
@@ -86,11 +92,16 @@ const ConsentCell = ({
 };
 
 const LastActionCell = ({ contact }: { contact: Contact }) => {
+  const t = useTranslations("contacts.lastCallResult");
+  const tOutcomes = useTranslations("callResults.outcomes");
+  const format = useFormatters();
   if (!contact.last_call_at) return <span className="text-muted-foreground">—</span>;
   return (
     <div className="flex flex-col">
-      <b>{formatLastCallResult(contact.last_call_result) || "—"}</b>
-      <span className="text-muted-foreground text-xs">{formatDateShort(contact.last_call_at)}</span>
+      <b>{formatLastCallResult(contact.last_call_result, t, tOutcomes) || "—"}</b>
+      <span className="text-muted-foreground text-xs">
+        {format.dateShort(contact.last_call_at)}
+      </span>
     </div>
   );
 };
@@ -101,67 +112,72 @@ const ContactRow = ({
   onEditTags,
   onToggleDoNotCall,
   onToggleConsent,
-}: ContactRowProps) => (
-  <TableRow>
-    <TableCell className="font-medium">{contact.name || "—"}</TableCell>
-    <TableCell className="tabular-nums">{contact.phone}</TableCell>
-    <TableCell>
-      <div className="flex flex-wrap items-center gap-1">
-        {(contact.tags ?? []).map((tag) => (
-          <TagBadge key={tag} tag={tag} />
-        ))}
+}: ContactRowProps) => {
+  const t = useTranslations("contacts");
+  return (
+    <TableRow>
+      <TableCell className="font-medium">{contact.name || "—"}</TableCell>
+      <TableCell className="tabular-nums">{contact.phone}</TableCell>
+      <TableCell>
+        <div className="flex flex-wrap items-center gap-1">
+          {(contact.tags ?? []).map((tag) => (
+            <TagBadge key={tag} tag={tag} />
+          ))}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            onClick={() => onEditTags(contact)}
+            aria-label={t("actions.editTags")}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+        </div>
+      </TableCell>
+      <TableCell>
+        <ConsentCell contact={contact} onToggleConsent={onToggleConsent} />
+      </TableCell>
+      <TableCell>
+        <LastActionCell contact={contact} />
+      </TableCell>
+      <TableCell>
+        <Switch
+          checked={contact.do_not_call}
+          onCheckedChange={() => onToggleDoNotCall(contact.id, contact.do_not_call)}
+          aria-label={t("table.doNotCallLabel", { name: contact.name || contact.phone })}
+        />
+      </TableCell>
+      <TableCell>
         <Button
           type="button"
-          variant="ghost"
+          variant="destructive"
           size="icon-xs"
-          onClick={() => onEditTags(contact)}
-          aria-label="Редагувати теги"
+          onClick={() => onDelete(contact.id)}
+          aria-label={t("actions.deleteContact")}
         >
-          <Pencil aria-hidden="true" />
+          <Trash2 aria-hidden="true" />
         </Button>
-      </div>
-    </TableCell>
-    <TableCell>
-      <ConsentCell contact={contact} onToggleConsent={onToggleConsent} />
-    </TableCell>
-    <TableCell>
-      <LastActionCell contact={contact} />
-    </TableCell>
-    <TableCell>
-      <Switch
-        checked={contact.do_not_call}
-        onCheckedChange={() => onToggleDoNotCall(contact.id, contact.do_not_call)}
-        aria-label={`Не дзвонити ${contact.name || contact.phone}`}
-      />
-    </TableCell>
-    <TableCell>
-      <Button
-        type="button"
-        variant="destructive"
-        size="icon-xs"
-        onClick={() => onDelete(contact.id)}
-        aria-label="Видалити контакт"
-      >
-        <Trash2 aria-hidden="true" />
-      </Button>
-    </TableCell>
-  </TableRow>
-);
+      </TableCell>
+    </TableRow>
+  );
+};
 
 export const Table = ({ data, search, ...handlers }: TableProps) => {
+  const t = useTranslations("contacts");
+  const tFields = useTranslations("common.fields");
   const rows = data.filter((contact) => matchesSearch(contact, search));
   return (
     <UiTable>
       <TableHeader>
         <TableRow>
-          <TableHead>Ім&apos;я</TableHead>
-          <TableHead>Телефон</TableHead>
-          <TableHead>Теги</TableHead>
-          <TableHead>Згода</TableHead>
-          <TableHead>Остання дія</TableHead>
-          <TableHead>Не дзвонити</TableHead>
+          <TableHead>{tFields("name")}</TableHead>
+          <TableHead>{tFields("phone")}</TableHead>
+          <TableHead>{tFields("tags")}</TableHead>
+          <TableHead>{t("consent.column")}</TableHead>
+          <TableHead>{t("table.columns.lastAction")}</TableHead>
+          <TableHead>{t("table.columns.doNotCall")}</TableHead>
           <TableHead>
-            <span className="sr-only">Дії</span>
+            <span className="sr-only">{tFields("actions")}</span>
           </TableHead>
         </TableRow>
       </TableHeader>

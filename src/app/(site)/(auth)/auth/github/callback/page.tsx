@@ -2,16 +2,17 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { useSocialLogin } from "@/lib/hooks";
-import { ApiError } from "@/lib/api-client";
-import { resolveErrorMessage, AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
+import { useApiErrorToast, useSocialLogin } from "@/lib/hooks";
 import { GITHUB_STATE_KEY } from "@/components/auth/social-login-buttons";
 
 function GitHubCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("auth");
+  const showApiError = useApiErrorToast();
   const socialLogin = useSocialLogin();
   const processedRef = useRef(false);
 
@@ -24,7 +25,7 @@ function GitHubCallbackContent() {
 
     if (error) {
       processedRef.current = true;
-      toast.error("Авторизацію через GitHub скасовано.");
+      toast.error(t("githubCallback.cancelled"));
       router.replace("/sign-in");
       return;
     }
@@ -34,14 +35,14 @@ function GitHubCallbackContent() {
 
     if (!state || state !== savedState) {
       processedRef.current = true;
-      toast.error("Помилка безпеки: невідповідність параметра state.");
+      toast.error(t("oauth.stateMismatch"));
       router.replace("/sign-in");
       return;
     }
 
     if (!code) {
       processedRef.current = true;
-      toast.error("Не вдалося отримати код авторизації.");
+      toast.error(t("oauth.codeMissing"));
       router.replace("/sign-in");
       return;
     }
@@ -52,39 +53,36 @@ function GitHubCallbackContent() {
       { provider: "github", code },
       {
         onSuccess: () => {
-          toast.success("Вхід виконано успішно");
+          toast.success(t("shared.signInSuccess"));
           router.replace("/dashboard");
         },
         onError: (err) => {
-          if (err instanceof ApiError) {
-            toast.error(resolveErrorMessage(err.code, AUTH_ERROR_MESSAGES));
-          } else {
-            toast.error("Щось пішло не так.");
-          }
+          showApiError(err, "auth");
           router.replace("/sign-in");
         },
       }
     );
-  }, [searchParams, socialLogin, router]);
+  }, [searchParams, socialLogin, router, t, showApiError]);
 
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
         <div className="border-primary mx-auto h-8 w-8 animate-spin rounded-full border-4 border-t-transparent" />
-        <p className="text-muted-foreground mt-4 text-sm">Завершуємо авторизацію...</p>
+        <p className="text-muted-foreground mt-4 text-sm">{t("githubCallback.finishing")}</p>
       </div>
     </div>
   );
 }
 
 export default function GitHubCallbackPage() {
+  const tCommon = useTranslations("common");
   return (
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center">
           <div className="text-center">
             <div className="border-primary mx-auto h-8 w-8 animate-spin rounded-full border-4 border-t-transparent" />
-            <p className="text-muted-foreground mt-4 text-sm">Завантаження...</p>
+            <p className="text-muted-foreground mt-4 text-sm">{tCommon("status.loading")}</p>
           </div>
         </div>
       }

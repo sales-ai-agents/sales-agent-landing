@@ -1,0 +1,56 @@
+{
+  "outcomes": {
+    "none": "None",
+    "meeting": "Meeting",
+    "refusal": "Refused",
+    "neutral": "Neutral",
+    "noAnswer": "No answer",
+    "noTime": "No time",
+    "notInterested": "Not interested",
+    "hungUp": "Hung up",
+    "callback": "Call back",
+    "poorAudio": "Poor audio",
+    "personNotReached": "Didn't reach a person",
+    "notConnected": "Didn't connect"
+  },
+  "types": {
+    "booking": "Booking",
+    "payment": "Payment",
+    "callback": "Call back",
+    "request": "Request",
+    "refusal": "Refused",
+    "doNotCall": "Do not call",
+    "needsAttention": "Needs attention",
+    "notReached": "No answer"
+  },
+  "actionRequired": "Action needed",
+  "inProgress": "Call in progress...",
+  "unseen": "Not viewed",
+  "bell": {
+    "label": "Call results",
+    "labelWithPending": "Call results, needing action: {count}"
+  },
+  "feed": {
+    "title": "Call results",
+    "markAllRead": "Mark all as read",
+    "filterLabel": "Filter results",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread · {count}"
+    },
+    "loadFailed": "Couldn't load results.",
+    "emptyUnread": "No unread results",
+    "empty": "No results yet",
+    "loadingMore": "Loading...",
+    "showMore": "Show more"
+  },
+  "audioPlayer": {
+    "title": "Call recording",
+    "unavailable": "Recording unavailable",
+    "play": "Play",
+    "pause": "Pause",
+    "progress": "Playback progress",
+    "mute": "Mute",
+    "unmute": "Unmute"
+  }
+}

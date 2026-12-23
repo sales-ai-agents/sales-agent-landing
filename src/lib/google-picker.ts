@@ -1,3 +1,15 @@
+import { CodedError } from "@/lib/coded-error";
+
+export type GooglePickerErrorCode =
+  | "not_configured"
+  | "script_failed"
+  | "api_unavailable"
+  | "identity_unavailable"
+  | "authorization_cancelled"
+  | "picker_unavailable";
+
+export class GooglePickerError extends CodedError<GooglePickerErrorCode> {}
+
 const GSI_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 const GAPI_SCRIPT_SRC = "https://apis.google.com/js/api.js";
 const DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file";
@@ -44,7 +56,7 @@ const loadScript = (src: string): Promise<void> => {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error(`Не вдалося завантажити ${src}`));
+    script.onerror = () => reject(new GooglePickerError("script_failed"));
     document.head.appendChild(script);
   });
 
@@ -57,7 +69,7 @@ const loadPickerApi = async (): Promise<void> => {
 
   await new Promise<void>((resolve, reject) => {
     if (!window.gapi) {
-      reject(new Error("Google API недоступний"));
+      reject(new GooglePickerError("api_unavailable"));
       return;
     }
     window.gapi.load("picker", () => resolve());
@@ -67,7 +79,7 @@ const loadPickerApi = async (): Promise<void> => {
 const requestAccessToken = (config: GooglePickerConfig): Promise<string> => {
   return new Promise<string>((resolve, reject) => {
     if (!window.google) {
-      reject(new Error("Google Identity Services недоступний"));
+      reject(new GooglePickerError("identity_unavailable"));
       return;
     }
 
@@ -76,7 +88,7 @@ const requestAccessToken = (config: GooglePickerConfig): Promise<string> => {
       scope: DRIVE_FILE_SCOPE,
       callback: (response) => {
         if (response.error || !response.access_token) {
-          reject(new Error(response.error_description ?? "Авторизацію скасовано"));
+          reject(new GooglePickerError("authorization_cancelled"));
           return;
         }
         resolve(response.access_token);
@@ -94,7 +106,7 @@ const showPicker = (
   return new Promise<PickedSpreadsheet | null>((resolve, reject) => {
     const picker = window.google?.picker;
     if (!picker) {
-      reject(new Error("Google Picker недоступний"));
+      reject(new GooglePickerError("picker_unavailable"));
       return;
     }
 
@@ -124,7 +136,7 @@ const showPicker = (
 export const openSpreadsheetPicker = async (): Promise<PickedSpreadsheet | null> => {
   const config = readPickerConfig();
   if (!config) {
-    throw new Error("Google Picker не налаштовано. Зверніться до підтримки.");
+    throw new GooglePickerError("not_configured");
   }
 
   await Promise.all([loadScript(GSI_SCRIPT_SRC), loadPickerApi()]);

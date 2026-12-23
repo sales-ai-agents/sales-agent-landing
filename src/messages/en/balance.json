@@ -1,0 +1,87 @@
+{
+  "page": {
+    "loading": "Loading balance...",
+    "headWord": "balance",
+    "title": "Balance",
+    "description": "Your balance in dollars for minutes and numbers, plus your plan minutes",
+    "topUp": "Top up balance",
+    "spendTitle": "What you can spend your balance on"
+  },
+  "planBonus": {
+    "title": "Plan bonus",
+    "plansLink": "Plans →",
+    "refillTo": "Every time you pay for your plan, your balance is topped up to {amount}. The bonus isn't added to what you already have: your balance is only topped up to this amount if it's lower.",
+    "hintWithAmounts": "Paid plans top up your balance to {amounts} with every payment.",
+    "hint": "Paid plans top up your balance with every payment."
+  },
+  "hero": {
+    "title": "Balance",
+    "badge": "For minutes and numbers",
+    "extraMinutes": "Covers on top of your plan",
+    "extraNumbers": "Or numbers",
+    "topUp": "Top up",
+    "history": "Transaction history"
+  },
+  "planMinutes": {
+    "title": "Plan minutes",
+    "whenOut": "When they run out",
+    "overagePrice": "{price} / min from balance",
+    "runway": "Will last another"
+  },
+  "ledger": {
+    "title": "Transaction history",
+    "filterLabel": "Transaction type",
+    "filters": {
+      "all": "All",
+      "income": "Top-ups",
+      "expense": "Charges"
+    },
+    "kinds": {
+      "plan_refill": "Plan bonus to balance",
+      "topup": "Balance top-up",
+      "minutes": "Extra minutes",
+      "number": "Extra number",
+      "admin": "Adjustment"
+    },
+    "emptyTitle": "No transactions yet",
+    "emptyDescription": "Balance top-ups, extra minutes and number purchases will appear here"
+  },
+  "lowBalance": {
+    "label": "Notify me when my balance is below",
+    "selectLabel": "Low balance alert threshold",
+    "saved": "Alert threshold updated"
+  },
+  "spend": {
+    "minutes": {
+      "title": "Extra minutes",
+      "description": "When your plan minutes run out, agents keep calling. Each minute is charged to your balance automatically, so there's nothing to buy",
+      "priceNote": "per minute"
+    },
+    "number": {
+      "title": "Extra number",
+      "description": "Each extra number is charged to your balance every 30 days. If there isn't enough to renew it, the number pauses and starts working again once you top up",
+      "priceNote": "per 30 days"
+    },
+    "numbersLink": "Numbers and connections",
+    "goToNumbers": "Go to numbers"
+  },
+  "topUp": {
+    "title": "Top up balance",
+    "description": "Your balance is spent on extra minutes and numbers beyond your plan",
+    "currentBalance": "Current balance",
+    "presetsLabel": "Choose an amount",
+    "customLabel": "Custom amount, $",
+    "customPlaceholder": "From {min} to {max}",
+    "customError": "Enter an amount from {min} to {max}, for example 25 or 25.50",
+    "afterTopUp": "After top-up",
+    "paymentNote": "Card payment via WayForPay. Funds are credited instantly",
+    "payAmount": "Top up {amount}",
+    "goToPayment": "Continue to payment"
+  },
+  "pill": {
+    "linkLabel": "Balance and minutes",
+    "linkTitle": "Plan minutes",
+    "topUpLabel": "Top up balance",
+    "topUp": "Top up"
+  }
+}

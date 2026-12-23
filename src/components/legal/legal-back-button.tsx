@@ -3,13 +3,12 @@
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-const FALLBACK_PATH = "/";
-
 interface LegalBackButtonProps {
   label: string;
+  fallbackHref: string;
 }
 
-export function LegalBackButton({ label }: LegalBackButtonProps) {
+export function LegalBackButton({ label, fallbackHref }: LegalBackButtonProps) {
   const router = useRouter();
 
   const handleBack = (): void => {
@@ -17,7 +16,7 @@ export function LegalBackButton({ label }: LegalBackButtonProps) {
       router.back();
       return;
     }
-    router.push(FALLBACK_PATH);
+    router.push(fallbackHref);
   };
 
   return (

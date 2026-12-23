@@ -34,6 +34,7 @@ export const UK_CLIENT: ClientCopy = {
   },
   nav: {
     menuLabel: "Головне меню",
+    languageLabel: "Мова сайту",
     links: {
       demo: "Демо",
       scenarios: "Сценарії",

@@ -1,0 +1,95 @@
+{
+  "page": {
+    "word": "contacts",
+    "title": "Contacts",
+    "description": "Manage the contact list your AI agent calls",
+    "loading": "Loading contacts...",
+    "importContacts": "Import contacts",
+    "exportCsv": "Export CSV",
+    "searchLabel": "Search contacts",
+    "searchPlaceholder": "Search contacts by name or phone...",
+    "shownCount": "Showing {shown} of {count, plural, one {# contact} other {# contacts}}",
+    "empty": {
+      "title": "No contacts yet",
+      "description": "Add your first contact"
+    },
+    "baseFilter": {
+      "label": "Contact list",
+      "all": "All lists"
+    }
+  },
+  "actions": {
+    "addContact": "Add contact",
+    "createTag": "Create tag",
+    "editTags": "Edit tags",
+    "deleteContact": "Delete contact"
+  },
+  "toasts": {
+    "contactAdded": "Contact added",
+    "contactDeleted": "Contact deleted",
+    "consentGranted": "Consent recorded",
+    "consentRevoked": "Consent removed",
+    "tagsUpdated": "Tags updated",
+    "tagCreated": "Tag “{tag}” created",
+    "tagExists": "Tag “{tag}” already exists",
+    "tagDeleted": "Tag “{tag}” deleted"
+  },
+  "stats": {
+    "total": {
+      "title": "Total contacts",
+      "subtitle": "Your entire contact list"
+    },
+    "processed": {
+      "title": "Processed this month",
+      "share": "{share} of your contact list",
+      "ofTotal": "of your contact list"
+    },
+    "conversion": {
+      "title": "Conversion to target action",
+      "subtitle": "Target actions / All calls"
+    }
+  },
+  "table": {
+    "empty": "Nothing found",
+    "doNotCallLabel": "Do not call {name}",
+    "columns": {
+      "lastAction": "Last action",
+      "doNotCall": "Do not call"
+    }
+  },
+  "consent": {
+    "column": "Consent",
+    "toggle": "Change call consent",
+    "granted": "Consent given",
+    "pending": "Pending"
+  },
+  "lastCallResult": {
+    "goalReached": "Goal reached",
+    "unreachable": "Couldn't get through",
+    "refused": "Refused",
+    "callback": "Call back"
+  },
+  "tagFilter": {
+    "allContacts": "All contacts",
+    "deleteTag": "Delete tag {tag}",
+    "draftHint": "The tag will be saved once you assign it to a contact"
+  },
+  "createTagDialog": {
+    "description": "The tag is saved straight away and will appear in the filters.",
+    "nameLabel": "Tag name",
+    "namePlaceholder": "For example: Returning",
+    "duplicate": "This tag already exists",
+    "noCommas": "Tag names can't contain commas"
+  },
+  "editTagsDialog": {
+    "title": "Contact tags"
+  },
+  "tagPicker": {
+    "label": "Contact tags",
+    "empty": "No tags yet. Create one in the contact list."
+  },
+  "addContactDialog": {
+    "namePlaceholder": "Full name",
+    "email": "Email"
+  }
+}

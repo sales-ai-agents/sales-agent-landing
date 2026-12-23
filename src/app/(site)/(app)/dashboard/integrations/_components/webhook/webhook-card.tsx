@@ -2,32 +2,28 @@
 
 import { useState } from "react";
 import { Plus, Webhook as WebhookIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button, Card, Skeleton } from "@/components/ui";
-import { cn, pluralizeUk } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useWebhooks } from "@dashboard/hooks";
-import type { Webhook } from "@dashboard/types";
 import { WebhookAddDialog } from "./webhook-add-dialog";
 import { WebhookRow } from "./webhook-row";
 import { WebhookSecretDialog, type RevealedSecret } from "./webhook-secret-dialog";
 
-const DESCRIPTION =
-  "Після кожного завершеного дзвінка ми надсилаємо його підсумок на вашу адресу. Підключіть Zapier, Make, n8n або власний сервер і передавайте дані у свою CRM.";
-
-const resolveStatus = (webhooks: Webhook[]): string => {
-  if (webhooks.length === 0) return "Не підключено";
-
-  const count = webhooks.length;
-  return `Підключено · ${count} ${pluralizeUk(count, ["адреса", "адреси", "адрес"])}`;
-};
-
 export const WebhookCard = () => {
+  const t = useTranslations("integrations.webhook.card");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
   const { data: webhooks = [], isLoading, error, refetch } = useWebhooks();
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [revealed, setRevealed] = useState<RevealedSecret | null>(null);
 
   const isConnected = webhooks.length > 0;
+  const status = isConnected
+    ? t("connectedCount", { count: webhooks.length })
+    : tStatus("notConnected");
 
   return (
     <Card className="p-6" aria-labelledby="webhook-card-title" role="region">
@@ -38,7 +34,7 @@ export const WebhookCard = () => {
 
         <div className="min-w-0 flex-1">
           <h2 id="webhook-card-title" className="text-sm font-medium">
-            Свій сервер (вебхук)
+            {t("title")}
           </h2>
           <div className="mt-1 flex items-center gap-1.5">
             <span
@@ -48,14 +44,14 @@ export const WebhookCard = () => {
                 isConnected ? "bg-success" : "bg-muted-foreground"
               )}
             />
-            <span className="text-muted-foreground text-xs">{resolveStatus(webhooks)}</span>
+            <span className="text-muted-foreground text-xs">{status}</span>
           </div>
-          <p className="text-muted-foreground mt-1 text-xs">{DESCRIPTION}</p>
+          <p className="text-muted-foreground mt-1 text-xs">{t("description")}</p>
         </div>
 
         <Button type="button" variant="outline" size="sm" onClick={() => setIsAddOpen(true)}>
           <Plus aria-hidden="true" />
-          Додати адресу
+          {t("addAddress")}
         </Button>
       </div>
 
@@ -63,15 +59,15 @@ export const WebhookCard = () => {
 
       {error && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <p className="text-destructive text-sm">Не вдалося завантажити вебхуки</p>
+          <p className="text-destructive text-sm">{t("loadError")}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-            Спробувати ще раз
+            {tActions("retry")}
           </Button>
         </div>
       )}
 
       {isConnected && (
-        <ul className="mt-4 space-y-3" aria-label="Адреси вебхуків">
+        <ul className="mt-4 space-y-3" aria-label={t("listLabel")}>
           {webhooks.map((webhook) => (
             <WebhookRow key={webhook.id} webhook={webhook} onSecretRevealed={setRevealed} />
           ))}

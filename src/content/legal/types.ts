@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/config";
+
 export interface LegalLink {
   readonly label: string;
   readonly href: string;
@@ -34,6 +36,10 @@ export interface LegalSection {
   readonly blocks: readonly LegalBlock[];
 }
 
+export type LegalTranslationLocale = Exclude<Locale, "uk">;
+
+export type LegalTranslation = Omit<LegalDocument, "slug" | "translations">;
+
 export interface LegalDocument {
   readonly slug: string;
   readonly title: string;
@@ -42,5 +48,5 @@ export interface LegalDocument {
   readonly intro?: readonly LegalInline[];
   readonly updatedNote?: string;
   readonly sections: readonly LegalSection[];
-  readonly translations?: Partial<Record<string, Omit<LegalDocument, "slug" | "translations">>>;
+  readonly translations?: Readonly<Partial<Record<Locale, LegalTranslation>>>;
 }

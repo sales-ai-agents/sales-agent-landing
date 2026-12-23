@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { MessageCircle, Pause, Pencil, Play, Send } from "lucide-react";
 
 import { Button, Card, buttonVariants } from "@/components/ui";
-import { formatNumber, formatTimeSaved } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
 import type { ChatAgent, ChatStats } from "@dashboard/types";
 import { getToggleChannels, isChatAgentActive } from "../_lib/chat-agent";
 import { getChannelUrl } from "../_lib/text-channel";
@@ -19,15 +20,25 @@ interface TextAgentCardProps {
   onToggle: (agent: ChatAgent) => void;
 }
 
-const TextAgentMetrics = ({ stats }: { stats: ChatStats | undefined }) => (
-  <div className="grid grid-cols-3 gap-3">
-    <AgentMetric label="Усього діалогів" value={formatNumber(stats?.conversations_total ?? 0)} />
-    <AgentMetric label="Ефективність" value={`${Math.round(stats?.efficiency_pct ?? 0)}%`} />
-    <AgentMetric label="Заощаджено часу" value={formatTimeSaved(stats?.time_saved_min ?? 0)} />
-  </div>
-);
+const TextAgentMetrics = ({ stats }: { stats: ChatStats | undefined }) => {
+  const t = useTranslations("textAgents.card.metrics");
+  const format = useFormatters();
+
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      <AgentMetric
+        label={t("conversations")}
+        value={format.number(stats?.conversations_total ?? 0)}
+      />
+      <AgentMetric label={t("efficiency")} value={`${Math.round(stats?.efficiency_pct ?? 0)}%`} />
+      <AgentMetric label={t("timeSaved")} value={format.timeSaved(stats?.time_saved_min ?? 0)} />
+    </div>
+  );
+};
 
 export const TextAgentCard = ({ agent, isToggling, onToggle }: TextAgentCardProps) => {
+  const t = useTranslations("textAgents.card");
+  const tCommon = useTranslations("common");
   const isActive = isChatAgentActive(agent);
   const telegramUrl = agent.channels.map(getChannelUrl).find(Boolean);
   const canToggle = getToggleChannels(agent).length > 0;
@@ -50,7 +61,7 @@ export const TextAgentCard = ({ agent, isToggling, onToggle }: TextAgentCardProp
           href={`/dashboard/agents/text/${agent.id}/edit`}
         >
           <Pencil aria-hidden="true" />
-          Редагувати
+          {tCommon("actions.edit")}
         </Link>
         {telegramUrl && (
           <a
@@ -60,7 +71,7 @@ export const TextAgentCard = ({ agent, isToggling, onToggle }: TextAgentCardProp
             rel="noopener noreferrer"
           >
             <Send aria-hidden="true" />
-            Відкрити в Telegram
+            {t("openInTelegram")}
           </a>
         )}
         <Button
@@ -73,12 +84,12 @@ export const TextAgentCard = ({ agent, isToggling, onToggle }: TextAgentCardProp
           {isActive ? (
             <>
               <Pause aria-hidden="true" />
-              Пауза
+              {t("pause")}
             </>
           ) : (
             <>
               <Play aria-hidden="true" />
-              Активувати
+              {t("activate")}
             </>
           )}
         </Button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Checkbox, Input, Label } from "@/components/ui";
 
 interface ConsentFieldsProps {
@@ -20,42 +22,43 @@ export const ConsentFields = ({
   source,
   onGrantedChange,
   onSourceChange,
-}: ConsentFieldsProps) => (
-  <fieldset className="border-border space-y-3 rounded-lg border p-4">
-    <legend className="sr-only">Згода на дзвінки</legend>
+}: ConsentFieldsProps) => {
+  const t = useTranslations("contactImport.consent");
+  return (
+    <fieldset className="border-border space-y-3 rounded-lg border p-4">
+      <legend className="sr-only">{t("legend")}</legend>
 
-    <div className="flex items-start gap-2">
-      <Checkbox
-        id={CHECKBOX_ID}
-        checked={isGranted}
-        onCheckedChange={(checked) => onGrantedChange(checked === true)}
-        className="mt-0.5"
-      />
-      <Label htmlFor={CHECKBOX_ID} className="text-sm leading-snug font-medium">
-        Усі ці контакти дали згоду на дзвінки
-      </Label>
-    </div>
-
-    {isGranted ? (
-      <div className="space-y-1.5">
-        <Label htmlFor={SOURCE_ID}>Звідки згода</Label>
-        <Input
-          id={SOURCE_ID}
-          value={source}
-          maxLength={CONSENT_SOURCE_MAX_LENGTH}
-          placeholder="Форма на сайті, договір, CRM"
-          aria-invalid={source.trim() === ""}
-          aria-describedby={SOURCE_HINT_ID}
-          onChange={(event) => onSourceChange(event.target.value)}
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id={CHECKBOX_ID}
+          checked={isGranted}
+          onCheckedChange={(checked) => onGrantedChange(checked === true)}
+          className="mt-0.5"
         />
-        <p id={SOURCE_HINT_ID} className="text-muted-foreground text-xs">
-          Збережемо в кожному контакті разом із датою й вашою поштою.
-        </p>
+        <Label htmlFor={CHECKBOX_ID} className="text-sm leading-snug font-medium">
+          {t("granted")}
+        </Label>
       </div>
-    ) : (
-      <p className="text-muted-foreground text-xs">
-        Без згоди контакти додадуться, але обдзвін їх пропустить, поки згоду не буде підтверджено.
-      </p>
-    )}
-  </fieldset>
-);
+
+      {isGranted ? (
+        <div className="space-y-1.5">
+          <Label htmlFor={SOURCE_ID}>{t("sourceLabel")}</Label>
+          <Input
+            id={SOURCE_ID}
+            value={source}
+            maxLength={CONSENT_SOURCE_MAX_LENGTH}
+            placeholder={t("sourcePlaceholder")}
+            aria-invalid={source.trim() === ""}
+            aria-describedby={SOURCE_HINT_ID}
+            onChange={(event) => onSourceChange(event.target.value)}
+          />
+          <p id={SOURCE_HINT_ID} className="text-muted-foreground text-xs">
+            {t("sourceHint")}
+          </p>
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-xs">{t("withoutConsent")}</p>
+      )}
+    </fieldset>
+  );
+};

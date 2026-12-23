@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Loader2, Mail, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -18,15 +19,20 @@ import {
   InputOTPSlot,
   Label,
 } from "@/components/ui";
-import { useDeleteAccount, useDeleteCode, useMe } from "@/lib/hooks";
+import { useDeleteAccount, useDeleteCode, useErrorMessages, useMe } from "@/lib/hooks";
 import { ApiError } from "@/lib/api-client";
 import { SettingsSection } from "./settings-section";
 
 const CONFIRM_KEYWORD = "DELETE";
+const HAS_PASSWORD_CODE = "has_password";
 const LOGIN_PATH = "/sign-in";
 const OTP_LENGTH = 6;
+const DEFAULT_RETRY_AFTER_SECONDS = 60;
 
 const PasswordFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () => void }) => {
+  const t = useTranslations("settings.dangerZone");
+  const tActions = useTranslations("common.actions");
+  const tFields = useTranslations("common.fields");
   const [password, setPassword] = useState("");
   const [confirmText, setConfirmText] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -44,9 +50,9 @@ const PasswordFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: 
         onSuccess,
         onError: (error) => {
           if (error instanceof ApiError && error.status === 403) {
-            setFieldError("Невірний пароль.");
+            setFieldError(t("errors.wrongPassword"));
           } else {
-            toast.error("Щось пішло не так. Спробуйте ще раз.");
+            toast.error(t("errors.genericRetry"));
           }
         },
       }
@@ -57,7 +63,7 @@ const PasswordFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: 
     <>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="delete-password">Пароль</Label>
+          <Label htmlFor="delete-password">{tFields("password")}</Label>
           <Input
             id="delete-password"
             type="password"
@@ -72,7 +78,7 @@ const PasswordFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: 
           {fieldError && <p className="text-destructive text-sm">{fieldError}</p>}
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="delete-confirm">Введіть {CONFIRM_KEYWORD} для підтвердження</Label>
+          <Label htmlFor="delete-confirm">{t("confirmLabel", { keyword: CONFIRM_KEYWORD })}</Label>
           <Input
             id="delete-confirm"
             value={confirmText}
@@ -84,7 +90,7 @@ const PasswordFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: 
       </div>
       <DialogFooter>
         <Button variant="outline" onClick={onClose} disabled={deleteAccount.isPending}>
-          Скасувати
+          {tActions("cancel")}
         </Button>
         <Button
           variant="destructive"
@@ -93,7 +99,7 @@ const PasswordFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: 
           aria-busy={deleteAccount.isPending}
         >
           {deleteAccount.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Видалити назавжди
+          {t("deleteForever")}
         </Button>
       </DialogFooter>
     </>
@@ -101,6 +107,10 @@ const PasswordFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: 
 };
 
 const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () => void }) => {
+  const t = useTranslations("settings.dangerZone");
+  const tActions = useTranslations("common.actions");
+  const tErrors = useTranslations("errors");
+  const errorMessages = useErrorMessages();
   const [step, setStep] = useState<"request" | "confirm">("request");
   const [sentTo, setSentTo] = useState("");
   const [code, setCode] = useState("");
@@ -125,10 +135,12 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
       },
       onError: (error) => {
         if (error instanceof ApiError && error.status === 429) {
-          const wait = error.retryAfter ?? 60;
-          setFieldError(`Надто часто. Зачекайте ${wait} с і спробуйте знову.`);
+          const seconds = error.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS;
+          setFieldError(t("errors.tooFrequent", { seconds }));
+        } else if (error instanceof ApiError && error.code === HAS_PASSWORD_CODE) {
+          setFieldError(errorMessages.fromCode(error.code, "auth"));
         } else {
-          toast.error("Не вдалося надіслати код. Спробуйте ще раз.");
+          toast.error(t("errors.sendCodeFailed"));
         }
       },
     });
@@ -144,28 +156,30 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
         onSuccess,
         onError: (error) => {
           if (!(error instanceof ApiError)) {
-            toast.error("Щось пішло не так.");
+            toast.error(tErrors("generic"));
             return;
           }
           if (error.status === 403) {
-            const left = error.attemptsLeft;
+            const attempts = error.attemptsLeft;
             setFieldError(
-              left !== undefined ? `Невірний код. Залишилось спроб: ${left}.` : "Невірний код."
+              attempts !== undefined
+                ? t("errors.wrongCodeAttemptsLeft", { attempts })
+                : t("errors.wrongCode")
             );
             setCode("");
             return;
           }
           if (error.code === "code_expired" || error.code === "code_required") {
-            setFieldError("Код застарів або недійсний. Запросіть новий.");
+            setFieldError(t("errors.codeExpired"));
             goToRequest();
             return;
           }
           if (error.code === "too_many_attempts") {
-            setFieldError("Занадто багато спроб — запросіть новий код.");
+            setFieldError(t("errors.tooManyAttempts"));
             goToRequest();
             return;
           }
-          toast.error("Щось пішло не так.");
+          toast.error(tErrors("generic"));
         },
       }
     );
@@ -175,13 +189,10 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
     return (
       <>
         <div className="flex flex-col gap-4">
-          <p className="text-muted-foreground text-sm">
-            Ваш акаунт створений через соціальний вхід. Для підтвердження ми надішлемо шестизначний
-            код на вашу пошту.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("codeFlow.intro")}</p>
           <div className="flex flex-col gap-2">
             <Label htmlFor="delete-confirm-keyword">
-              Введіть {CONFIRM_KEYWORD} для підтвердження
+              {t("confirmLabel", { keyword: CONFIRM_KEYWORD })}
             </Label>
             <Input
               id="delete-confirm-keyword"
@@ -198,7 +209,7 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={deleteCode.isPending}>
-            Скасувати
+            {tActions("cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -211,7 +222,7 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
             ) : (
               <Mail aria-hidden="true" />
             )}
-            Надіслати код
+            {t("codeFlow.sendCode")}
           </Button>
         </DialogFooter>
       </>
@@ -222,10 +233,13 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
     <>
       <div className="flex flex-col gap-4">
         <p className="text-muted-foreground text-sm">
-          Код надіслано на <b>{sentTo}</b>. Він діє 15 хвилин.
+          {t.rich("codeFlow.codeSent", {
+            email: sentTo,
+            b: (chunks) => <b>{chunks}</b>,
+          })}
         </p>
         <div className="flex flex-col items-start gap-2">
-          <Label>Код підтвердження</Label>
+          <Label>{t("codeFlow.codeLabel")}</Label>
           <InputOTP
             maxLength={OTP_LENGTH}
             value={code}
@@ -246,7 +260,7 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
       </div>
       <DialogFooter className="sm:flex-col sm:items-stretch">
         <Button variant="ghost" onClick={goToRequest} disabled={deleteAccount.isPending}>
-          Запросити новий код
+          {t("codeFlow.requestNewCode")}
         </Button>
         <Button
           variant="destructive"
@@ -255,7 +269,7 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
           aria-busy={deleteAccount.isPending}
         >
           {deleteAccount.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Видалити назавжди
+          {t("deleteForever")}
         </Button>
       </DialogFooter>
     </>
@@ -263,6 +277,7 @@ const CodeFlow = ({ onSuccess, onClose }: { onSuccess: () => void; onClose: () =
 };
 
 export const DangerZone = () => {
+  const t = useTranslations("settings.dangerZone");
   const [isOpen, setIsOpen] = useState(false);
   const { data: account } = useMe();
   const isPasswordAccount = !account?.sign_in || account.sign_in === "password";
@@ -272,21 +287,14 @@ export const DangerZone = () => {
   };
 
   return (
-    <SettingsSection
-      destructive
-      title="Видалення акаунту"
-      description="Безповоротне видалення акаунту та всіх пов'язаних даних"
-    >
+    <SettingsSection destructive title={t("title")} description={t("description")}>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <TriangleAlert className="text-destructive size-5 shrink-0" aria-hidden="true" />
-          <p className="text-muted-foreground text-sm">
-            Ми назавжди видалимо агентів, контакти, номери, журнал дзвінків, записи розмов і
-            розшифровки. Платіжні документи зберігаються 3 роки за вимогою закону.
-          </p>
+          <p className="text-muted-foreground text-sm">{t("warning")}</p>
         </div>
         <Button variant="destructive" className="shrink-0" onClick={() => setIsOpen(true)}>
-          Видалити акаунт
+          {t("deleteAccount")}
         </Button>
       </div>
 
@@ -295,12 +303,9 @@ export const DangerZone = () => {
           <DialogHeader>
             <DialogTitle className="text-destructive flex items-center gap-2">
               <TriangleAlert className="size-5" aria-hidden="true" />
-              Видалити акаунт назавжди?
+              {t("dialog.title")}
             </DialogTitle>
-            <DialogDescription>
-              Агенти, контакти, номери, журнал дзвінків, записи розмов і розшифровки зникнуть без
-              можливості відновлення. Платіжні документи зберігаються 3 роки за вимогою закону.
-            </DialogDescription>
+            <DialogDescription>{t("dialog.description")}</DialogDescription>
           </DialogHeader>
 
           {isPasswordAccount ? (

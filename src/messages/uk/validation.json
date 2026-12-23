@@ -1,0 +1,24 @@
+{
+  "emailInvalid": "Введіть коректну електронну адресу",
+  "passwordMinLength": "Пароль має містити щонайменше {min, plural, one {# символ} few {# символи} many {# символів} other {# символу}}",
+  "nameMinLength": "Ім'я має містити щонайменше {min, plural, one {# символ} few {# символи} many {# символів} other {# символу}}",
+  "termsRequired": "Щоб продовжити, підтвердіть згоду з умовами",
+  "confirmPasswordRequired": "Підтвердіть пароль",
+  "passwordsMismatch": "Паролі не збігаються",
+  "codeLength": "Введіть {length}-значний код",
+  "maxLength": "Максимум {max, plural, one {# символ} few {# символи} many {# символів} other {# символу}}",
+  "agentNameRequired": "Назва агента обов'язкова",
+  "voiceRequired": "Оберіть голос",
+  "instructionsRequired": "Інструкції обов'язкові",
+  "contactsRequired": "Оберіть щонайменше один контакт",
+  "numberRequired": "Оберіть номер для агента",
+  "contactNameRequired": "Ім'я обов'язкове",
+  "phoneInvalid": "Введіть коректний номер телефону",
+  "callFieldLabelRequired": "Вкажіть назву поля",
+  "callFieldsMax": "Максимум {max, plural, one {# поле} few {# поля} many {# полів} other {# поля}}",
+  "passwordRules": {
+    "minLength": "Мінімум {min, plural, one {# символ} few {# символи} many {# символів} other {# символу}}",
+    "uppercase": "Велика літера",
+    "digitOrSpecial": "Цифра або спецсимвол"
+  }
+}

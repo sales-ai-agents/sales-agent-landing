@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui";
 import { getActionErrorMessage, getActionHref } from "@dashboard/assistant";
@@ -11,6 +12,8 @@ interface AssistantActionItemProps {
 }
 
 export const AssistantActionItem = ({ action, onNavigate }: AssistantActionItemProps) => {
+  const t = useTranslations("assistant.actions");
+  const tErrors = useTranslations("errors");
   const href = getActionHref(action);
   const StatusIcon = action.ok ? CheckCircle2 : XCircle;
 
@@ -22,7 +25,9 @@ export const AssistantActionItem = ({ action, onNavigate }: AssistantActionItemP
       />
       <div className="min-w-0 flex-1">
         <p className="font-medium">{action.title}</p>
-        {!action.ok && <p className="text-destructive">{getActionErrorMessage(action)}</p>}
+        {!action.ok && (
+          <p className="text-destructive">{getActionErrorMessage(action, tErrors, t("failed"))}</p>
+        )}
       </div>
       {href && (
         <Link
@@ -30,7 +35,7 @@ export const AssistantActionItem = ({ action, onNavigate }: AssistantActionItemP
           className={buttonVariants({ variant: "outline", size: "sm" })}
           onClick={onNavigate}
         >
-          Відкрити
+          {t("open")}
         </Link>
       )}
     </li>

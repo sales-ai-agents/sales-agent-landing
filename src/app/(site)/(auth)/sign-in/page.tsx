@@ -2,28 +2,34 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button, Input, Label } from "@/components/ui";
 import { PasswordInput } from "@/components/auth/password-input";
 import { SocialLoginButtons } from "@/components/auth/social-login-buttons";
-import { signInSchema, type SignInFormData } from "@/lib/schemas";
-import { useLogin } from "@/lib/hooks";
-import { ApiError } from "@/lib/api-client";
-import { resolveErrorMessage, AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
+import { buildSignInSchema, type SignInFormData } from "@/lib/schemas";
+import { useApiErrorToast, useLogin } from "@/lib/hooks";
 
 export default function SignInPage() {
   const router = useRouter();
+  const t = useTranslations("auth");
+  const tCommon = useTranslations("common");
+  const tValidation = useTranslations("validation");
+  const showApiError = useApiErrorToast();
   const login = useLogin();
+
+  const schema = useMemo(() => buildSignInSchema(tValidation), [tValidation]);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<SignInFormData>({
-    resolver: zodResolver(signInSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       email: "",
       password: "",
@@ -33,15 +39,11 @@ export default function SignInPage() {
   const onSubmit = (data: SignInFormData): void => {
     login.mutate(data, {
       onSuccess: () => {
-        toast.success("Вхід виконано успішно");
+        toast.success(t("shared.signInSuccess"));
         router.replace("/dashboard");
       },
       onError: (error) => {
-        if (error instanceof ApiError) {
-          toast.error(resolveErrorMessage(error.code, AUTH_ERROR_MESSAGES));
-        } else {
-          toast.error("Щось пішло не так.");
-        }
+        showApiError(error, "auth");
       },
     });
   };
@@ -49,18 +51,21 @@ export default function SignInPage() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">Увійти у свій акаунт</h2>
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">{t("signIn.title")}</h2>
         <p className="text-muted-foreground mt-2 text-lg">
-          Немає акаунту?{" "}
-          <Link href="/sign-up" className="text-primary font-medium hover:underline">
-            Зареєструватися
-          </Link>
+          {t.rich("shared.noAccount", {
+            link: (chunks) => (
+              <Link href="/sign-up" className="text-primary font-medium hover:underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Електронна пошта</Label>
+          <Label htmlFor="email">{tCommon("fields.email")}</Label>
           <Input
             id="email"
             type="email"
@@ -76,7 +81,7 @@ export default function SignInPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Пароль</Label>
+          <Label htmlFor="password">{tCommon("fields.password")}</Label>
           <PasswordInput id="password" placeholder="******************" {...register("password")} />
           {errors.password && (
             <p role="alert" className="text-destructive text-sm">
@@ -92,18 +97,18 @@ export default function SignInPage() {
               className="text-primary focus:ring-primary border-border h-4 w-4 rounded"
               defaultChecked
             />
-            <span>Запам&apos;ятати мене</span>
+            <span>{t("signIn.rememberMe")}</span>
           </label>
           <Link
             href="/forgot-password"
             className="text-primary text-sm font-medium hover:underline"
           >
-            Забули пароль?
+            {t("signIn.forgotPassword")}
           </Link>
         </div>
 
         <Button type="submit" className="w-full" size="lg" disabled={login.isPending}>
-          {login.isPending ? "Вхід..." : "Увійти"}
+          {login.isPending ? t("signIn.submitting") : t("signIn.submit")}
         </Button>
       </form>
 

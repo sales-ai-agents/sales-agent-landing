@@ -1,0 +1,87 @@
+{
+  "loading": "Завантажуємо статистику...",
+  "head": {
+    "word": "огляд",
+    "title": "Огляд",
+    "description": "Статистика роботи ваших ШІ-агентів"
+  },
+  "exportFiltered": "Експорт за фільтром",
+  "filters": {
+    "period": "Період",
+    "allAgents": "Усі агенти",
+    "allNumbers": "Усі номери"
+  },
+  "stats": {
+    "previousPeriod": "{count, plural, one {проти попереднього # дня} few {проти попередніх # днів} many {проти попередніх # днів} other {проти попередніх # дня}}",
+    "totalCalls": {
+      "title": "Усього дзвінків",
+      "averageCost": "Середня вартість дзвінка: {cost}"
+    },
+    "timeSaved": {
+      "title": "Заощаджено часу",
+      "period": "{count, plural, one {За останній # день} few {За останні # дні} many {За останні # днів} other {За останні # дня}}",
+      "minutes": "{minutes} <small>хв</small>",
+      "hoursMinutes": "{hours} <small>год</small> {minutes} <small>хв</small>"
+    },
+    "goals": {
+      "title": "Досягнуто цілі",
+      "share": "{percent}% від усіх дзвінків"
+    }
+  },
+  "minutes": {
+    "caption": "Використання хвилин",
+    "usage": "{used} <small>/ {limit} хв</small>",
+    "left": "Залишилось {minutes} хв",
+    "leftTrial": "Залишилось {minutes} хв у Trial",
+    "overage": "Далі {price} за хвилину з рахунку",
+    "runway": "{count, plural, one {Вистачить ще на ~# день} few {Вистачить ще на ~# дні} many {Вистачить ще на ~# днів} other {Вистачить ще на ~# дня}}",
+    "runwayUnknown": "Вистачить ще на —",
+    "topUp": "Поповнити рахунок →"
+  },
+  "efficiency": {
+    "caption": "Ефективність агентів",
+    "allAgents": "Усі агенти →",
+    "empty": "Немає створених агентів",
+    "viewAll": "Перейти до всіх агентів",
+    "goalsReached": "{count, plural, one {# ціль досягнуто} few {# цілі досягнуто} many {# цілей досягнуто} other {# цілі досягнуто}}",
+    "noCalls": "{count, plural, one {Немає дзвінків за # день} few {Немає дзвінків за # дні} many {Немає дзвінків за # днів} other {Немає дзвінків за # дня}}",
+    "progressLabel": "Ефективність {name}"
+  },
+  "activity": {
+    "title": "Активність дзвінків",
+    "series": {
+      "calls": "Усі дзвінки",
+      "goal": "Досягнуто цілі",
+      "saved": "Заощаджений час"
+    },
+    "axis": {
+      "calls": "Дзвінки",
+      "savedHours": "Год/день"
+    }
+  },
+  "chart": {
+    "label": "Активність дзвінків",
+    "empty": "Дані з'являться після першого дзвінка",
+    "tooltip": {
+      "calls": "{count, plural, one {# дзвінок} few {# дзвінки} many {# дзвінків} other {# дзвінка}}",
+      "goals": "{count} досягнуто",
+      "savedHours": "{hours} год/день"
+    }
+  },
+  "recentCalls": {
+    "title": "Останні дзвінки",
+    "viewAll": "Усі дзвінки →",
+    "empty": "Дзвінків поки немає",
+    "columns": {
+      "client": "Клієнт",
+      "duration": "Тривалість",
+      "result": "Результат",
+      "time": "Час"
+    },
+    "rowLabel": "Деталі дзвінка {phone}"
+  },
+  "pendingPayment": {
+    "description": "Платіж обробляється. Тариф увімкнеться автоматично, щойно банк підтвердить оплату — зазвичай хвилина, іноді до 10–15 хвилин.",
+    "checkStatus": "Перевірити статус"
+  }
+}

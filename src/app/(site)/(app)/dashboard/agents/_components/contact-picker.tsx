@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search, Tag } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Checkbox,
@@ -26,6 +27,8 @@ interface ContactPickerProps {
 }
 
 export const ContactPicker = ({ selectedIds, onChange }: ContactPickerProps) => {
+  const t = useTranslations("agentForm.contactPicker");
+  const tCommon = useTranslations("common");
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState(ALL_TAGS_FILTER);
 
@@ -60,20 +63,20 @@ export const ContactPicker = ({ selectedIds, onChange }: ContactPickerProps) => 
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Пошук контактів за ім'ям або телефоном..."
+          placeholder={t("searchPlaceholder")}
           className="pl-9"
-          aria-label="Пошук контактів"
+          aria-label={t("searchLabel")}
         />
       </div>
 
       <ToggleGroup
-        aria-label="Фільтр за тегом"
+        aria-label={t("tagFilterLabel")}
         value={[activeTag]}
         onValueChange={(value) => setActiveTag(value.at(-1) ?? ALL_TAGS_FILTER)}
       >
         <Toggle value={ALL_TAGS_FILTER} variant="soft" size="sm">
           <Tag className="h-3 w-3" />
-          Усі контакти
+          {t("allContacts")}
           <span className="font-medium">{totalContacts}</span>
         </Toggle>
         {tagCounts.map((item) => (
@@ -93,20 +96,20 @@ export const ContactPicker = ({ selectedIds, onChange }: ContactPickerProps) => 
                 <Checkbox
                   checked={allVisibleSelected}
                   onCheckedChange={toggleAllVisible}
-                  aria-label="Обрати всі контакти"
+                  aria-label={t("selectAll")}
                   disabled={contacts.length === 0}
                 />
               </TableHead>
-              <TableHead className="px-2">Ім&apos;я</TableHead>
-              <TableHead className="px-2">Телефон</TableHead>
-              <TableHead className="px-2">Теги</TableHead>
+              <TableHead className="px-2">{tCommon("fields.name")}</TableHead>
+              <TableHead className="px-2">{tCommon("fields.phone")}</TableHead>
+              <TableHead className="px-2">{tCommon("fields.tags")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {contacts.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="text-muted-foreground px-4 py-10 text-center">
-                  {isFetching ? "Завантаження..." : "Контактів не знайдено"}
+                  {isFetching ? tCommon("status.loading") : t("empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -121,7 +124,7 @@ export const ContactPicker = ({ selectedIds, onChange }: ContactPickerProps) => 
                       checked={selected.has(contact.id)}
                       onCheckedChange={() => toggleContact(contact.id)}
                       onClick={(event) => event.stopPropagation()}
-                      aria-label={`Обрати ${contact.name}`}
+                      aria-label={t("selectContact", { name: contact.name })}
                     />
                   </TableCell>
                   <TableCell className="px-2 py-3 font-medium">{contact.name}</TableCell>
@@ -141,7 +144,9 @@ export const ContactPicker = ({ selectedIds, onChange }: ContactPickerProps) => 
       </div>
 
       {selectedIds.length > 0 && (
-        <p className="text-muted-foreground text-xs">Обрано контактів: {selectedIds.length}</p>
+        <p className="text-muted-foreground text-xs">
+          {t("selectedCount", { count: selectedIds.length })}
+        </p>
       )}
     </div>
   );

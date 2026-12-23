@@ -1,0 +1,81 @@
+{
+  "connect": {
+    "loadError": "Не вдалося завантажити стан Telegram. Оновіть сторінку.",
+    "nameRequired": "Вкажіть ім'я агента, щоб підключити Telegram.",
+    "disconnected": "Telegram відключено",
+    "disconnectedBusiness": "Telegram відключено. Приберіть бота і в самому Telegram: Налаштування → Telegram Business → Чат-боти.",
+    "agentActivated": "Агента активовано",
+    "premiumNote": "Меню «Telegram для бізнесу → Чат-боти» у застосунку Telegram доступне з Telegram Premium. Без Premium оберіть «Свій бот».",
+    "planRequired": {
+      "title": "Telegram підключається на тарифі PRO+",
+      "description": "Агента можна створити зараз, а Telegram підключити після оновлення тарифу.",
+      "action": "Змінити тариф"
+    }
+  },
+  "methodPicker": {
+    "label": "Спосіб підключення",
+    "business": {
+      "title": "Telegram Business",
+      "description": "Агент відповідає від вашого імені в особистому акаунті"
+    },
+    "bot": {
+      "title": "Свій бот",
+      "description": "Безкоштовно: окремий бот із @BotFather"
+    }
+  },
+  "business": {
+    "settingsPath": {
+      "settings": "Налаштування",
+      "business": "Telegram Business",
+      "chatbots": "Чат-боти"
+    },
+    "openStep": {
+      "title": "Відкрийте бота Calls4U",
+      "description": "Натисніть «Start» у {bot}. Так ми розуміємо, що акаунт ваш.",
+      "defaultBot": "бота Calls4U",
+      "reopen": "Відкрити знову",
+      "linkExpires": "Посилання діє {minutes} хв",
+      "open": "Відкрити в Telegram",
+      "reassignNote": "Якщо цей Telegram уже підключений до іншого агента, він перейде до цього."
+    },
+    "linkStep": {
+      "title": "Підключіть бота до свого акаунта",
+      "openIn": "У Telegram відкрийте:",
+      "premiumRequired": "Для цього потрібен Telegram Premium."
+    },
+    "waitStep": {
+      "title": "Чекаємо підключення",
+      "description": "Щойно додасте бота в «Чат-боти», ми побачимо це автоматично."
+    }
+  },
+  "ownBot": {
+    "createStep": {
+      "title": "Створіть бота в @BotFather",
+      "description": "Надішліть команду /newbot, придумайте назву й скопіюйте токен.",
+      "open": "Відкрити @{handle}"
+    },
+    "tokenStep": {
+      "title": "Вставте токен бота",
+      "label": "Токен бота"
+    }
+  },
+  "channel": {
+    "status": {
+      "active": "Telegram підключено",
+      "pending": "Очікуємо підключення Telegram",
+      "disabled": "Telegram на паузі",
+      "error": "Помилка підключення Telegram"
+    },
+    "enable": "Увімкнути"
+  },
+  "channelKind": {
+    "tg_business": "особистий акаунт",
+    "tg_bot": "свій бот"
+  },
+  "channelErrors": {
+    "no_reply_rights": "Telegram не дав боту права відповідати. Увімкніть відповіді в налаштуваннях «Чат-боти».",
+    "disconnected": "Бота відключено в Telegram. Підключіть його ще раз.",
+    "business_connection_invalid": "Підключення Telegram стало недійсним. Підключіть бота ще раз.",
+    "paused_by_owner": "Бота призупинено в налаштуваннях Telegram."
+  }
+}

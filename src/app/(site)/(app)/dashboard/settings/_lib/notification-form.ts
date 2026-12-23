@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { Translator } from "@/lib/i18n/types";
 import type {
   NotificationKind,
   NotificationSetting,
@@ -20,35 +21,39 @@ const channelsSchema = z.object({
   telegram_enabled: z.boolean(),
 });
 
-export const notificationFormSchema = z
-  .object({
-    call_result: channelsSchema,
-    limit_exhausted: channelsSchema,
-    escalation: channelsSchema,
-    email: z.union([
-      z.literal(""),
-      z.email("Введіть коректну електронну адресу").max(NOTIFICATION_EMAIL_MAX_LENGTH),
-    ]),
-    telegram: z
-      .string()
-      .trim()
-      .max(NOTIFICATION_TELEGRAM_MAX_LENGTH)
-      .refine((value) => value === "" || TELEGRAM_CHAT_ID_PATTERN.test(value), {
-        message: "Chat ID складається лише з цифр",
-      }),
-  })
-  .refine(
-    ({ telegram, call_result, limit_exhausted, escalation }) =>
-      telegram !== "" ||
-      !(
-        call_result.telegram_enabled ||
-        limit_exhausted.telegram_enabled ||
-        escalation.telegram_enabled
-      ),
-    { path: ["telegram"], message: "Вкажіть chat ID, щоб отримувати сповіщення в Telegram" }
-  );
+export const buildNotificationFormSchema = (
+  t: Translator<"settings.notifications.validation">,
+  tValidation: Translator<"validation">
+) =>
+  z
+    .object({
+      call_result: channelsSchema,
+      limit_exhausted: channelsSchema,
+      escalation: channelsSchema,
+      email: z.union([
+        z.literal(""),
+        z.email(tValidation("emailInvalid")).max(NOTIFICATION_EMAIL_MAX_LENGTH),
+      ]),
+      telegram: z
+        .string()
+        .trim()
+        .max(NOTIFICATION_TELEGRAM_MAX_LENGTH)
+        .refine((value) => value === "" || TELEGRAM_CHAT_ID_PATTERN.test(value), {
+          message: t("telegramDigitsOnly"),
+        }),
+    })
+    .refine(
+      ({ telegram, call_result, limit_exhausted, escalation }) =>
+        telegram !== "" ||
+        !(
+          call_result.telegram_enabled ||
+          limit_exhausted.telegram_enabled ||
+          escalation.telegram_enabled
+        ),
+      { path: ["telegram"], message: t("telegramRequired") }
+    );
 
-export type NotificationFormData = z.infer<typeof notificationFormSchema>;
+export type NotificationFormData = z.infer<ReturnType<typeof buildNotificationFormSchema>>;
 
 const findSetting = (
   settings: NotificationSetting[],

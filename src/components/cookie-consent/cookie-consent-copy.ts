@@ -1,5 +1,6 @@
 import { LEGAL_PAGES } from "@/lib/constants";
 import type { Locale } from "@/lib/i18n/config";
+import { legalPath } from "@/lib/i18n/paths";
 
 interface ConsentCategoryCopy {
   readonly title: string;
@@ -31,7 +32,7 @@ const UK: CookieConsentCopy = {
   title: "Cookie на сайті",
   text: "Аналітичні та рекламні cookie показують нам, що працює на сайті, і допомагають показувати рекламу тим, кому вона корисна. Вмикаємо їх лише з вашої згоди, необхідні cookie працюють завжди.",
   policyLabel: "Політика cookie",
-  policyHref: POLICY_HREF,
+  policyHref: legalPath("uk", POLICY_HREF),
   acceptAll: "Прийняти всі",
   necessaryOnly: "Лише необхідні",
   customise: "Налаштувати",
@@ -55,7 +56,7 @@ const RU: CookieConsentCopy = {
   title: "Cookie на сайте",
   text: "Аналитические и рекламные cookie показывают нам, что работает на сайте, и помогают показывать рекламу тем, кому она полезна. Включаем их только с вашего согласия, необходимые cookie работают всегда.",
   policyLabel: "Политика cookie",
-  policyHref: POLICY_HREF,
+  policyHref: legalPath("ru", POLICY_HREF),
   acceptAll: "Принять все",
   necessaryOnly: "Только необходимые",
   customise: "Настроить",
@@ -79,7 +80,7 @@ const EN: CookieConsentCopy = {
   title: "Cookies on this site",
   text: "Analytics and advertising cookies show us what works on the site and help us show ads to people who find them useful. We turn them on only with your consent; necessary cookies are always on.",
   policyLabel: "Cookie policy",
-  policyHref: `${POLICY_HREF}?lang=en`,
+  policyHref: legalPath("en", POLICY_HREF),
   acceptAll: "Accept all",
   necessaryOnly: "Necessary only",
   customise: "Customise",

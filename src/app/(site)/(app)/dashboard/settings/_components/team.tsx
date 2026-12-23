@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -28,6 +29,7 @@ import {
   Label,
   Badge,
 } from "@/components/ui";
+import { useApiErrorToast } from "@/lib/hooks";
 import {
   useTeam,
   useInviteTeamMember,
@@ -35,22 +37,15 @@ import {
   useRemoveTeamMember,
 } from "@dashboard/hooks";
 import { SettingsSection } from "./settings-section";
-import { TEAM_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
 import type { TeamRole } from "@dashboard/types";
 
-const ROLE_LABELS: Record<TeamRole, string> = {
-  owner: "Власник",
-  admin: "Адмін",
-  viewer: "Тільки перегляд",
-};
-
-const ROLE_OPTIONS = [
-  { value: "admin", label: "Адмін" },
-  { value: "viewer", label: "Тільки перегляд" },
-];
+const ASSIGNABLE_ROLES = ["admin", "viewer"] as const satisfies readonly TeamRole[];
 
 export const Team = () => {
+  const t = useTranslations("settings.team");
+  const tActions = useTranslations("common.actions");
+  const tFields = useTranslations("common.fields");
+  const showApiError = useApiErrorToast();
   const { data: members = [] } = useTeam();
 
   const inviteMember = useInviteTeamMember();
@@ -62,65 +57,63 @@ export const Team = () => {
   const [inviteName, setInviteName] = useState("");
   const [inviteRole, setInviteRole] = useState<"admin" | "viewer">("viewer");
 
-  const selectedLabel = ROLE_OPTIONS.find((opt) => opt.value === inviteRole)?.label;
-
   const handleInvite = useCallback(() => {
     inviteMember.mutate(
       { email: inviteEmail, name: inviteName || undefined, role: inviteRole },
       {
         onSuccess: () => {
-          toast.success("Запрошення надіслано");
+          toast.success(t("invite.sent"));
           setShowInviteDialog(false);
           setInviteEmail("");
           setInviteName("");
         },
-        onError: (err) => handleMutationError(err, TEAM_ERROR_MESSAGES),
+        onError: (err) => showApiError(err, "team"),
       }
     );
-  }, [inviteMember, inviteEmail, inviteName, inviteRole]);
+  }, [inviteMember, inviteEmail, inviteName, inviteRole, t, showApiError]);
 
   const handleRoleChange = useCallback(
     (id: number, role: "admin" | "viewer") => {
       updateRole.mutate(
         { id, role },
         {
-          onSuccess: () => toast.success("Роль оновлено"),
-          onError: (err) => handleMutationError(err, TEAM_ERROR_MESSAGES),
+          onSuccess: () => toast.success(t("roleUpdated")),
+          onError: (err) => showApiError(err, "team"),
         }
       );
     },
-    [updateRole]
+    [updateRole, t, showApiError]
   );
 
   const handleRemove = useCallback(
     (id: number) => {
       removeMember.mutate(id, {
-        onSuccess: () => toast.success("Користувача видалено"),
-        onError: (err) => handleMutationError(err, TEAM_ERROR_MESSAGES),
+        onSuccess: () => toast.success(t("memberRemoved")),
+        onError: (err) => showApiError(err, "team"),
       });
     },
-    [removeMember]
+    [removeMember, t, showApiError]
   );
 
   return (
     <SettingsSection
-      title="Команда / ролі"
-      description="Додавайте користувачів і керуйте їхніми ролями в акаунті"
+      title={t("title")}
+      description={t("description")}
       action={
         <Button variant="outline" size="sm" onClick={() => setShowInviteDialog(true)}>
           <Plus aria-hidden="true" />
-          Додати користувача
+          {t("addUser")}
         </Button>
       }
     >
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Користувач</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Роль</TableHead>
+            <TableHead>{t("fields.user")}</TableHead>
+            <TableHead>{t("fields.email")}</TableHead>
+            <TableHead>{t("fields.role")}</TableHead>
             <TableHead className="w-10">
-              <span className="sr-only">Дії</span>
+              <span className="sr-only">{tFields("actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -135,25 +128,25 @@ export const Team = () => {
                     </AvatarFallback>
                   </Avatar>
                   <span className="font-medium">{member.name || member.email}</span>
-                  {member.role === "owner" && <Badge variant="secondary">Ви</Badge>}
+                  {member.role === "owner" && <Badge variant="secondary">{t("you")}</Badge>}
                 </div>
               </TableCell>
               <TableCell className="text-muted-foreground">{member.email}</TableCell>
               <TableCell>
                 {member.role === "owner" ? (
-                  <span className="text-sm">{ROLE_LABELS.owner}</span>
+                  <span className="text-sm">{t("roles.owner")}</span>
                 ) : (
                   <Select
                     value={member.role}
                     onValueChange={(val) => handleRoleChange(member.id, val as "admin" | "viewer")}
                   >
                     <SelectTrigger className="w-auto text-sm">
-                      <SelectValue>{ROLE_LABELS[member.role]}</SelectValue>
+                      <SelectValue>{t(`roles.${member.role}`)}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {ROLE_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
+                      {ASSIGNABLE_ROLES.map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {t(`roles.${role}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -167,7 +160,7 @@ export const Team = () => {
                     size="icon-sm"
                     className="text-destructive"
                     onClick={() => handleRemove(member.id)}
-                    aria-label="Видалити"
+                    aria-label={tActions("delete")}
                   >
                     <Trash2 aria-hidden="true" />
                   </Button>
@@ -177,17 +170,15 @@ export const Team = () => {
           ))}
         </TableBody>
       </Table>
-      <p className="text-muted-foreground text-xs">
-        Роль &quot;Адмін&quot; має повний доступ до налаштувань та управління командою
-      </p>
+      <p className="text-muted-foreground text-xs">{t("adminHint")}</p>
       <Dialog open={showInviteDialog} onOpenChange={setShowInviteDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Запросити користувача</DialogTitle>
+            <DialogTitle>{t("invite.title")}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4 py-2">
             <div className="flex flex-col gap-2">
-              <Label>Email</Label>
+              <Label>{t("fields.email")}</Label>
               <Input
                 type="email"
                 value={inviteEmail}
@@ -196,26 +187,26 @@ export const Team = () => {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Ім&apos;я (необов&apos;язково)</Label>
+              <Label>{t("invite.nameLabel")}</Label>
               <Input
                 value={inviteName}
                 onChange={(e) => setInviteName(e.target.value)}
-                placeholder="Ім'я"
+                placeholder={tFields("name")}
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>Роль</Label>
+              <Label>{t("fields.role")}</Label>
               <Select
                 value={inviteRole}
                 onValueChange={(val) => setInviteRole(val as "admin" | "viewer")}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue>{selectedLabel}</SelectValue>
+                  <SelectValue>{t(`roles.${inviteRole}`)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {ROLE_OPTIONS.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                  {ASSIGNABLE_ROLES.map((role) => (
+                    <SelectItem key={role} value={role}>
+                      {t(`roles.${role}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -224,10 +215,10 @@ export const Team = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowInviteDialog(false)}>
-              Скасувати
+              {tActions("cancel")}
             </Button>
             <Button onClick={handleInvite} disabled={!inviteEmail || inviteMember.isPending}>
-              {inviteMember.isPending ? "Запрошення..." : "Запросити"}
+              {inviteMember.isPending ? t("invite.submitting") : t("invite.submit")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ChangePlanDialog, PageError, PageHead, PageLoading } from "@/components/dashboard";
 import { Alert, AlertDescription, Button } from "@/components/ui";
 import { DEFAULT_AUTO_RENEW } from "@dashboard/billing";
@@ -27,6 +28,7 @@ const scrollToPlans = () => {
 };
 
 const BillingPage = () => {
+  const t = useTranslations("billing");
   const statsQuery = useStats();
   const billingQuery = useBillingPlans();
   const historyQuery = useBillingHistory();
@@ -49,11 +51,9 @@ const BillingPage = () => {
     [billing]
   );
 
-  if (billingQuery.isLoading) return <PageLoading message="Завантажуємо тарифи..." />;
+  if (billingQuery.isLoading) return <PageLoading message={t("page.loading")} />;
   if (billingQuery.isError || !billing) {
-    return (
-      <PageError message="Не вдалося завантажити тарифи" onRetry={() => billingQuery.refetch()} />
-    );
+    return <PageError message={t("page.loadError")} onRetry={() => billingQuery.refetch()} />;
   }
 
   const currentPlan = billing.plans.find((plan) => plan.key === billing.current);
@@ -76,17 +76,15 @@ const BillingPage = () => {
         <Alert variant="warning" className="flex items-center gap-3">
           <TriangleAlert aria-hidden="true" />
           <AlertDescription className="text-foreground">
-            {billing.expired
-              ? "Пробний період завершився. Оберіть тариф, щоб відновити доступ"
-              : "Додайте спосіб оплати, щоб не втратити доступ після завершення Trial"}
+            {billing.expired ? t("page.trialExpired") : t("page.trialActive")}
           </AlertDescription>
           <Button size="sm" onClick={scrollToPlans}>
-            Обрати тариф
+            {t("choosePlan")}
           </Button>
         </Alert>
       )}
 
-      <PageHead word="оплата" title="Тариф / оплата" tone="b" />
+      <PageHead word={t("page.headWord")} title={t("page.title")} tone="b" />
 
       <PlanOverviewSection
         currentPlan={currentPlan}
@@ -136,7 +134,7 @@ const BillingPage = () => {
       />
 
       <h2 id="plans" className="font-heading px-1 pt-2 text-3xl">
-        Тарифні плани
+        {t("page.plansTitle")}
       </h2>
       <div className="flex flex-wrap gap-4">
         {billing.plans.map((plan) => (

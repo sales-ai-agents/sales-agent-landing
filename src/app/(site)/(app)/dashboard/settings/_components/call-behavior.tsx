@@ -1,11 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Separator, Switch } from "@/components/ui";
-import { useUpdateProfile } from "@/lib/hooks";
-import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useUpdateProfile } from "@/lib/hooks";
 import { SettingsSection } from "./settings-section";
 import { RecordingRetention } from "./recording-retention";
 
@@ -20,6 +19,9 @@ export const CallBehavior = ({
   initialRecordNotice,
   initialRecordingRetentionDays,
 }: CallBehaviorProps) => {
+  const t = useTranslations("settings.callBehaviour");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
   const updateProfile = useUpdateProfile();
 
   const aiDisclosure = updateProfile.data?.account?.ai_disclosure_upfront ?? initialAiDisclosure;
@@ -29,8 +31,8 @@ export const CallBehavior = ({
     updateProfile.mutate(
       { ai_disclosure_upfront: value },
       {
-        onSuccess: () => toast.success("Налаштування збережено"),
-        onError: (err) => handleMutationError(err, AUTH_ERROR_MESSAGES),
+        onSuccess: () => toast.success(tStatus("settingsSaved")),
+        onError: (err) => showApiError(err, "auth"),
       }
     );
   };
@@ -39,46 +41,37 @@ export const CallBehavior = ({
     updateProfile.mutate(
       { record_notice: value },
       {
-        onSuccess: () => toast.success("Налаштування збережено"),
-        onError: (err) => handleMutationError(err, AUTH_ERROR_MESSAGES),
+        onSuccess: () => toast.success(tStatus("settingsSaved")),
+        onError: (err) => showApiError(err, "auth"),
       }
     );
   };
 
   return (
-    <SettingsSection
-      title="Поведінка агента під час дзвінка"
-      description="Налаштування того, що агент повідомляє на початку розмови"
-    >
+    <SettingsSection title={t("title")} description={t("description")}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium">Я віртуальний помічник</p>
-          <p className="text-muted-foreground text-xs">
-            Агент оголошує, що є ШІ, першою фразою — ще до будь-якого питання. На пряме «ви робот?»
-            агент відповідає правдиво завжди, незалежно від цього перемикача.
-          </p>
+          <p className="text-sm font-medium">{t("aiDisclosure.title")}</p>
+          <p className="text-muted-foreground text-xs">{t("aiDisclosure.description")}</p>
         </div>
         <Switch
           checked={aiDisclosure}
           onCheckedChange={handleAiDisclosureChange}
           disabled={updateProfile.isPending}
-          aria-label="Оголошувати ШІ першою фразою"
+          aria-label={t("aiDisclosure.switchLabel")}
         />
       </div>
       <Separator />
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium">Попереджати про запис розмови</p>
-          <p className="text-muted-foreground text-xs">
-            Агент додає «Розмова записується» одразу після привітання. Це обов&apos;язок власника
-            даних за законодавством — перемикач виконує його автоматично.
-          </p>
+          <p className="text-sm font-medium">{t("recordNotice.title")}</p>
+          <p className="text-muted-foreground text-xs">{t("recordNotice.description")}</p>
         </div>
         <Switch
           checked={recordNotice}
           onCheckedChange={handleRecordNoticeChange}
           disabled={updateProfile.isPending}
-          aria-label="Попереджати про запис розмови"
+          aria-label={t("recordNotice.title")}
         />
       </div>
       <Separator />

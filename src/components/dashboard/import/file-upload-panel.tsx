@@ -3,12 +3,15 @@
 import { useRef } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import { Info, Upload } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui";
+import { LOCALE_META, type AppLocale } from "@/lib/i18n/config";
 
 const SUPPORTED_EXTENSIONS = [".csv", ".xlsx"] as const;
 const ACCEPTED_FILE_EXTENSIONS = SUPPORTED_EXTENSIONS.join(",");
 const BYTES_IN_KILOBYTE = 1024;
+const FILE_SIZE_FRACTION_DIGITS = 1;
 
 interface FileUploadPanelProps {
   file: File | null;
@@ -20,12 +23,18 @@ const isSupportedFile = (file: File): boolean => {
   return SUPPORTED_EXTENSIONS.some((extension) => name.endsWith(extension));
 };
 
-const formatFileSize = (bytes: number): string => {
-  const kilobytes = bytes / BYTES_IN_KILOBYTE;
-  return `${kilobytes.toFixed(1)} КБ`;
-};
+const formatFileSize = (locale: AppLocale, bytes: number): string =>
+  new Intl.NumberFormat(LOCALE_META[locale].intl, {
+    style: "unit",
+    unit: "kilobyte",
+    unitDisplay: "short",
+    minimumFractionDigits: FILE_SIZE_FRACTION_DIGITS,
+    maximumFractionDigits: FILE_SIZE_FRACTION_DIGITS,
+  }).format(bytes / BYTES_IN_KILOBYTE);
 
 export const FileUploadPanel = ({ file, onFileChange }: FileUploadPanelProps) => {
+  const t = useTranslations("contactImport.fileUpload");
+  const locale = useLocale();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -45,7 +54,7 @@ export const FileUploadPanel = ({ file, onFileChange }: FileUploadPanelProps) =>
       <div
         role="button"
         tabIndex={0}
-        aria-label="Обрати файл контактів"
+        aria-label={t("dropzoneLabel")}
         className="border-border hover:border-primary/50 flex flex-col items-center rounded-lg border-2 border-dashed p-8 text-center transition-colors"
         onClick={() => inputRef.current?.click()}
         onDrop={handleDrop}
@@ -63,12 +72,14 @@ export const FileUploadPanel = ({ file, onFileChange }: FileUploadPanelProps) =>
         {file ? (
           <>
             <p className="text-sm font-medium">{file.name}</p>
-            <p className="text-muted-foreground mt-1 text-xs">{formatFileSize(file.size)}</p>
+            <p className="text-muted-foreground mt-1 text-xs">
+              {formatFileSize(locale, file.size)}
+            </p>
           </>
         ) : (
           <>
-            <p className="text-sm font-medium">Перетягніть файл сюди</p>
-            <p className="text-muted-foreground mt-1 text-xs">або натисніть, щоб вибрати</p>
+            <p className="text-sm font-medium">{t("dropHere")}</p>
+            <p className="text-muted-foreground mt-1 text-xs">{t("orClick")}</p>
           </>
         )}
         <Button
@@ -80,10 +91,10 @@ export const FileUploadPanel = ({ file, onFileChange }: FileUploadPanelProps) =>
             inputRef.current?.click();
           }}
         >
-          Вибрати файл
+          {t("chooseFile")}
         </Button>
-        <p className="text-muted-foreground mt-4 text-xs">Підтримувані формати: CSV, XLSX</p>
-        <p className="text-muted-foreground text-xs">Максимальний розмір файлу: 10 МБ</p>
+        <p className="text-muted-foreground mt-4 text-xs">{t("supportedFormats")}</p>
+        <p className="text-muted-foreground text-xs">{t("maxSize")}</p>
         <input
           ref={inputRef}
           type="file"
@@ -96,13 +107,13 @@ export const FileUploadPanel = ({ file, onFileChange }: FileUploadPanelProps) =>
       <div className="bg-primary/5 rounded-lg p-4">
         <div className="flex items-center gap-2">
           <Info className="text-primary h-4 w-4 shrink-0" />
-          <p className="text-sm font-medium">Вимоги до файлу</p>
+          <p className="text-sm font-medium">{t("requirements.title")}</p>
         </div>
         <ul className="text-muted-foreground mt-2 list-disc space-y-1 pl-9 text-xs">
-          <li>Рекомендовані колонки: Ім&apos;я, Телефон</li>
-          <li>Допустимі формати телефону: +380 67 123 45 67, 0671234567</li>
-          <li>Перший рядок може бути заголовком</li>
-          <li>Максимум 50 000 контактів за один імпорт</li>
+          <li>{t("requirements.columns")}</li>
+          <li>{t("requirements.phoneFormats")}</li>
+          <li>{t("requirements.header")}</li>
+          <li>{t("requirements.maxContacts")}</li>
         </ul>
       </div>
     </div>

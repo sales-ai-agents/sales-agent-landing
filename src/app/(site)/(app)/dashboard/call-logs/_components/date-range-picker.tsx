@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { format } from "date-fns";
-import { uk } from "date-fns/locale";
+import { useLocale, useTranslations } from "next-intl";
 import type { DateRange } from "react-day-picker";
 
 import { Clock, X } from "lucide-react";
@@ -14,6 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui";
+import { DATE_FNS_LOCALES } from "@/lib/i18n/formatters";
 import { cn } from "@/lib/utils";
 
 interface DateRangePickerProps {
@@ -21,17 +22,22 @@ interface DateRangePickerProps {
   onChange: (range: DateRange | undefined) => void;
 }
 
-const DISPLAY_FORMAT = "dd.MM.yyyy";
+const DISPLAY_FORMAT = "P";
 
 export const DateRangePicker = ({ value, onChange }: DateRangePickerProps) => {
+  const t = useTranslations("callLogs.dateRangePicker");
+  const locale = useLocale();
+  const dateFnsLocale = DATE_FNS_LOCALES[locale];
   const [draft, setDraft] = useState<DateRange | undefined>(value);
   const displayRange = draft ?? value;
   const hasSelection = Boolean(displayRange?.from);
+  const formatDate = (date: Date): string =>
+    format(date, DISPLAY_FORMAT, { locale: dateFnsLocale });
   const label = displayRange?.from
     ? displayRange.to
-      ? `${format(displayRange.from, DISPLAY_FORMAT)} - ${format(displayRange.to, DISPLAY_FORMAT)}`
-      : format(displayRange.from, DISPLAY_FORMAT)
-    : "Оберіть період";
+      ? `${formatDate(displayRange.from)} - ${formatDate(displayRange.to)}`
+      : formatDate(displayRange.from)
+    : t("placeholder");
 
   const handleSelect = (range: DateRange | undefined) => {
     setDraft(range);
@@ -68,7 +74,7 @@ export const DateRangePicker = ({ value, onChange }: DateRangePickerProps) => {
               variant="ghost"
               size="icon-sm"
               onClick={handleClear}
-              aria-label="Очистити період"
+              aria-label={t("clear")}
               className="z-100"
             >
               <X aria-hidden="true" />
@@ -83,7 +89,7 @@ export const DateRangePicker = ({ value, onChange }: DateRangePickerProps) => {
             selected={draft}
             onSelect={handleSelect}
             numberOfMonths={2}
-            locale={uk}
+            locale={dateFnsLocale}
           />
         </PopoverContent>
       </Popover>

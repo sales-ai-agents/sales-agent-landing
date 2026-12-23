@@ -1,6 +1,9 @@
 "use client";
 
-import { SUPPORT_BOT_SUGGESTIONS, SUPPORT_BOT_WELCOME_MESSAGE } from "@/lib/support-bot-config";
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
+
+import { SUPPORT_BOT_SUGGESTION_KEYS } from "@/lib/support-bot-config";
 import { ASSISTANT_MESSAGE_MAX_LENGTH, getComposerHint } from "@dashboard/assistant";
 import type { AssistantConversation } from "@dashboard/types";
 import { ChatBubble } from "./chat-bubble";
@@ -15,8 +18,6 @@ import { AssistantPendingCard } from "./assistant-pending-card";
 import { AssistantResetButton } from "./assistant-reset-button";
 import { useAssistantController } from "./use-assistant-controller";
 
-const BUSY_LABEL = "Дмитро працює над запитом. Це може зайняти до хвилини.";
-
 interface AssistantConversationViewProps {
   conversation: AssistantConversation;
   onClose: () => void;
@@ -26,10 +27,16 @@ export const AssistantConversationView = ({
   conversation,
   onClose,
 }: AssistantConversationViewProps) => {
+  const t = useTranslations("assistant");
+  const tComposer = useTranslations("assistant.composer");
   const { messages, pending } = conversation;
   const { input, setInput, isBusy, send, decide } = useAssistantController(conversation);
   const scrollRef = useScrollToBottom(`${messages.length}:${pending?.id}:${isBusy}`);
   const handleLinkClick = useInternalLinkClick(onClose);
+  const suggestions = useMemo(
+    () => SUPPORT_BOT_SUGGESTION_KEYS.map((key) => t(`suggestions.${key}`)),
+    [t]
+  );
 
   return (
     <>
@@ -39,13 +46,9 @@ export const AssistantConversationView = ({
         </div>
       )}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4" onClick={handleLinkClick}>
-        <ChatWelcome text={SUPPORT_BOT_WELCOME_MESSAGE} />
+        <ChatWelcome text={t("welcome")} />
         {messages.length === 0 && (
-          <ChatSuggestions
-            suggestions={SUPPORT_BOT_SUGGESTIONS}
-            onSelect={send}
-            isDisabled={isBusy}
-          />
+          <ChatSuggestions suggestions={suggestions} onSelect={send} isDisabled={isBusy} />
         )}
         <div className="mt-4 flex flex-col gap-4">
           {messages.map((message) => (
@@ -56,7 +59,7 @@ export const AssistantConversationView = ({
           {pending && (
             <AssistantPendingCard pending={pending} isDisabled={isBusy} onDecision={decide} />
           )}
-          {isBusy && <ChatTypingIndicator label={BUSY_LABEL} />}
+          {isBusy && <ChatTypingIndicator label={t("chat.busy")} />}
         </div>
       </div>
       <ChatComposer
@@ -65,7 +68,7 @@ export const AssistantConversationView = ({
         onSubmit={send}
         isDisabled={isBusy}
         maxLength={ASSISTANT_MESSAGE_MAX_LENGTH}
-        hint={getComposerHint(conversation)}
+        hint={getComposerHint(conversation, tComposer)}
       />
     </>
   );

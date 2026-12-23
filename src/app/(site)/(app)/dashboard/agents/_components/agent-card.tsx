@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Info, Mic, Pause, Pencil, PhoneOutgoing, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Button,
   Card,
@@ -11,8 +12,10 @@ import {
   buttonVariants,
 } from "@/components/ui";
 import { VoiceWave } from "@/components/dashboard";
-import { cn, formatMinutesUsed, formatNumber, formatTimeSaved } from "@/lib/utils";
-import type { Agent, CanTestReason } from "@dashboard/types";
+import { useFormatters } from "@/lib/hooks";
+import type { TranslationKey, Translator } from "@/lib/i18n/types";
+import { cn } from "@/lib/utils";
+import type { Agent } from "@dashboard/types";
 import { AgentIdentity } from "./agent-identity";
 import { AgentMetric } from "./agent-metric";
 
@@ -23,50 +26,39 @@ export interface AgentCardProps {
   onStartCampaign: () => void;
 }
 
-const TEST_TOOLTIP_READY = "Дзвінок надійде на ваш номер - клієнтам ми не телефонуватимемо";
-const TEST_TOOLTIP_UNAVAILABLE = "Тестовий дзвінок зараз недоступний";
-
-const CAN_TEST_REASON_LABELS: Record<NonNullable<CanTestReason>, string> = {
-  no_instructions: "Додайте інструкції агенту, щоб здійснити тестовий дзвінок",
-  minutes_exhausted: "Хвилини вичерпано — поповніть рахунок",
-  plan_expired: "Строк тарифу вийшов — продовжіть підписку",
-  calls_blocked: "Дзвінки зупинені — зверніться до підтримки",
-  email_not_verified: "Підтвердіть пошту в налаштуваннях профілю",
-  daily_limit: "Добовий ліміт дзвінків вичерпано — спробуйте завтра",
-};
-
-const getTestTooltip = ({ can_test, can_test_reason }: Agent): string => {
-  if (can_test) return TEST_TOOLTIP_READY;
-  return (can_test_reason && CAN_TEST_REASON_LABELS[can_test_reason]) || TEST_TOOLTIP_UNAVAILABLE;
+const getTestTooltip = (t: Translator<"agents">, { can_test, can_test_reason }: Agent): string => {
+  if (can_test) return t("testCall.description");
+  const reasonKey = `card.testUnavailable.reasons.${can_test_reason}` as TranslationKey<"agents">;
+  return can_test_reason && t.has(reasonKey) ? t(reasonKey) : t("card.testUnavailable.default");
 };
 
 const WAVE_BARS = 40;
 const PERCENT = 100;
+const EMPTY_VALUE = "—";
+
+const formatPercent = (value: number | null | undefined): string =>
+  value != null ? `${Math.round(value)}%` : EMPTY_VALUE;
 
 const AgentMetrics = ({ stats }: { stats: Agent["stats"] }) => {
-  const efficiency = stats?.efficiency_pct;
+  const t = useTranslations("agents.card.metrics");
+  const format = useFormatters();
   const minutesShare = stats?.minutes_share_pct;
   return (
     <>
       <div className="grid grid-cols-3 gap-3">
-        <AgentMetric label="Усього дзвінків" value={formatNumber(stats?.total_calls ?? 0)} />
+        <AgentMetric label={t("totalCalls")} value={format.number(stats?.total_calls ?? 0)} />
+        <AgentMetric label={t("efficiency")} value={formatPercent(stats?.efficiency_pct)} />
         <AgentMetric
-          label="Ефективність"
-          value={efficiency != null ? `${Math.round(efficiency)}%` : "—"}
-        />
-        <AgentMetric
-          label="Заощаджено часу"
-          value={formatTimeSaved(stats?.talk_minutes_saved ?? 0)}
+          label={t("timeSaved")}
+          value={format.timeSaved(stats?.talk_minutes_saved ?? 0)}
         />
       </div>
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Використано хвилин</span>
+          <span className="text-muted-foreground">{t("minutesUsed")}</span>
           <span className="font-mono">
-            <b>{formatMinutesUsed(stats?.minutes_used ?? 0)}</b>{" "}
-            <span className="text-muted-foreground">
-              · {minutesShare != null ? `${Math.round(minutesShare)}%` : "—"}
-            </span>
+            <b>{format.minutes(stats?.minutes_used ?? 0)}</b>{" "}
+            <span className="text-muted-foreground">· {formatPercent(minutesShare)}</span>
           </span>
         </div>
         <VoiceWave fraction={(minutesShare ?? 0) / PERCENT} bars={WAVE_BARS} />
@@ -83,32 +75,38 @@ const TestButton = ({
   canTest: boolean;
   tooltip: string;
   onTest: () => void;
-}) => (
-  <Tooltip>
-    <TooltipTrigger
-      render={
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          aria-disabled={!canTest}
-          onClick={canTest ? onTest : undefined}
-          className={cn(!canTest && "cursor-default opacity-50")}
-        />
-      }
-    >
-      <Mic aria-hidden="true" />
-      Тестувати
-      <Info className="size-3 opacity-60" aria-hidden="true" />
-    </TooltipTrigger>
-    <TooltipContent>{tooltip}</TooltipContent>
-  </Tooltip>
-);
+}) => {
+  const t = useTranslations("agents.card.actions");
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            aria-disabled={!canTest}
+            onClick={canTest ? onTest : undefined}
+            className={cn(!canTest && "cursor-default opacity-50")}
+          />
+        }
+      >
+        <Mic aria-hidden="true" />
+        {t("test")}
+        <Info className="size-3 opacity-60" aria-hidden="true" />
+      </TooltipTrigger>
+      <TooltipContent>{tooltip}</TooltipContent>
+    </Tooltip>
+  );
+};
 
 export const AgentCard = ({ agent, onToggle, onTest, onStartCampaign }: AgentCardProps) => {
+  const t = useTranslations("agents");
+  const tCommon = useTranslations("common.actions");
   const isActive = agent.is_active;
   const canTest = agent.can_test ?? false;
-  const tooltip = getTestTooltip(agent);
+  const tooltip = getTestTooltip(t, agent);
 
   return (
     <Card className="flex flex-col gap-5 p-6">
@@ -120,25 +118,25 @@ export const AgentCard = ({ agent, onToggle, onTest, onStartCampaign }: AgentCar
           href={`/dashboard/agents/${agent.id}/edit`}
         >
           <Pencil aria-hidden="true" />
-          Редагувати
+          {tCommon("edit")}
         </Link>
         <TestButton canTest={canTest} tooltip={tooltip} onTest={onTest} />
         {agent.call_direction === "outbound" && (
           <Button type="button" variant="ghost" size="sm" onClick={onStartCampaign}>
             <PhoneOutgoing aria-hidden="true" />
-            Запустити обдзвін
+            {t("card.actions.startCampaign")}
           </Button>
         )}
         <Button type="button" variant="ghost" size="sm" onClick={onToggle}>
           {isActive ? (
             <>
               <Pause aria-hidden="true" />
-              Пауза
+              {t("card.actions.pause")}
             </>
           ) : (
             <>
               <Play aria-hidden="true" />
-              Активувати
+              {t("card.actions.activate")}
             </>
           )}
         </Button>

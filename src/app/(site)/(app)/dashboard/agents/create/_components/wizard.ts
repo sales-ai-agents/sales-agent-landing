@@ -1,7 +1,7 @@
 import type { DeepPartial } from "react-hook-form";
 
 import {
-  createAgentBaseSchema,
+  buildCreateAgentBaseSchema,
   contactSelectionIsValid,
   numberSelectionIsValid,
   type CallDirection,
@@ -9,6 +9,12 @@ import {
 } from "@/lib/schemas";
 
 export type WizardStep = "basics" | "callType" | "schedule" | "number" | "instructions";
+
+type CreateAgentBaseSchema = ReturnType<typeof buildCreateAgentBaseSchema>;
+
+type StepSchema = ReturnType<CreateAgentBaseSchema["pick"]>;
+
+export type StepSchemas = Record<WizardStep, StepSchema | null>;
 
 const STEP_FIELDS: Record<WizardStep, (keyof CreateAgentFormData)[]> = {
   basics: ["name", "voice"],
@@ -25,8 +31,8 @@ export const getWizardSteps = (callDirection: CallDirection): WizardStep[] =>
 
 export const getStepFields = (step: WizardStep): (keyof CreateAgentFormData)[] => STEP_FIELDS[step];
 
-const STEP_SCHEMAS = ALL_STEPS.reduce(
-  (schemas, step) => {
+export const buildStepSchemas = (baseSchema: CreateAgentBaseSchema): StepSchemas =>
+  ALL_STEPS.reduce((schemas, step) => {
     const fields = STEP_FIELDS[step];
     if (fields.length === 0) {
       schemas[step] = null;
@@ -37,17 +43,16 @@ const STEP_SCHEMAS = ALL_STEPS.reduce(
       (shape, field) => ({ ...shape, [field]: true }),
       {} as Partial<Record<keyof CreateAgentFormData, true>>
     );
-    schemas[step] = createAgentBaseSchema.pick(mask);
+    schemas[step] = baseSchema.pick(mask);
     return schemas;
-  },
-  {} as Record<WizardStep, ReturnType<typeof createAgentBaseSchema.pick> | null>
-);
+  }, {} as StepSchemas);
 
 export const isStepValid = (
+  stepSchemas: StepSchemas,
   step: WizardStep,
   values: DeepPartial<CreateAgentFormData>
 ): boolean => {
-  const schema = STEP_SCHEMAS[step];
+  const schema = stepSchemas[step];
   if (schema && !schema.safeParse(values).success) return false;
   if (step === "callType" && !contactSelectionIsValid(values)) return false;
   if (step === "number" && !numberSelectionIsValid(values)) return false;

@@ -1,5 +1,6 @@
 import type { Speaker } from "@/components/landing/data";
 import type { DemoScenario } from "@/components/landing/demo-scenarios";
+import type { Locale } from "@/lib/i18n/config";
 
 const TYPING_LEAD_SECONDS = 1.2;
 
@@ -13,6 +14,7 @@ export interface ChatMessage {
 interface ChatInput {
   readonly scenario: DemoScenario;
   readonly scenarioIndex: number;
+  readonly locale: Locale;
   readonly currentTime: number;
   readonly playing: boolean;
 }
@@ -20,6 +22,7 @@ interface ChatInput {
 export function buildChatMessages({
   scenario,
   scenarioIndex,
+  locale,
   currentTime,
   playing,
 }: ChatInput): ChatMessage[] {
@@ -30,7 +33,7 @@ export function buildChatMessages({
     id: `${scenarioIndex}-${lineIndex}`,
     speaker: line.speaker,
     typing: false,
-    text: line.text,
+    text: line.text[locale],
   }));
 
   const next = scenario.chat[spoken.length];

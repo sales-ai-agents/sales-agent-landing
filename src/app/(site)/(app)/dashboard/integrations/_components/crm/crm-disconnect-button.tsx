@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui";
-import { CRM_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useDisconnectCrm } from "@dashboard/hooks";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 
@@ -14,16 +14,20 @@ interface CrmDisconnectButtonProps {
 }
 
 export const CrmDisconnectButton = ({ providerName }: CrmDisconnectButtonProps) => {
+  const t = useTranslations("integrations.crm.disconnectDialog");
+  const tShared = useTranslations("integrations.shared");
+  const tActions = useTranslations("common.actions");
+  const showApiError = useApiErrorToast();
   const disconnectCrm = useDisconnectCrm();
   const [isOpen, setIsOpen] = useState(false);
 
   const disconnect = (): void => {
     disconnectCrm.mutate(undefined, {
       onSuccess: () => {
-        toast.success(`${providerName} відключено`);
+        toast.success(tShared("disconnectedToast", { name: providerName }));
         setIsOpen(false);
       },
-      onError: (error) => handleMutationError(error, CRM_ERROR_MESSAGES),
+      onError: (error) => showApiError(error, "crm"),
     });
   };
 
@@ -36,13 +40,13 @@ export const CrmDisconnectButton = ({ providerName }: CrmDisconnectButtonProps) 
         className="text-destructive"
         onClick={() => setIsOpen(true)}
       >
-        Відключити
+        {tActions("disconnect")}
       </Button>
       <ConfirmDialog
         open={isOpen}
-        title={`Відключити ${providerName}?`}
-        description={`Нові дзвінки більше не надсилатимуться в ${providerName}. Те, що вже там є, лишиться.`}
-        confirmLabel="Відключити"
+        title={t("title", { name: providerName })}
+        description={t("description", { name: providerName })}
+        confirmLabel={tActions("disconnect")}
         isDestructive
         isPending={disconnectCrm.isPending}
         onConfirm={disconnect}

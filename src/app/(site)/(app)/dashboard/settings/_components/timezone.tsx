@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -12,9 +13,7 @@ import {
   ComboboxList,
   Label,
 } from "@/components/ui";
-import { useUpdateProfile } from "@/lib/hooks";
-import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useUpdateProfile } from "@/lib/hooks";
 import { SettingsSection } from "./settings-section";
 import { buildTimezoneOptions, canonicalizeTimezone, type TimezoneOption } from "@/lib/timezones";
 
@@ -25,6 +24,8 @@ interface TimezoneProps {
 }
 
 export const Timezone = ({ initialTimezone }: TimezoneProps) => {
+  const t = useTranslations("settings.timezone");
+  const showApiError = useApiErrorToast();
   const options = useMemo(() => buildTimezoneOptions(), []);
   const updateProfile = useUpdateProfile();
 
@@ -39,19 +40,16 @@ export const Timezone = ({ initialTimezone }: TimezoneProps) => {
     updateProfile.mutate(
       { timezone: option.value },
       {
-        onSuccess: () => toast.success("Таймзону оновлено"),
-        onError: (err) => handleMutationError(err, AUTH_ERROR_MESSAGES),
+        onSuccess: () => toast.success(t("updated")),
+        onError: (err) => showApiError(err, "auth"),
       }
     );
   };
 
   return (
-    <SettingsSection
-      title="Таймзона"
-      description="Оберіть часовий пояс для коректного відображення часу в системі та звітах"
-    >
+    <SettingsSection title={t("title")} description={t("description")}>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="timezone">Часовий пояс</Label>
+        <Label htmlFor="timezone">{t("label")}</Label>
         <Combobox
           items={options}
           value={selected}
@@ -60,9 +58,9 @@ export const Timezone = ({ initialTimezone }: TimezoneProps) => {
           itemToStringValue={(option) => option.value}
           disabled={updateProfile.isPending}
         >
-          <ComboboxInput id="timezone" placeholder="Пошук часового поясу..." />
+          <ComboboxInput id="timezone" placeholder={t("searchPlaceholder")} />
           <ComboboxContent>
-            <ComboboxEmpty>Часовий пояс не знайдено</ComboboxEmpty>
+            <ComboboxEmpty>{t("empty")}</ComboboxEmpty>
             <ComboboxList>
               {(option: TimezoneOption) => (
                 <ComboboxItem key={option.value} value={option}>
@@ -72,9 +70,7 @@ export const Timezone = ({ initialTimezone }: TimezoneProps) => {
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
-        <p className="text-muted-foreground text-xs">
-          Час у системі буде відображатися відповідно до обраного часового поясу
-        </p>
+        <p className="text-muted-foreground text-xs">{t("hint")}</p>
       </div>
     </SettingsSection>
   );

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { Bot, Loader2, Plus, PhoneCall } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import Link from "next/link";
@@ -15,12 +16,18 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui";
-import { FilterSelect, PageEmpty, PageError, PageLoading } from "@/components/dashboard";
+import {
+  FilterSelect,
+  PageEmpty,
+  PageError,
+  PageLoading,
+  type FilterOption,
+} from "@/components/dashboard";
 import { useAgents, useToggleAgentStatus, useTestCall } from "@dashboard/hooks";
-import { AGENT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
+import { LOCALE_META } from "@/lib/i18n/config";
 import type { Agent } from "@dashboard/types";
-import { DEFAULT_STATS_PERIOD_DAYS, STATS_PERIOD_OPTIONS } from "../_lib/stats-period";
+import { DEFAULT_STATS_PERIOD_DAYS, useStatsPeriodOptions } from "../_lib/stats-period";
 import { AgentCard } from "./agent-card";
 import { CreateAgentCard } from "./create-agent-card";
 import { CampaignsSection } from "./campaigns/campaigns-section";
@@ -28,24 +35,21 @@ import { StartCampaignDialog } from "./campaigns/start-campaign-dialog";
 import { PhoneField } from "./connect-number/phone-field";
 import { isValidUaPhone, normalizeUaPhone } from "./connect-number/constants";
 
-const STATUS_OPTIONS = [
-  { value: 1, label: "Активні" },
-  { value: 2, label: "Неактивні" },
-];
-const TYPE_OPTIONS = [
-  { value: 1, label: "Вхідні" },
-  { value: 2, label: "Вихідні" },
-];
-const SORT_OPTIONS = [
-  { value: 1, label: "Дзвінки" },
-  { value: 2, label: "Назва" },
-];
 const SORT_BY_EFFICIENCY = 0;
 const SORT_BY_CALLS = 1;
+const SORT_BY_NAME = 2;
 const STATUS_ACTIVE = 1;
+const STATUS_INACTIVE = 2;
 const TYPE_INBOUND = 1;
+const TYPE_OUTBOUND = 2;
 
-const applyFilters = (agents: Agent[], status: number, type: number, sort: number): Agent[] => {
+const applyFilters = (
+  agents: Agent[],
+  status: number,
+  type: number,
+  sort: number,
+  intlLocale: string
+): Agent[] => {
   const filtered = agents.filter((agent) => {
     if (status && agent.is_active !== (status === STATUS_ACTIVE)) return false;
     if (type && agent.call_direction !== (type === TYPE_INBOUND ? "inbound" : "outbound")) {
@@ -58,11 +62,16 @@ const applyFilters = (agents: Agent[], status: number, type: number, sort: numbe
       return (b.stats?.efficiency_pct ?? -1) - (a.stats?.efficiency_pct ?? -1);
     }
     if (sort === SORT_BY_CALLS) return (b.stats?.total_calls ?? 0) - (a.stats?.total_calls ?? 0);
-    return a.name.localeCompare(b.name, "uk");
+    return a.name.localeCompare(b.name, intlLocale);
   });
 };
 
 export const VoiceAgentsView = () => {
+  const t = useTranslations("agents");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
+  const showApiError = useApiErrorToast();
+  const statsPeriodOptions = useStatsPeriodOptions();
   const [days, setDays] = useState(DEFAULT_STATS_PERIOD_DAYS);
   const [statusFilter, setStatusFilter] = useState(0);
   const [typeFilter, setTypeFilter] = useState(0);
@@ -79,20 +88,43 @@ export const VoiceAgentsView = () => {
     agentName: string;
   } | null>(null);
 
+  const statusOptions = useMemo<FilterOption[]>(
+    () => [
+      { value: STATUS_ACTIVE, label: t("voiceList.filters.status.active") },
+      { value: STATUS_INACTIVE, label: t("voiceList.filters.status.inactive") },
+    ],
+    [t]
+  );
+  const typeOptions = useMemo<FilterOption[]>(
+    () => [
+      { value: TYPE_INBOUND, label: t("voiceList.filters.type.inbound") },
+      { value: TYPE_OUTBOUND, label: t("voiceList.filters.type.outbound") },
+    ],
+    [t]
+  );
+  const sortOptions = useMemo<FilterOption[]>(
+    () => [
+      { value: SORT_BY_CALLS, label: t("voiceList.filters.sort.calls") },
+      { value: SORT_BY_NAME, label: t("voiceList.filters.sort.name") },
+    ],
+    [t]
+  );
+
   const handleToggle = useCallback(
     (agent: Agent) => {
       toggleStatus.mutate(
         { id: agent.id, is_active: !agent.is_active },
         {
           onSuccess: (_data, variables) => {
-            const label = variables.is_active ? "активовано" : "призупинено";
-            toast.success(`Агента ${label}`);
+            toast.success(
+              variables.is_active ? t("voiceList.toggled.activated") : t("voiceList.toggled.paused")
+            );
           },
-          onError: (err) => handleMutationError(err, AGENT_ERROR_MESSAGES),
+          onError: (err) => showApiError(err, "agent"),
         }
       );
     },
-    [toggleStatus]
+    [toggleStatus, t, showApiError]
   );
 
   const handleDialogOpenChange = useCallback(
@@ -111,29 +143,35 @@ export const VoiceAgentsView = () => {
       { agent_id: testDialog.agentId, phone: normalizeUaPhone(testPhone) },
       {
         onSuccess: () => {
-          toast.success("Зараз вам подзвонить +380 91 481 05 42 — візьміть, будь ласка.");
+          toast.success(t("testCall.started"));
           setTestDialog(null);
           setTestPhone("");
         },
-        onError: (err) => handleMutationError(err, AGENT_ERROR_MESSAGES),
+        onError: (err) => showApiError(err, "agent"),
       }
     );
-  }, [testDialog, testPhone, testCall]);
+  }, [testDialog, testPhone, testCall, t, showApiError]);
 
-  if (isLoading) return <PageLoading message="Завантажуємо агентів..." />;
-  if (error) return <PageError message={error.message} onRetry={refetch} />;
-  const visibleAgents = applyFilters(agents, statusFilter, typeFilter, sort);
+  if (isLoading) return <PageLoading message={t("voiceList.loading")} />;
+  if (error) return <PageError error={error} onRetry={refetch} />;
+  const visibleAgents = applyFilters(
+    agents,
+    statusFilter,
+    typeFilter,
+    sort,
+    LOCALE_META[locale].intl
+  );
 
   if (agents.length === 0) {
     return (
       <PageEmpty
         icon={Bot}
-        title="Агентів ще немає"
-        description={<p>Створіть свого першого AI голосового агента</p>}
+        title={t("voiceList.empty.title")}
+        description={<p>{t("voiceList.empty.description")}</p>}
         action={
           <Link className={buttonVariants()} href="/dashboard/agents/create">
             <Plus aria-hidden="true" />
-            Створити агента
+            {t("voiceList.createAgent")}
           </Link>
         }
       />
@@ -144,30 +182,30 @@ export const VoiceAgentsView = () => {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
         <FilterSelect
-          label="Статус"
-          allLabel="Усі статуси"
+          label={tCommon("fields.status")}
+          allLabel={t("voiceList.filters.status.all")}
           value={statusFilter}
-          options={STATUS_OPTIONS}
+          options={statusOptions}
           onChange={setStatusFilter}
         />
         <FilterSelect
-          label="Тип"
-          allLabel="Усі типи"
+          label={t("voiceList.filters.type.label")}
+          allLabel={t("voiceList.filters.type.all")}
           value={typeFilter}
-          options={TYPE_OPTIONS}
+          options={typeOptions}
           onChange={setTypeFilter}
         />
         <FilterSelect
-          label="Сортування"
-          allLabel="Ефективність"
+          label={t("voiceList.filters.sort.label")}
+          allLabel={t("voiceList.filters.sort.efficiency")}
           value={sort}
-          options={SORT_OPTIONS}
+          options={sortOptions}
           onChange={setSort}
         />
         <FilterSelect
-          label="Період статистики"
+          label={t("voiceList.filters.period")}
           value={days}
-          options={STATS_PERIOD_OPTIONS}
+          options={statsPeriodOptions}
           onChange={setDays}
         />
       </div>
@@ -184,12 +222,12 @@ export const VoiceAgentsView = () => {
         ))}
         <CreateAgentCard
           href="/dashboard/agents/create"
-          title="Створити агента"
-          description="Оберіть голос і сценарій, і новий агент почне дзвонити"
+          title={t("voiceList.createAgent")}
+          description={t("voiceList.createCardDescription")}
         />
       </div>
       <p className="text-muted-foreground text-sm">
-        Показано 1-{visibleAgents.length} з {agents.length} агентів
+        {t("voiceList.shown", { shown: visibleAgents.length, total: agents.length })}
       </p>
       <StartCampaignDialog agent={campaignAgent} onClose={() => setCampaignAgent(null)} />
 
@@ -200,7 +238,7 @@ export const VoiceAgentsView = () => {
       >
         <DialogContent showCloseButton={!testCall.isPending}>
           <DialogHeader>
-            <DialogTitle>Тестовий дзвінок — {testDialog?.agentName}</DialogTitle>
+            <DialogTitle>{t("testCall.title", { name: testDialog?.agentName ?? "" })}</DialogTitle>
           </DialogHeader>
 
           {testCall.isPending ? (
@@ -210,29 +248,27 @@ export const VoiceAgentsView = () => {
               aria-busy="true"
             >
               <Loader2 className="text-primary h-8 w-8 animate-spin" aria-hidden="true" />
-              <p className="text-sm font-medium">Ініціюємо дзвінок...</p>
-              <p className="text-muted-foreground text-sm">Зачекайте, це займе кілька секунд</p>
+              <p className="text-sm font-medium">{t("testCall.pending")}</p>
+              <p className="text-muted-foreground text-sm">{t("testCall.pendingHint")}</p>
             </div>
           ) : (
             <>
-              <p className="text-muted-foreground text-sm">
-                Дзвінок надійде на ваш номер — клієнтам ми не телефонуватимемо
-              </p>
+              <p className="text-muted-foreground text-sm">{t("testCall.description")}</p>
               <div className="my-3">
                 <PhoneField
                   id="test-call-phone"
-                  label="Номер телефону для тестового дзвінка"
+                  label={t("testCall.phoneLabel")}
                   value={testPhone}
                   onChange={setTestPhone}
                 />
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setTestDialog(null)}>
-                  Скасувати
+                  {tCommon("actions.cancel")}
                 </Button>
                 <Button onClick={handleTestCall} disabled={!isValidUaPhone(testPhone)}>
                   <PhoneCall className="mr-2 h-4 w-4" />
-                  Зателефонувати
+                  {t("testCall.submit")}
                 </Button>
               </DialogFooter>
             </>

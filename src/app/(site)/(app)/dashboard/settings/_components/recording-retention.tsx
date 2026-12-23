@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Input, Label } from "@/components/ui";
-import { useUpdateProfile } from "@/lib/hooks";
-import { AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useUpdateProfile } from "@/lib/hooks";
 
 const DEFAULT_RETENTION_DAYS = 90;
 const MIN_DAYS = 0;
@@ -17,6 +16,9 @@ interface RecordingRetentionProps {
 }
 
 export const RecordingRetention = ({ initialDays }: RecordingRetentionProps) => {
+  const t = useTranslations("settings.callBehaviour.recordingRetention");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
   const updateProfile = useUpdateProfile();
   const currentDays = updateProfile.data?.account?.recording_retention_days ?? initialDays;
   const [inputValue, setInputValue] = useState(String(currentDays));
@@ -37,11 +39,11 @@ export const RecordingRetention = ({ initialDays }: RecordingRetentionProps) => 
         onSuccess: (data) => {
           const saved = data.account.recording_retention_days ?? DEFAULT_RETENTION_DAYS;
           setInputValue(String(saved));
-          toast.success("Налаштування збережено");
+          toast.success(tStatus("settingsSaved"));
         },
         onError: (err) => {
           setInputValue(String(currentDays));
-          handleMutationError(err, AUTH_ERROR_MESSAGES);
+          showApiError(err, "auth");
         },
       }
     );
@@ -49,7 +51,7 @@ export const RecordingRetention = ({ initialDays }: RecordingRetentionProps) => 
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor="recording-retention">Зберігати записи розмов (днів)</Label>
+      <Label htmlFor="recording-retention">{t("label")}</Label>
       <Input
         id="recording-retention"
         type="number"
@@ -63,7 +65,7 @@ export const RecordingRetention = ({ initialDays }: RecordingRetentionProps) => 
         aria-describedby="recording-retention-hint"
       />
       <p id="recording-retention-hint" className="text-muted-foreground text-xs">
-        Старші записи видаляються автоматично. Розшифровки й звіти лишаються. 0 — не зберігати.
+        {t("hint")}
       </p>
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Label,
   Select,
@@ -20,8 +22,6 @@ interface CrmOptionSelectProps {
   onChange: (value: number | null) => void;
 }
 
-const DEFAULT_LABEL = "За замовчуванням CRM";
-
 export const CrmOptionSelect = ({
   id,
   label,
@@ -30,10 +30,12 @@ export const CrmOptionSelect = ({
   disabled,
   onChange,
 }: CrmOptionSelectProps) => {
+  const t = useTranslations("integrations.crm.settings");
+  const defaultLabel = t("defaultOption");
   const selected = value === null || value === undefined ? CRM_DEFAULT_OPTION : String(value);
 
   const renderLabel = (key: string | null): string =>
-    options.find((option) => String(option.id) === key)?.title ?? DEFAULT_LABEL;
+    options.find((option) => String(option.id) === key)?.title ?? defaultLabel;
 
   const handleChange = (next: string | null): void => {
     if (!next) return;
@@ -48,7 +50,7 @@ export const CrmOptionSelect = ({
           <SelectValue>{renderLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={CRM_DEFAULT_OPTION}>{DEFAULT_LABEL}</SelectItem>
+          <SelectItem value={CRM_DEFAULT_OPTION}>{defaultLabel}</SelectItem>
           {options.map((option) => (
             <SelectItem key={option.id} value={String(option.id)}>
               {option.title}

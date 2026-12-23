@@ -1,4 +1,5 @@
 import { CircleAlert, CircleCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui";
 import type { TestWebhookResponse } from "@dashboard/types";
@@ -9,7 +10,8 @@ interface WebhookTestResultProps {
 }
 
 export const WebhookTestResult = ({ result }: WebhookTestResultProps) => {
-  const { tone, title, description } = describeTestResult(result);
+  const t = useTranslations("integrations.webhook.testResult");
+  const { tone, title, description } = describeTestResult(result, t);
   const Icon = tone === "success" ? CircleCheck : CircleAlert;
 
   return (

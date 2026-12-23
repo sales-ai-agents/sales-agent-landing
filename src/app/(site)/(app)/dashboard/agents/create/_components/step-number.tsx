@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { Controller, type UseFormReturn } from "react-hook-form";
+import { useTranslations } from "next-intl";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui";
 import type { CallDirection, CreateAgentFormData } from "@/lib/schemas";
@@ -16,22 +17,6 @@ interface StepNumberProps {
   numbers: AgentNumber[];
 }
 
-interface StepCopy {
-  title: string;
-  subtitle: string;
-}
-
-const STEP_COPY: Record<CallDirection, StepCopy> = {
-  inbound: {
-    title: "Номер для вхідних дзвінків",
-    subtitle: "Оберіть номер, на який дзвонитимуть клієнти. На нього відповідатиме цей агент.",
-  },
-  outbound: {
-    title: "Номер для дзвінків",
-    subtitle: "Оберіть номер, з якого дзвонитиме агент.",
-  },
-};
-
 const matchesDirection = (number: AgentNumber, callDirection: CallDirection): boolean => {
   if (number.direction === "both") return true;
   if (number.direction === callDirection) return true;
@@ -39,6 +24,7 @@ const matchesDirection = (number: AgentNumber, callDirection: CallDirection): bo
 };
 
 export const StepNumber = ({ form, numbers }: StepNumberProps) => {
+  const t = useTranslations("agentForm.steps.number");
   const { data: callerId } = useOutboundCallerId();
   const callDirection = form.watch("callDirection");
   const selectedNumberId = form.watch("numberId");
@@ -49,7 +35,6 @@ export const StepNumber = ({ form, numbers }: StepNumberProps) => {
   );
 
   const showRequiredHint = availableNumbers.length > 0 && !selectedNumberId;
-  const copy = STEP_COPY[callDirection];
 
   const handleConnected = (numberId: number): void => {
     form.setValue("numberId", numberId, { shouldValidate: true, shouldDirty: true });
@@ -58,24 +43,26 @@ export const StepNumber = ({ form, numbers }: StepNumberProps) => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-xl font-bold">{copy.title}</h2>
-        <p className="text-muted-foreground mt-1 text-sm">{copy.subtitle}</p>
+        <h2 className="font-display text-xl font-bold">{t(`direction.${callDirection}.title`)}</h2>
+        <p className="text-muted-foreground mt-1 text-sm">
+          {t(`direction.${callDirection}.description`)}
+        </p>
       </div>
 
       <Tabs defaultValue="my-numbers">
         <TabsList className="w-full">
           <TabsTrigger value="my-numbers" className="flex-1">
-            Мої номери
+            {t("tabs.myNumbers")}
           </TabsTrigger>
           <TabsTrigger value="connect" className="flex-1">
-            Підключити номер
+            {t("tabs.connect")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="my-numbers" className="mt-4">
           {availableNumbers.length === 0 ? (
             <div className="border-border text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">
-              Ще немає підходящих номерів. Підключіть номер на вкладці «Підключити номер».
+              {t("empty")}
             </div>
           ) : (
             <Controller
@@ -93,9 +80,7 @@ export const StepNumber = ({ form, numbers }: StepNumberProps) => {
             />
           )}
           {showRequiredHint && (
-            <p className="text-muted-foreground mt-3 text-sm">
-              Оберіть щонайменше один номер, щоб продовжити.
-            </p>
+            <p className="text-muted-foreground mt-3 text-sm">{t("requiredHint")}</p>
           )}
         </TabsContent>
 

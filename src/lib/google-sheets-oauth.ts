@@ -1,3 +1,9 @@
+import { CodedError } from "@/lib/coded-error";
+
+export type GoogleSheetsOAuthErrorCode = "crypto_unavailable" | "storage_unavailable";
+
+export class GoogleSheetsOAuthError extends CodedError<GoogleSheetsOAuthErrorCode> {}
+
 const GOOGLE_SHEETS_OAUTH_STATE_KEY = "google_sheets_oauth_state";
 const STATE_TTL_MS = 10 * 60 * 1000;
 const RANDOM_TOKEN_BYTES = 32;
@@ -26,9 +32,7 @@ const generateSecureRandomToken = (): string => {
     }
   }
 
-  throw new Error(
-    "Криптографічно надійний генератор випадкових чисел недоступний у вашому браузері."
-  );
+  throw new GoogleSheetsOAuthError("crypto_unavailable");
 };
 
 const readStoredState = (): StoredOAuthState | null => {
@@ -53,19 +57,17 @@ export const generateAndSaveGoogleSheetsOAuthState = (): string => {
 
   try {
     if (!isBrowserStorageAvailable()) {
-      throw new Error("localStorage недоступний");
+      throw new GoogleSheetsOAuthError("storage_unavailable");
     }
 
     const payload: StoredOAuthState = { value: state, expiresAt: Date.now() + STATE_TTL_MS };
     window.localStorage.setItem(GOOGLE_SHEETS_OAUTH_STATE_KEY, JSON.stringify(payload));
 
     if (readStoredState()?.value !== state) {
-      throw new Error("Не вдалося зберегти стан у localStorage");
+      throw new GoogleSheetsOAuthError("storage_unavailable");
     }
   } catch {
-    throw new Error(
-      "Для безпечної авторизації потрібен доступ до сховища localStorage. Перевірте налаштування конфіденційності браузера."
-    );
+    throw new GoogleSheetsOAuthError("storage_unavailable");
   }
 
   return state;

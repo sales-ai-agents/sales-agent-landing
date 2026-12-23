@@ -1,5 +1,4 @@
-export const SAVE_INVOICE_ERROR =
-  "Не вдалося зберегти дані рахунку для перевірки оплати. Дозвольте сайту зберігати дані та спробуйте ще раз.";
+export const INVOICE_STORAGE_ERROR_CODE = "invoice_storage_unavailable";
 
 const PENDING_BILLING_KEY = "pending_billing_payment";
 const BILLING_RETURN_PATH = "/dashboard/billing/success";

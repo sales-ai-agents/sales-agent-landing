@@ -3,6 +3,9 @@ import { COMPANY_INFO, LEGAL_PAGES } from "@/lib/constants";
 import { contacts, paragraph, section } from "../builders";
 import type { LegalDocument } from "../types";
 
+import { contactsEn } from "./en/contacts";
+import { contactsRu } from "./ru/contacts";
+
 export const contactsDocument: LegalDocument = {
   slug: LEGAL_PAGES.contacts.href,
   title: "Контактна інформація",
@@ -43,4 +46,5 @@ export const contactsDocument: LegalDocument = {
       )
     ),
   ],
+  translations: { en: contactsEn, ru: contactsRu },
 };

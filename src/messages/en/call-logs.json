@@ -1,0 +1,148 @@
+{
+  "page": {
+    "word": "calls",
+    "title": "Calls",
+    "description": "A log of every call made by your AI agents",
+    "loading": "Loading calls...",
+    "exportFiltered": "Export filtered",
+    "markedProcessed": "Marked as processed: {count}",
+    "paginationItems": "calls",
+    "empty": {
+      "title": "No calls yet",
+      "description": "Your calls will appear here after the first one"
+    },
+    "statusTabs": {
+      "label": "Filter calls by status",
+      "all": "All calls",
+      "success": "Successful",
+      "failed": "Unsuccessful",
+      "attention": "Needs attention"
+    }
+  },
+  "filters": {
+    "dateRange": "Date range",
+    "allAgents": "All agents",
+    "phonePlaceholder": "Enter a phone number"
+  },
+  "dateRangePicker": {
+    "placeholder": "Select a period",
+    "clear": "Clear period"
+  },
+  "selectionBar": {
+    "selected": "Selected: {count}",
+    "exportSelected": "Export selected",
+    "markProcessed": "Mark as processed ({count})"
+  },
+  "table": {
+    "rowLabel": "Call details for {phone}",
+    "selectCall": "Select call",
+    "selectAll": "Select all calls on this page",
+    "empty": "Nothing matches the selected filters",
+    "columns": {
+      "dateTime": "Date and time",
+      "result": "Result",
+      "sla": "SLA",
+      "duration": "Duration",
+      "billedMinutes": "Minutes used",
+      "crm": "CRM"
+    }
+  },
+  "sla": {
+    "breached": "Overdue by {time}",
+    "remaining": "{time} left",
+    "handled": "Handled"
+  },
+  "crmSync": {
+    "synced": "Synced",
+    "failed": "Failed",
+    "pending": "Sending",
+    "notSent": "Not sent"
+  },
+  "detail": {
+    "loading": "Loading call...",
+    "notFound": "Call not found",
+    "back": "Back to calls",
+    "word": "call",
+    "title": "Call details",
+    "downloadAudio": "Download audio",
+    "facts": {
+      "client": "Customer",
+      "result": "Call result",
+      "duration": "Call duration",
+      "slaStatus": "Status / SLA",
+      "clientType": "Customer type",
+      "billedMinutes": "Minutes used"
+    },
+    "transcript": {
+      "title": "Transcript",
+      "assistant": "AI agent",
+      "client": "Customer",
+      "empty": "No transcript available"
+    },
+    "note": {
+      "title": "Manager notes",
+      "label": "Manager note",
+      "placeholder": "Add a note...",
+      "updatedAt": "Last updated: {date}",
+      "save": "Save note",
+      "saved": "Note saved"
+    }
+  },
+  "resultCard": {
+    "summary": "About the conversation"
+  },
+  "collectedData": {
+    "title": "Collected data",
+    "incomplete": "Some required fields are empty",
+    "required": "(required)"
+  },
+  "contactCard": {
+    "title": "Linked contact",
+    "email": "Email",
+    "doNotCall": "Asked not to be called",
+    "unknown": "This number isn't in your contacts.",
+    "goToContacts": "Go to contacts"
+  },
+  "crmStatus": {
+    "title": "CRM sync",
+    "openIn": "Open in {provider}",
+    "reconnect": "Reconnect",
+    "queued": "Queued",
+    "retry": "Retry",
+    "retryNow": "Retry now",
+    "sendToCrm": "Send to CRM",
+    "reference": {
+      "card": "card #{id}",
+      "lead": "lead #{id}",
+      "deal": "deal #{id}"
+    },
+    "synced": {
+      "title": "Sent",
+      "titleWithReference": "Sent — {reference}",
+      "noDirectLink": "{provider} has no direct link"
+    },
+    "pending": {
+      "description": "Usually takes up to 10 seconds"
+    },
+    "retrying": {
+      "title": "{provider} didn't respond",
+      "description": "We'll retry automatically, no need to press anything · attempt {attempt}"
+    },
+    "accessExpired": {
+      "title": "Failed: CRM access has expired",
+      "description": "Reconnect {provider}, then press “{action}”"
+    },
+    "failed": {
+      "title": "Couldn't send"
+    },
+    "notSent": {
+      "title": "Not sent",
+      "skipped": "Your settings only send important calls to the CRM",
+      "notQueued": "The call happened before the CRM was connected"
+    },
+    "callInProgress": {
+      "title": "Call still in progress",
+      "description": "We'll send it automatically once the call ends"
+    }
+  }
+}

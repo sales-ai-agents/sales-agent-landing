@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/config";
+
 import type {
   LegalContacts,
   LegalInline,
@@ -5,6 +7,7 @@ import type {
   LegalParagraph,
   LegalSection,
   LegalTable,
+  LegalTranslationLocale,
 } from "./types";
 
 export const paragraph = (...content: LegalInline[]): LegalParagraph => ({
@@ -37,8 +40,30 @@ export const table = (
   rows,
 });
 
-export const UPDATED_NOTE = "Дата останнього оновлення: у процесі публікації";
+const UPDATED_LABEL: Readonly<Record<Locale, string>> = {
+  uk: "Дата останнього оновлення",
+  ru: "Дата последнего обновления",
+  en: "Last updated",
+};
 
-export const UPDATED_NOTE_EN = "Last updated: in progress";
+export const updatedOn = (locale: Locale, date: string): string =>
+  `${UPDATED_LABEL[locale]}: ${date}`;
 
-export const updatedOn = (date: string): string => `Дата останнього оновлення: ${date}`;
+export const UPDATED_NOTE: Readonly<Record<Locale, string>> = {
+  uk: updatedOn("uk", "у процесі публікації"),
+  ru: updatedOn("ru", "в процессе публикации"),
+  en: updatedOn("en", "in progress"),
+};
+
+const TRANSLATION_NOTICE: Readonly<Record<LegalTranslationLocale, string>> = {
+  ru: "В случае расхождений между настоящей русской версией и украинской версией преимущественную силу имеет украинская версия.",
+  en: "If this English version differs from the Ukrainian version, the Ukrainian version prevails.",
+};
+
+export const translationIntro = (
+  locale: LegalTranslationLocale,
+  ...content: LegalInline[]
+): readonly LegalInline[] => {
+  const notice = TRANSLATION_NOTICE[locale];
+  return content.length === 0 ? [notice] : [...content, ` ${notice}`];
+};

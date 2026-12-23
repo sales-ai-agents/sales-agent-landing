@@ -1,0 +1,33 @@
+{
+  "promo": {
+    "title": "Get {count, plural, one {# minute} other {# minutes}} for your feedback on Calls4U",
+    "bonusUnit": "{count, plural, one {minute} other {minutes}}",
+    "steps": {
+      "create_agent": "Create an agent",
+      "test_call": "Try it with a test call",
+      "leave_feedback": "Tell us what to improve"
+    },
+    "stepDone": "(done)",
+    "stages": {
+      "create_agent": {
+        "description": "Try the service, then tell us what was awkward and what we should fix",
+        "cta": "Create an agent"
+      },
+      "test_call": {
+        "description": "Try the service, then tell us what was awkward and what we should fix",
+        "cta": "Make a test call"
+      },
+      "leave_feedback": {
+        "description": "You've already tried the service. Tell us what was awkward. We'll read your answers and add the minutes",
+        "cta": "Leave feedback"
+      }
+    }
+  },
+  "review": {
+    "title": "Your feedback is under review",
+    "description": "We'll read your answers and add {minutes, plural, one {# minute} other {# minutes}} within {days, plural, one {# working day} other {# working days}}. Once the minutes are on your plan, we'll let you know by email"
+  },
+  "survey": {
+    "progress": "Question {current} of {total}"
+  }
+}

@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { ArrowLeft, Download } from "lucide-react";
@@ -15,11 +16,10 @@ import {
   useCrmStatus,
   useMarkResultsSeen,
 } from "@dashboard/hooks";
-import { useAccountTimeZone } from "@/lib/hooks";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useAccountTimeZone, useApiErrorToast, useFormatters } from "@/lib/hooks";
 import { apiUrl } from "@/lib/api-config";
 import { CallResultCell } from "@/components/dashboard/call-result-cell";
-import { formatDuration, formatDateShort, formatTime, formatDateTime, cn } from "@/lib/utils";
+import { formatDuration, cn } from "@/lib/utils";
 import { CallResultCard } from "../_components/call-result-card";
 import { CollectedDataPanel } from "../_components/collected-data-panel";
 import { ContactCard } from "../_components/contact-card";
@@ -37,6 +37,12 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
 const CallDetailPage = () => {
   const params = useParams();
   const callId = params.id as string;
+  const t = useTranslations("callLogs.detail");
+  const tFields = useTranslations("common.fields");
+  const tStatus = useTranslations("common.status");
+  const locale = useLocale();
+  const format = useFormatters();
+  const showApiError = useApiErrorToast();
 
   const { data: call, isLoading, error, refetch } = useCallDetail(callId);
   const { data: agents = [] } = useAgents();
@@ -56,14 +62,14 @@ const CallDetailPage = () => {
 
   const handleSaveNote = useCallback(() => {
     saveNote.mutate(displayNote, {
-      onSuccess: () => toast.success("Примітку збережено"),
-      onError: (err) => handleMutationError(err),
+      onSuccess: () => toast.success(t("note.saved")),
+      onError: (err) => showApiError(err),
     });
-  }, [saveNote, displayNote]);
+  }, [saveNote, displayNote, showApiError, t]);
 
-  if (isLoading) return <PageLoading message="Завантажуємо дзвінок..." />;
-  if (error) return <PageError message={error.message} onRetry={refetch} />;
-  if (!call) return <PageError message="Дзвінок не знайдено" />;
+  if (isLoading) return <PageLoading message={t("loading")} />;
+  if (error) return <PageError error={error} onRetry={refetch} />;
+  if (!call) return <PageError message={t("notFound")} />;
 
   const agentName = agents.find((a) => a.id === call.agent_id)?.name ?? "—";
   const customerType = call.contact?.tags[0] ?? "—";
@@ -76,13 +82,13 @@ const CallDetailPage = () => {
         href="/dashboard/call-logs"
       >
         <ArrowLeft aria-hidden="true" />
-        Назад до дзвінків
+        {t("back")}
       </Link>
 
       <PageHead
-        word="дзвінок"
-        title="Деталі дзвінка"
-        description={`${formatDateShort(call.created_at, timeZone)} · ${formatTime(call.created_at, timeZone)}`}
+        word={t("word")}
+        title={t("title")}
+        description={`${format.dateShort(call.created_at, timeZone)} · ${format.time(call.created_at, timeZone)}`}
         tone="b"
         actions={
           <a
@@ -93,36 +99,36 @@ const CallDetailPage = () => {
             rel="noopener noreferrer"
           >
             <Download aria-hidden="true" />
-            Завантажити аудіо
+            {t("downloadAudio")}
           </a>
         }
       />
 
       <Card className="p-6">
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-          <Fact label="Клієнт">
+          <Fact label={t("facts.client")}>
             <b className="tabular-nums">{call.contact?.name || call.company_name || call.phone}</b>
           </Fact>
-          <Fact label="Агент">
+          <Fact label={tFields("agent")}>
             <b>{agentName}</b>
             {call.agent_revision != null && (
               <span className="text-muted-foreground text-xs">v{call.agent_revision}</span>
             )}
           </Fact>
-          <Fact label="Результат дзвінка">
+          <Fact label={t("facts.result")}>
             <CallResultCell call={call} />
           </Fact>
-          <Fact label="Тривалість дзвінка">
+          <Fact label={t("facts.duration")}>
             <b className="tabular-nums">{formatDuration(call.duration_sec)}</b>
           </Fact>
-          <Fact label="Статус / SLA">
+          <Fact label={t("facts.slaStatus")}>
             <SlaIndicator state={call.sla_state} minutesLeft={call.sla_minutes_left} />
           </Fact>
-          <Fact label="Тип клієнта">
+          <Fact label={t("facts.clientType")}>
             <b>{customerType}</b>
           </Fact>
-          <Fact label="Витрачено хвилин">
-            <b className="tabular-nums">{formatBilledMinutes(call.billed_sec)}</b>
+          <Fact label={t("facts.billedMinutes")}>
+            <b className="tabular-nums">{formatBilledMinutes(call.billed_sec, locale)}</b>
           </Fact>
         </div>
       </Card>
@@ -141,7 +147,7 @@ const CallDetailPage = () => {
           )}
 
           <Card className="flex flex-col gap-4 p-6">
-            <CardTitle>Транскрипція</CardTitle>
+            <CardTitle>{t("transcript.title")}</CardTitle>
             {call.transcript?.length ? (
               <div className="divide-y">
                 {call.transcript.map((msg, index) => (
@@ -155,14 +161,16 @@ const CallDetailPage = () => {
                         msg.role === "assistant" ? "text-primary" : "text-muted-foreground"
                       )}
                     >
-                      {msg.role === "assistant" ? "ШІ-агент" : "Клієнт"}
+                      {msg.role === "assistant"
+                        ? t("transcript.assistant")
+                        : t("transcript.client")}
                     </span>
                     <span>{msg.content}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground text-sm">Транскрипт відсутній</p>
+              <p className="text-muted-foreground text-sm">{t("transcript.empty")}</p>
             )}
           </Card>
         </div>
@@ -170,18 +178,18 @@ const CallDetailPage = () => {
           {crm?.configured && <CrmStatusPanel callId={callId} crm={crm} />}
           <ContactCard contact={call.contact} phone={call.phone} />
           <Card className="flex flex-col gap-3 p-6">
-            <CardTitle className="text-lg">Примітки менеджера</CardTitle>
+            <CardTitle className="text-lg">{t("note.title")}</CardTitle>
             <Textarea
               id="manager-note"
-              placeholder="Додати примітку..."
-              aria-label="Примітка менеджера"
+              placeholder={t("note.placeholder")}
+              aria-label={t("note.label")}
               className="min-h-28"
               value={displayNote}
               onChange={(event) => setNote(event.target.value)}
             />
             {call.manager_note_at && (
               <p className="text-muted-foreground text-xs">
-                Останнє оновлення: {formatDateTime(call.manager_note_at, timeZone)}
+                {t("note.updatedAt", { date: format.dateTime(call.manager_note_at, timeZone) })}
               </p>
             )}
             <Button
@@ -191,7 +199,7 @@ const CallDetailPage = () => {
               onClick={handleSaveNote}
               disabled={saveNote.isPending}
             >
-              {saveNote.isPending ? "Збереження..." : "Зберегти примітку"}
+              {saveNote.isPending ? tStatus("saving") : t("note.save")}
             </Button>
           </Card>
         </div>

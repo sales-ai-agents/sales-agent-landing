@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { FEEDBACK_STAGE_CONTENT, type FeedbackPromoStage } from "@dashboard/feedback-banner";
+import { FEEDBACK_STAGE_HREFS, type FeedbackPromoStage } from "@dashboard/feedback-banner";
 
 interface FeedbackBannerCtaProps {
   stage: FeedbackPromoStage;
@@ -14,10 +15,11 @@ const CTA_CLASS_NAME =
   "bg-primary-foreground text-primary hover:bg-primary-foreground/90 h-11.5 w-full px-5 text-sm font-semibold shadow-none lg:w-auto";
 
 export const FeedbackBannerCta = ({ stage, onLeaveFeedback }: FeedbackBannerCtaProps) => {
-  const { ctaLabel, ctaHref } = FEEDBACK_STAGE_CONTENT[stage];
+  const t = useTranslations("feedback.promo.stages");
+  const ctaHref = FEEDBACK_STAGE_HREFS[stage];
   const content = (
     <>
-      {ctaLabel}
+      {t(`${stage}.cta`)}
       <ArrowRight aria-hidden="true" />
     </>
   );

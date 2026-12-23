@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -9,7 +10,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { PageHead } from "@/components/dashboard";
 import {
-  chatAgentContentSchema,
+  buildChatAgentContentSchema,
   type ChatAgentContentFormData,
 } from "../../../_lib/chat-agent-schema";
 import { useUnfilledPlaceholders } from "../../../_lib/use-unfilled-placeholders";
@@ -32,10 +33,18 @@ const DEFAULT_VALUES: ChatAgentContentFormData = {
 const TOTAL_STEPS = TEXT_WIZARD_STEPS.length;
 
 export const TextAgentWizard = () => {
+  const t = useTranslations("textAgents");
+  const tSchema = useTranslations("textAgents.validation");
+  const tValidation = useTranslations("validation");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [step, setStep] = useState(0);
+  const schema = useMemo(
+    () => buildChatAgentContentSchema(tSchema, tValidation),
+    [tSchema, tValidation]
+  );
   const form = useForm<ChatAgentContentFormData>({
-    resolver: zodResolver(chatAgentContentSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     mode: "onChange",
   });
@@ -56,8 +65,9 @@ export const TextAgentWizard = () => {
 
   const currentStepKey = TEXT_WIZARD_STEPS[step];
   const isLastStep = step === TOTAL_STEPS - 1;
+  const canConnect = isStepValid(schema, "connect", values);
   const isValid =
-    isStepValid(currentStepKey, values) &&
+    isStepValid(schema, currentStepKey, values) &&
     (currentStepKey !== "connect" || isTelegramReady) &&
     (currentStepKey !== "instructions" || unfilledPlaceholders === 0);
 
@@ -80,9 +90,9 @@ export const TextAgentWizard = () => {
   return (
     <div className="flex flex-col gap-6">
       <PageHead
-        word="агент"
-        title="Новий текстовий агент"
-        description={`Крок ${step + 1} з ${TOTAL_STEPS}`}
+        word={t("headWord")}
+        title={t("wizard.title")}
+        description={t("wizard.stepOf", { step: step + 1, total: TOTAL_STEPS })}
         actions={<StepIndicator currentStep={step} totalSteps={TOTAL_STEPS} />}
       />
       <form
@@ -92,7 +102,12 @@ export const TextAgentWizard = () => {
       >
         <Card className="p-6">
           {currentStepKey === "connect" && (
-            <StepConnect form={form} agentId={agentId} ensureAgentId={ensureDraftAgentId} />
+            <StepConnect
+              form={form}
+              agentId={agentId}
+              canConnect={canConnect}
+              ensureAgentId={ensureDraftAgentId}
+            />
           )}
           {currentStepKey === "instructions" && <StepInstructions form={form} />}
           {currentStepKey === "review" && <StepReview form={form} channels={channels} />}
@@ -100,10 +115,14 @@ export const TextAgentWizard = () => {
         <div className="flex items-center justify-between gap-3">
           <Button type="button" variant="ghost" onClick={handleBack} disabled={isPending}>
             <ArrowLeft aria-hidden="true" />
-            Назад
+            {tCommon("actions.back")}
           </Button>
           <Button type="submit" disabled={isPending || !isValid}>
-            {isPending ? "Створення..." : isLastStep ? "Створити агента" : "Далі"}
+            {isPending
+              ? tCommon("status.creating")
+              : isLastStep
+                ? t("create")
+                : tCommon("actions.next")}
             {!isLastStep && <ArrowRight aria-hidden="true" />}
           </Button>
         </div>

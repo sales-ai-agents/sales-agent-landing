@@ -1,0 +1,40 @@
+{
+  "contactsCount": "{count, plural, one {# contact} other {# contacts}}",
+  "section": {
+    "title": "Campaigns",
+    "startedAt": "Started {date}",
+    "status": {
+      "running": "Running",
+      "paused": "Paused",
+      "stopped": "Stopped",
+      "done": "Completed",
+      "unknown": "Unknown status"
+    },
+    "actions": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "stop": "Stop"
+    },
+    "stopDialog": {
+      "title": "Stop this campaign?",
+      "description": "Stopping can't be undone: numbers that haven't been called yet will be skipped, and to carry on you'll need to start a new campaign.",
+      "confirm": "Stop"
+    }
+  },
+  "startDialog": {
+    "title": "Start campaign — {agent}",
+    "description": "The agent will call the contacts on its list: {contacts}.",
+    "nameLabel": "Campaign name",
+    "scheduleHint": "Campaigns run on weekdays from 9:00 to 20:00 Kyiv time, with a 20-second pause between calls. Outside these hours, the campaign pauses automatically. Contacts without consent are skipped.",
+    "start": "Start",
+    "starting": "Starting...",
+    "started": "Campaign started: {contacts} in the queue"
+  },
+  "blocked": {
+    "actions": {
+      "verifyLegalEntity": "Verify legal entity",
+      "verifyEmail": "Confirm email",
+      "billing": "Plans and billing"
+    }
+  }
+}

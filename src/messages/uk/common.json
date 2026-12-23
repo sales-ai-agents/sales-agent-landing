@@ -1,0 +1,83 @@
+{
+  "actions": {
+    "add": "Додати",
+    "back": "Назад",
+    "cancel": "Скасувати",
+    "clear": "Очистити",
+    "close": "Закрити",
+    "confirm": "Підтвердити",
+    "connect": "Підключити",
+    "continue": "Продовжити",
+    "copy": "Копіювати",
+    "create": "Створити",
+    "delete": "Видалити",
+    "disconnect": "Відключити",
+    "done": "Готово",
+    "edit": "Редагувати",
+    "next": "Далі",
+    "retry": "Спробувати ще раз",
+    "save": "Зберегти",
+    "saveChanges": "Зберегти зміни",
+    "search": "Пошук",
+    "send": "Надіслати",
+    "skip": "Пропустити"
+  },
+  "status": {
+    "checking": "Перевіряємо...",
+    "comingSoon": "Незабаром",
+    "connected": "Підключено",
+    "copied": "Скопійовано",
+    "creating": "Створення...",
+    "deleting": "Видалення...",
+    "disabled": "Вимкнено",
+    "enabled": "Увімкнено",
+    "error": "Помилка",
+    "loading": "Завантаження...",
+    "loadingData": "Завантажуємо дані...",
+    "notConnected": "Не підключено",
+    "saved": "Зміни збережено",
+    "saving": "Збереження...",
+    "sending": "Надсилаємо...",
+    "settingsSaved": "Налаштування збережено"
+  },
+  "fields": {
+    "actions": "Дії",
+    "agent": "Агент",
+    "email": "Електронна пошта",
+    "name": "Ім'я",
+    "number": "Номер",
+    "password": "Пароль",
+    "phone": "Телефон",
+    "phoneNumber": "Номер телефону",
+    "status": "Статус",
+    "tags": "Теги",
+    "title": "Назва"
+  },
+  "weekdays": {
+    "short": {
+      "mon": "Пн",
+      "tue": "Вт",
+      "wed": "Ср",
+      "thu": "Чт",
+      "fri": "Пт",
+      "sat": "Сб",
+      "sun": "Нд"
+    }
+  },
+  "callDirection": {
+    "inbound": {
+      "title": "Вхідні дзвінки",
+      "description": "Агент приймає дзвінки від ваших клієнтів."
+    },
+    "outbound": {
+      "title": "Вихідні дзвінки",
+      "description": "Агент телефонує по вашій базі контактів."
+    }
+  },
+  "units": {
+    "minutesCount": "{count, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}}",
+    "daysCount": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}}",
+    "monthsCount": "{count, plural, one {# місяць} few {# місяці} many {# місяців} other {# місяця}}",
+    "numbersCount": "{count, plural, one {# номер} few {# номери} many {# номерів} other {# номера}}"
+  }
+}

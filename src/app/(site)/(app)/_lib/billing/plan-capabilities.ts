@@ -1,3 +1,4 @@
+import type { Translator } from "@/lib/i18n/types";
 import type { AutoRenewState, BillingPlan } from "@dashboard/types";
 
 export const DEFAULT_AUTO_RENEW: AutoRenewState = {
@@ -51,16 +52,6 @@ const PLAN_CAPABILITIES: Record<PlanTier, PlanCapabilities> = {
   },
 };
 
-const INTEGRATIONS_LABELS: Record<IntegrationsLevel, string> = {
-  limited: "Обмежені",
-  all: "Усі доступні",
-};
-
-const SUPPORT_LABELS: Record<SupportLevel, string> = {
-  basic: "Базова",
-  priority: "Пріоритетна",
-};
-
 const resolvePlanTier = (plan: BillingPlan | undefined): PlanTier => {
   const tier = plan?.key as PlanTier | undefined;
 
@@ -70,6 +61,8 @@ const resolvePlanTier = (plan: BillingPlan | undefined): PlanTier => {
 export const getPlanCapabilities = (plan: BillingPlan | undefined): PlanCapabilities =>
   PLAN_CAPABILITIES[resolvePlanTier(plan)];
 
-export const formatIntegrations = (level: IntegrationsLevel): string => INTEGRATIONS_LABELS[level];
+export const formatIntegrations = (t: Translator<"plans">, level: IntegrationsLevel): string =>
+  t(`capabilities.integrations.${level}`);
 
-export const formatSupport = (level: SupportLevel): string => SUPPORT_LABELS[level];
+export const formatSupport = (t: Translator<"plans">, level: SupportLevel): string =>
+  t(`capabilities.support.${level}`);

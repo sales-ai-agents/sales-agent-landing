@@ -3,19 +3,19 @@
 import { useState } from "react";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { Upload, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button, Label, RadioGroup, RadioGroupItem } from "@/components/ui";
 import { AddContactDialog, ImportContactsDialog } from "@/components/dashboard";
 import { cn } from "@/lib/utils";
 import {
-  CALL_DIRECTION_OPTIONS,
+  CALL_DIRECTIONS,
   type ContactFormData,
   type CreateAgentFormData,
   type CallDirection,
 } from "@/lib/schemas";
-import { CONTACT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useContacts, useCreateContact } from "@dashboard/hooks";
 import { DIRECTION_ICONS } from "../../_components/direction-icons";
 import { ContactPicker } from "../../_components/contact-picker";
@@ -25,6 +25,9 @@ interface StepCallTypeProps {
 }
 
 export const StepCallType = ({ form }: StepCallTypeProps) => {
+  const t = useTranslations("agentForm");
+  const tDirection = useTranslations("common.callDirection");
+  const showApiError = useApiErrorToast();
   const {
     control,
     watch,
@@ -42,20 +45,18 @@ export const StepCallType = ({ form }: StepCallTypeProps) => {
   const handleCreateContact = (data: ContactFormData, tags: string[]): void => {
     createContact.mutate(tags.length > 0 ? { ...data, tags } : data, {
       onSuccess: () => {
-        toast.success("Контакт додано");
+        toast.success(t("steps.callType.contactAdded"));
         setShowAddContact(false);
       },
-      onError: (error) => handleMutationError(error, CONTACT_ERROR_MESSAGES),
+      onError: (error) => showApiError(error, "contact"),
     });
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-xl font-bold">Напрямок дзвінків</h2>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Оберіть, які дзвінки буде здійснювати агент.
-        </p>
+        <h2 className="font-display text-xl font-bold">{t("calls.direction")}</h2>
+        <p className="text-muted-foreground mt-1 text-sm">{t("steps.callType.description")}</p>
       </div>
 
       <Controller
@@ -63,19 +64,19 @@ export const StepCallType = ({ form }: StepCallTypeProps) => {
         name="callDirection"
         render={({ field }) => (
           <RadioGroup
-            aria-label="Напрямок дзвінків"
+            aria-label={t("calls.direction")}
             value={field.value}
             onValueChange={(value) => field.onChange(value as CallDirection)}
             className="grid grid-cols-1 gap-3 sm:grid-cols-2"
           >
-            {CALL_DIRECTION_OPTIONS.map((option) => {
-              const isSelected = field.value === option.value;
-              const Icon = DIRECTION_ICONS[option.value];
+            {CALL_DIRECTIONS.map((direction) => {
+              const isSelected = field.value === direction;
+              const Icon = DIRECTION_ICONS[direction];
 
               return (
                 <Label
-                  key={option.value}
-                  htmlFor={`direction-${option.value}`}
+                  key={direction}
+                  htmlFor={`direction-${direction}`}
                   className={cn(
                     "flex cursor-pointer flex-col items-start gap-3 rounded-xl border p-5 transition-colors",
                     isSelected
@@ -86,13 +87,15 @@ export const StepCallType = ({ form }: StepCallTypeProps) => {
                   <div className="flex w-full items-center justify-between">
                     <Icon className="h-6 w-6" />
                     <RadioGroupItem
-                      id={`direction-${option.value}`}
-                      value={option.value}
+                      id={`direction-${direction}`}
+                      value={direction}
                       className="h-5 w-5"
                     />
                   </div>
-                  <p className="text-sm font-semibold">{option.title}</p>
-                  <p className="text-muted-foreground text-xs">{option.description}</p>
+                  <p className="text-sm font-semibold">{tDirection(`${direction}.title`)}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {tDirection(`${direction}.description`)}
+                  </p>
                 </Label>
               );
             })}
@@ -103,15 +106,15 @@ export const StepCallType = ({ form }: StepCallTypeProps) => {
       {isOutbound && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-base font-semibold">База контактів</h3>
+            <h3 className="text-base font-semibold">{t("calls.contactList")}</h3>
             <div className="flex gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => setShowImport(true)}>
                 <Upload className="mr-1.5 h-4 w-4" />
-                Імпорт контактів
+                {t("steps.callType.importContacts")}
               </Button>
               <Button type="button" size="sm" onClick={() => setShowAddContact(true)}>
                 <Plus className="mr-1.5 h-4 w-4" />
-                Додати контакт
+                {t("steps.callType.addContact")}
               </Button>
             </div>
           </div>

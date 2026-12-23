@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui";
 import { getTagColor } from "@/app/(site)/(app)/_lib/tag-colors";
 
@@ -8,12 +9,10 @@ interface TagPickerProps {
 }
 
 export const TagPicker = ({ options, value, onChange }: TagPickerProps) => {
+  const t = useTranslations("contacts.tagPicker");
+
   if (options.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        Тегів поки немає. Створіть тег у списку контактів.
-      </p>
-    );
+    return <p className="text-muted-foreground text-sm">{t("empty")}</p>;
   }
 
   const toggle = (tag: string): void => {
@@ -21,7 +20,7 @@ export const TagPicker = ({ options, value, onChange }: TagPickerProps) => {
   };
 
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Теги контакту">
+    <div className="flex flex-wrap gap-2" role="group" aria-label={t("label")}>
       {options.map((tag) => {
         const isSelected = value.includes(tag);
         return (

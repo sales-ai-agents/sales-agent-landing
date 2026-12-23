@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { ChevronDown, KeyRound, Send, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge, Button, Switch } from "@/components/ui";
-import { useAccountTimeZone } from "@/lib/hooks";
-import { cn, formatDateShort, formatDateTime } from "@/lib/utils";
+import { useAccountTimeZone, useFormatters } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 import type { Webhook } from "@dashboard/types";
 import { useWebhookActions } from "./use-webhook-actions";
 import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
@@ -20,9 +21,11 @@ interface WebhookRowProps {
 
 type ConfirmAction = "reissue" | "delete";
 
-const NEVER_DELIVERED = "ще не було";
-
 export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
+  const t = useTranslations("integrations.webhook.row");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
+  const format = useFormatters();
   const actions = useWebhookActions(webhook, onSecretRevealed);
   const timeZone = useAccountTimeZone();
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
@@ -30,8 +33,8 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
 
   const deliveriesId = `webhook-deliveries-${webhook.id}`;
   const lastDelivery = webhook.last_delivered_at
-    ? formatDateTime(webhook.last_delivered_at, timeZone)
-    : NEVER_DELIVERED;
+    ? format.dateTime(webhook.last_delivered_at, timeZone)
+    : t("neverDelivered");
 
   const closeConfirm = (): void => setConfirmAction(null);
 
@@ -43,11 +46,12 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
             {webhook.url}
           </p>
           <p className="text-muted-foreground text-xs">
-            Додано {formatDateShort(webhook.created_at, timeZone)} · Остання доставка:{" "}
-            {lastDelivery}
+            {t("meta", { createdAt: format.dateShort(webhook.created_at, timeZone), lastDelivery })}
           </p>
           {webhook.failed > 0 && (
-            <Badge variant="warning">Невдалих доставок: {webhook.failed}</Badge>
+            <Badge variant="warning">
+              {t("failedCount", { count: format.number(webhook.failed) })}
+            </Badge>
           )}
         </div>
 
@@ -58,7 +62,7 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
             disabled={actions.isToggling}
             onCheckedChange={actions.toggleActive}
           />
-          {webhook.is_active ? "Увімкнено" : "Вимкнено"}
+          {webhook.is_active ? tStatus("enabled") : tStatus("disabled")}
         </label>
       </div>
 
@@ -71,7 +75,7 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
           onClick={actions.sendTest}
         >
           <Send aria-hidden="true" />
-          {actions.isTesting ? "Надсилаємо..." : "Надіслати тест"}
+          {actions.isTesting ? tStatus("sending") : t("sendTest")}
         </Button>
         <Button
           type="button"
@@ -80,7 +84,7 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
           onClick={() => setConfirmAction("reissue")}
         >
           <KeyRound aria-hidden="true" />
-          Перевипустити секрет
+          {t("reissueSecret")}
         </Button>
         <Button
           type="button"
@@ -90,7 +94,7 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
           aria-controls={deliveriesId}
           onClick={() => setIsLogOpen((current) => !current)}
         >
-          Журнал доставок
+          {t("deliveryLog")}
           <ChevronDown
             className={cn("transition-transform", isLogOpen && "rotate-180")}
             aria-hidden="true"
@@ -104,7 +108,7 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
           onClick={() => setConfirmAction("delete")}
         >
           <Trash2 aria-hidden="true" />
-          Видалити
+          {tActions("delete")}
         </Button>
       </div>
 
@@ -118,18 +122,18 @@ export const WebhookRow = ({ webhook, onSecretRevealed }: WebhookRowProps) => {
 
       <ConfirmDialog
         open={confirmAction === "reissue"}
-        title="Перевипустити секрет?"
-        description="Старий секрет одразу перестане діяти. Новий ми покажемо лише раз: оновіть його на вашому сервері, інакше перевірка підпису не пройде."
-        confirmLabel="Перевипустити"
+        title={t("reissueDialog.title")}
+        description={t("reissueDialog.description")}
+        confirmLabel={t("reissueDialog.confirm")}
         isPending={actions.isReissuing}
         onConfirm={() => actions.reissue(closeConfirm)}
         onOpenChange={(open) => !open && closeConfirm()}
       />
       <ConfirmDialog
         open={confirmAction === "delete"}
-        title="Видалити вебхук?"
-        description="Ми припинимо надсилати дзвінки на цю адресу. Щоб відновити, додайте її знову: секрет буде новий."
-        confirmLabel="Видалити"
+        title={t("deleteDialog.title")}
+        description={t("deleteDialog.description")}
+        confirmLabel={tActions("delete")}
         isDestructive
         isPending={actions.isDeleting}
         onConfirm={() => actions.remove(closeConfirm)}

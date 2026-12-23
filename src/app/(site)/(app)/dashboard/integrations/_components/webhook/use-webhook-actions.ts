@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { WEBHOOK_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import {
   useDeleteWebhook,
   useReissueWebhookSecret,
@@ -12,12 +12,12 @@ import {
 import type { TestWebhookResponse, Webhook } from "@dashboard/types";
 import type { RevealedSecret } from "./webhook-secret-dialog";
 
-const onActionError = (error: Error): void => handleMutationError(error, WEBHOOK_ERROR_MESSAGES);
-
 export const useWebhookActions = (
   webhook: Webhook,
   onSecretRevealed: (revealed: RevealedSecret) => void
 ) => {
+  const t = useTranslations("integrations.webhook.toasts");
+  const showApiError = useApiErrorToast();
   const updateWebhook = useUpdateWebhook();
   const deleteWebhook = useDeleteWebhook();
   const testWebhook = useTestWebhook();
@@ -25,11 +25,13 @@ export const useWebhookActions = (
 
   const [testResult, setTestResult] = useState<TestWebhookResponse | null>(null);
 
+  const onActionError = (error: Error): void => showApiError(error, "webhook");
+
   const toggleActive = (isActive: boolean): void => {
     updateWebhook.mutate(
       { id: webhook.id, is_active: isActive },
       {
-        onSuccess: () => toast.success(isActive ? "Вебхук увімкнено" : "Вебхук вимкнено"),
+        onSuccess: () => toast.success(isActive ? t("enabled") : t("disabled")),
         onError: onActionError,
       }
     );
@@ -54,7 +56,7 @@ export const useWebhookActions = (
   const remove = (onDone: () => void): void => {
     deleteWebhook.mutate(webhook.id, {
       onSuccess: () => {
-        toast.success("Вебхук видалено");
+        toast.success(t("deleted"));
         onDone();
       },
       onError: onActionError,

@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { DEFAULT_LOCALE } from "./src/lib/i18n/config";
 import { SITE_URL } from "./src/lib/site";
 
 const APEX_HOST = new URL(SITE_URL).hostname.replace(/^www\./, "");
 
 const DEFAULT_LOCALE_ROOT = `/${DEFAULT_LOCALE}`;
+
+const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
@@ -35,4 +38,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

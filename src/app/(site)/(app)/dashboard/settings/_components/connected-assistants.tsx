@@ -1,18 +1,17 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button, Separator, Skeleton } from "@/components/ui";
-import { useConnections, useDisconnectConnection } from "@/lib/hooks";
+import { useConnections, useDisconnectConnection, useFormatters } from "@/lib/hooks";
 import { SettingsSection } from "./settings-section";
 
-const formatDate = (iso: string): string => {
-  const date = new Date(iso);
-  return date.toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" });
-};
-
 export const ConnectedAssistants = () => {
+  const t = useTranslations("settings.connectedAssistants");
+  const tActions = useTranslations("common.actions");
+  const format = useFormatters();
   const { data, isLoading } = useConnections();
   const disconnect = useDisconnectConnection();
 
@@ -20,16 +19,13 @@ export const ConnectedAssistants = () => {
 
   const handleDisconnect = (id: string, name: string): void => {
     disconnect.mutate(id, {
-      onSuccess: () => toast.success(`«${name}» відключено`),
-      onError: () => toast.error("Не вдалося відключити. Спробуйте ще раз."),
+      onSuccess: () => toast.success(t("disconnected", { name })),
+      onError: () => toast.error(t("disconnectFailed")),
     });
   };
 
   return (
-    <SettingsSection
-      title="Підключені асистенти"
-      description="ШІ-асистенти, що мають доступ до вашого акаунта"
-    >
+    <SettingsSection title={t("title")} description={t("description")}>
       {isLoading && (
         <div className="flex flex-col gap-3">
           <Skeleton className="h-10 w-full" />
@@ -38,7 +34,7 @@ export const ConnectedAssistants = () => {
       )}
 
       {!isLoading && connections.length === 0 && (
-        <p className="text-muted-foreground text-sm">Немає підключених асистентів.</p>
+        <p className="text-muted-foreground text-sm">{t("empty")}</p>
       )}
 
       {!isLoading &&
@@ -49,8 +45,10 @@ export const ConnectedAssistants = () => {
               <div className="flex flex-col gap-0.5">
                 <p className="text-sm font-medium">{connection.name}</p>
                 <p className="text-muted-foreground text-xs">
-                  Активний: {formatDate(connection.last_active_at)} · До:{" "}
-                  {formatDate(connection.expires_at)}
+                  {t("activity", {
+                    lastActive: format.dateLong(connection.last_active_at),
+                    expires: format.dateLong(connection.expires_at),
+                  })}
                 </p>
               </div>
               <Button
@@ -64,7 +62,7 @@ export const ConnectedAssistants = () => {
                 {disconnect.isPending && disconnect.variables === connection.id && (
                   <Loader2 className="animate-spin" aria-hidden="true" />
                 )}
-                Відключити
+                {tActions("disconnect")}
               </Button>
             </div>
           </div>

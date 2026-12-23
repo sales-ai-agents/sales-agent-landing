@@ -1,17 +1,15 @@
+import type { Translator } from "@/lib/i18n/types";
 import type { DeliveryStatus, TestWebhookResponse } from "@dashboard/types";
 
 type DeliveryBadgeVariant = "success" | "warning" | "destructive" | "secondary";
 
-interface DeliveryStatusConfig {
-  label: string;
-  variant: DeliveryBadgeVariant;
-}
+const UNKNOWN_RESPONSE_CODE = "—";
 
-export const DELIVERY_STATUS_CONFIG: Record<DeliveryStatus, DeliveryStatusConfig> = {
-  delivered: { label: "Доставлено", variant: "success" },
-  pending: { label: "В черзі", variant: "warning" },
-  failed: { label: "Помилка", variant: "destructive" },
-  cancelled: { label: "Скасовано", variant: "secondary" },
+export const DELIVERY_STATUS_VARIANTS: Record<DeliveryStatus, DeliveryBadgeVariant> = {
+  delivered: "success",
+  pending: "warning",
+  failed: "destructive",
+  cancelled: "secondary",
 };
 
 export interface TestResultMessage {
@@ -20,15 +18,14 @@ export interface TestResultMessage {
   description: string | null;
 }
 
-export const describeTestResult = ({
-  ok,
-  response_code: responseCode,
-  error,
-}: TestWebhookResponse): TestResultMessage => {
+export const describeTestResult = (
+  { ok, response_code: responseCode, error }: TestWebhookResponse,
+  t: Translator<"integrations.webhook.testResult">
+): TestResultMessage => {
   if (ok) {
     return {
       tone: "success",
-      title: `Тест успішний: сервер відповів ${responseCode}`,
+      title: t("success", { code: responseCode ?? UNKNOWN_RESPONSE_CODE }),
       description: null,
     };
   }
@@ -36,14 +33,14 @@ export const describeTestResult = ({
   if (typeof responseCode !== "number") {
     return {
       tone: "destructive",
-      title: "Не вдалося достукатись до сервера",
+      title: t("unreachable"),
       description: error ?? null,
     };
   }
 
   return {
     tone: "destructive",
-    title: `Сервер відповів помилкою ${responseCode}`,
+    title: t("errorResponse", { code: responseCode }),
     description: error ?? null,
   };
 };

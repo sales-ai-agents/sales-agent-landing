@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { NUMBER_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useTranslations } from "next-intl";
+
+import { useApiErrorToast } from "@/lib/hooks";
 import {
   useConnectNumber,
   useNumbers,
@@ -14,9 +15,6 @@ import type { AgentNumber } from "@dashboard/types";
 import { isValidUaPhone, normalizeUaPhone } from "./constants";
 import { useVerifyPolling } from "./use-verify-polling";
 
-const DEFAULT_VERIFY_HINT =
-  "Для перевірки ми чекаємо вхідний дзвінок на ваш номер. Це може зайняти до 1 хвилини.";
-
 interface UseSipConnectOptions {
   agentId?: number;
   onVerified?: (numberId: number) => void;
@@ -26,6 +24,8 @@ const findSipNumberByPhone = (numbers: AgentNumber[], phone: string): AgentNumbe
   numbers.find((number) => number.source === "sip" && number.phone === phone);
 
 export const useSipConnect = ({ agentId, onVerified }: UseSipConnectOptions = {}) => {
+  const t = useTranslations("connectNumber.sip");
+  const showApiError = useApiErrorToast();
   const [phone, setPhone] = useState("");
   const [numberId, setNumberId] = useState<number | null>(null);
 
@@ -54,8 +54,7 @@ export const useSipConnect = ({ agentId, onVerified }: UseSipConnectOptions = {}
   }, [activeNumberId, onVerified]);
 
   const verify = useVerifyPolling({
-    defaultHint: DEFAULT_VERIFY_HINT,
-    useServerHint: true,
+    defaultHint: t("verifyHint"),
     onVerified: handleVerified,
   });
 
@@ -81,7 +80,7 @@ export const useSipConnect = ({ agentId, onVerified }: UseSipConnectOptions = {}
     setNumberId(targetNumberId);
     provisionTrunk.mutate(
       { number_id: targetNumberId },
-      { onError: (error) => handleMutationError(error, NUMBER_ERROR_MESSAGES) }
+      { onError: (error) => showApiError(error, "number") }
     );
   };
 
@@ -97,7 +96,7 @@ export const useSipConnect = ({ agentId, onVerified }: UseSipConnectOptions = {}
       { source: "sip", phone: normalizedPhone, agent_id: agentId, direction: "inbound" },
       {
         onSuccess: (created) => issueTrunk(created.id),
-        onError: (error) => handleMutationError(error, NUMBER_ERROR_MESSAGES),
+        onError: (error) => showApiError(error, "number"),
       }
     );
   };

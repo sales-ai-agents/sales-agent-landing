@@ -41,6 +41,26 @@ info:
     Коди перелічені в кожному ендпоінті; вони стабільні й призначені для
     коду, а не для показу користувачу.
 
+    ## Мова текстів
+
+    Шліть на кожному запиті `Accept-Language: uk` або `Accept-Language: en` —
+    **рівно одну мову**. Тією мовою прийдуть:
+
+    * шаблони агентів — `/app/agent-templates` (і `/from-site`),
+      `/app/chat/templates`;
+    * підписи голосів — `/app/voices` (`label`);
+    * сповіщення — `/app/alerts`;
+    * відповіді й картки помічника — `/app/assistant`;
+    * назви тарифів — `/app/billing/*`;
+    * опитування — `/app/custdev` (`survey`, `final`);
+    * примітки руху коштів — `/app/billing/balance` (`ledger[].note`).
+
+    Заголовок зі списком (`en-US,en;q=0.9,uk;q=0.8`) браузер додає сам, тож
+    ми його **не рахуємо**: беремо `ui_language` з профілю, а якщо її немає —
+    українську. Коди (`id`, `key`, `kind`, `code`, `error`) від мови не
+    залежать. Поля `hint` і `detail` у помилках — підказка розробнику, вони
+    українською: показуйте свій текст за кодом `error`.
+
     ## Вивантаження назовні (вебхуки)
 
     Рідних конекторів до CRM поки немає. Замість них — вебхук: після кожного
@@ -412,6 +432,12 @@ paths:
                 short_name: { type: string, maxLength: 80 }
                 website: { type: string, maxLength: 200 }
                 agent_language: { type: string, enum: [uk, ru, en] }
+                ui_language:
+                  type: string
+                  enum: [uk, en]
+                  description: >
+                    Мова кабінету. `uk-UA` чи `en-US` теж приймаємо й
+                    зберігаємо як `uk` / `en`.
                 require_consent: { type: boolean }
                 ai_disclosure_upfront: { type: boolean }
                 record_notice: { type: boolean }
@@ -8161,6 +8187,15 @@ components:
           type: string
           enum: [uk, ru, en]
           description: мова, якою агент починає розмову
+        ui_language:
+          type: string
+          nullable: true
+          enum: [uk, en]
+          description: >
+            Мова самого кабінету — не плутати з `agent_language`. `null` —
+            людина ще не вибирала, тоді бери мову браузера. Міняється лише
+            через `PATCH /auth/me`: заголовок `Accept-Language` її не змінює
+            (див. «Мова текстів» на початку).
         require_consent:
           type: boolean
           description: >

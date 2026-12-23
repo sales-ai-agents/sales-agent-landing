@@ -1,0 +1,148 @@
+{
+  "page": {
+    "word": "дзвінки",
+    "title": "Дзвінки",
+    "description": "Журнал усіх дзвінків ваших ШІ-агентів",
+    "loading": "Завантажуємо дзвінки...",
+    "exportFiltered": "Експорт за фільтром",
+    "markedProcessed": "Позначено як оброблені: {count}",
+    "paginationItems": "дзвінків",
+    "empty": {
+      "title": "Дзвінків ще немає",
+      "description": "Тут з'являться ваші дзвінки після першого виклику"
+    },
+    "statusTabs": {
+      "label": "Фільтр статусу дзвінків",
+      "all": "Усі дзвінки",
+      "success": "Успішні",
+      "failed": "Неуспішні",
+      "attention": "Потребує уваги"
+    }
+  },
+  "filters": {
+    "dateRange": "Діапазон дат",
+    "allAgents": "Усі агенти",
+    "phonePlaceholder": "Введіть номер телефону"
+  },
+  "dateRangePicker": {
+    "placeholder": "Оберіть період",
+    "clear": "Очистити період"
+  },
+  "selectionBar": {
+    "selected": "Вибрано: {count}",
+    "exportSelected": "Експорт вибраних",
+    "markProcessed": "Позначити як оброблені ({count})"
+  },
+  "table": {
+    "rowLabel": "Деталі дзвінка {phone}",
+    "selectCall": "Обрати дзвінок",
+    "selectAll": "Обрати всі дзвінки на сторінці",
+    "empty": "Нічого не знайдено за обраними фільтрами",
+    "columns": {
+      "dateTime": "Дата і час",
+      "result": "Результат",
+      "sla": "SLA",
+      "duration": "Тривалість",
+      "billedMinutes": "Витрачено хв",
+      "crm": "CRM"
+    }
+  },
+  "sla": {
+    "breached": "Прострочено {time}",
+    "remaining": "Залишилось {time}",
+    "handled": "Оброблено"
+  },
+  "crmSync": {
+    "synced": "Синхронізовано",
+    "failed": "Помилка",
+    "pending": "Надсилаємо",
+    "notSent": "Не надсилали"
+  },
+  "detail": {
+    "loading": "Завантажуємо дзвінок...",
+    "notFound": "Дзвінок не знайдено",
+    "back": "Назад до дзвінків",
+    "word": "дзвінок",
+    "title": "Деталі дзвінка",
+    "downloadAudio": "Завантажити аудіо",
+    "facts": {
+      "client": "Клієнт",
+      "result": "Результат дзвінка",
+      "duration": "Тривалість дзвінка",
+      "slaStatus": "Статус / SLA",
+      "clientType": "Тип клієнта",
+      "billedMinutes": "Витрачено хвилин"
+    },
+    "transcript": {
+      "title": "Транскрипція",
+      "assistant": "ШІ-агент",
+      "client": "Клієнт",
+      "empty": "Транскрипт відсутній"
+    },
+    "note": {
+      "title": "Примітки менеджера",
+      "label": "Примітка менеджера",
+      "placeholder": "Додати примітку...",
+      "updatedAt": "Останнє оновлення: {date}",
+      "save": "Зберегти примітку",
+      "saved": "Примітку збережено"
+    }
+  },
+  "resultCard": {
+    "summary": "Про розмову"
+  },
+  "collectedData": {
+    "title": "Зібрані дані",
+    "incomplete": "Не всі обов'язкові поля",
+    "required": "(обов'язкове)"
+  },
+  "contactCard": {
+    "title": "Пов'язаний контакт",
+    "email": "Email",
+    "doNotCall": "Просив не дзвонити",
+    "unknown": "Цього номера немає у ваших контактах.",
+    "goToContacts": "Перейти до контактів"
+  },
+  "crmStatus": {
+    "title": "CRM синхронізація",
+    "openIn": "Відкрити в {provider}",
+    "reconnect": "Перепідключити",
+    "queued": "Поставлено в чергу",
+    "retry": "Повторити",
+    "retryNow": "Повторити зараз",
+    "sendToCrm": "Надіслати в CRM",
+    "reference": {
+      "card": "картка #{id}",
+      "lead": "лід #{id}",
+      "deal": "угода #{id}"
+    },
+    "synced": {
+      "title": "Надіслано",
+      "titleWithReference": "Надіслано — {reference}",
+      "noDirectLink": "у {provider} прямого посилання немає"
+    },
+    "pending": {
+      "description": "Зазвичай до 10 секунд"
+    },
+    "retrying": {
+      "title": "{provider} не відповів",
+      "description": "Повторимо самі, кнопку тиснути не треба · спроба {attempt}"
+    },
+    "accessExpired": {
+      "title": "Не вдалося: доступ до CRM перестав діяти",
+      "description": "Перепідключіть {provider}, потім натисніть «{action}»"
+    },
+    "failed": {
+      "title": "Не вдалося надіслати"
+    },
+    "notSent": {
+      "title": "Не надсилали",
+      "skipped": "За налаштуванням у CRM ідуть лише важливі дзвінки",
+      "notQueued": "Дзвінок був до підключення CRM"
+    },
+    "callInProgress": {
+      "title": "Дзвінок ще триває",
+      "description": "Надішлемо самі, щойно розмова закінчиться"
+    }
+  }
+}

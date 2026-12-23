@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui";
-import { useAccountTimeZone } from "@/lib/hooks";
-import { cn, formatTime } from "@/lib/utils";
+import { useAccountTimeZone, useFormatters } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 import { useCallResultsFeed, useMarkResultsSeen } from "@dashboard/hooks";
 import type { CallResultItem } from "@dashboard/types";
 
@@ -20,38 +21,44 @@ interface FeedItemProps {
 
 const SKELETON_ROWS = 4;
 
-const FeedItem = ({ item, timeZone, onOpen }: FeedItemProps) => (
-  <Link
-    href={`/dashboard/call-logs/${item.call_id}`}
-    onClick={() => onOpen(item)}
-    className={cn(
-      "hover:bg-muted flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors",
-      item.seen && "opacity-70"
-    )}
-  >
-    <span
-      aria-hidden="true"
+const FeedItem = ({ item, timeZone, onOpen }: FeedItemProps) => {
+  const t = useTranslations("callResults");
+  const format = useFormatters();
+  return (
+    <Link
+      href={`/dashboard/call-logs/${item.call_id}`}
+      onClick={() => onOpen(item)}
       className={cn(
-        "mt-1.5 size-2 shrink-0 rounded-full",
-        item.seen ? "bg-muted-foreground/40" : "bg-primary"
+        "hover:bg-muted flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors",
+        item.seen && "opacity-70"
       )}
-    />
-    <div className="min-w-0 flex-1">
-      <div className="flex items-baseline justify-between gap-2">
-        <b className="truncate text-sm">{item.result.title}</b>
-        <time className="text-muted-foreground shrink-0 text-xs">
-          {formatTime(item.created_at, timeZone)}
-        </time>
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-1.5 size-2 shrink-0 rounded-full",
+          item.seen ? "bg-muted-foreground/40" : "bg-primary"
+        )}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <b className="truncate text-sm">{item.result.title}</b>
+          <time className="text-muted-foreground shrink-0 text-xs">
+            {format.time(item.created_at, timeZone)}
+          </time>
+        </div>
+        <p className="text-muted-foreground truncate text-sm">
+          {[item.agent_name, item.phone].filter(Boolean).join(" · ")}
+        </p>
       </div>
-      <p className="text-muted-foreground truncate text-sm">
-        {[item.agent_name, item.phone].filter(Boolean).join(" · ")}
-      </p>
-    </div>
-    {!item.seen && <span className="sr-only">Не переглянуто</span>}
-  </Link>
-);
+      {!item.seen && <span className="sr-only">{t("unseen")}</span>}
+    </Link>
+  );
+};
 
 export const CallResultsFeed = ({ onNavigate }: CallResultsFeedProps) => {
+  const t = useTranslations("callResults.feed");
+  const tActions = useTranslations("common.actions");
   const [unseenOnly, setUnseenOnly] = useState(false);
   const feed = useCallResultsFeed(unseenOnly, true);
   const markSeen = useMarkResultsSeen();
@@ -67,7 +74,7 @@ export const CallResultsFeed = ({ onNavigate }: CallResultsFeedProps) => {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <b className="font-heading text-lg">Результати дзвінків</b>
+        <b className="font-heading text-lg">{t("title")}</b>
         <Button
           type="button"
           variant="link"
@@ -75,16 +82,16 @@ export const CallResultsFeed = ({ onNavigate }: CallResultsFeedProps) => {
           disabled={markSeen.isPending || unseenCount === 0}
           onClick={() => markSeen.mutate({ all: true })}
         >
-          Позначити всі прочитаними
+          {t("markAllRead")}
         </Button>
       </div>
       <Tabs
         value={unseenOnly ? "unseen" : "all"}
         onValueChange={(value) => setUnseenOnly(value === "unseen")}
       >
-        <TabsList aria-label="Фільтр результатів">
-          <TabsTrigger value="all">Усі</TabsTrigger>
-          <TabsTrigger value="unseen">Непрочитані · {unseenCount}</TabsTrigger>
+        <TabsList aria-label={t("filterLabel")}>
+          <TabsTrigger value="all">{t("tabs.all")}</TabsTrigger>
+          <TabsTrigger value="unseen">{t("tabs.unread", { count: unseenCount })}</TabsTrigger>
         </TabsList>
       </Tabs>
       <div className="flex max-h-[26rem] flex-col overflow-y-auto">
@@ -94,15 +101,15 @@ export const CallResultsFeed = ({ onNavigate }: CallResultsFeedProps) => {
           ))}
         {feed.error && (
           <p className="text-muted-foreground p-3 text-sm">
-            Не вдалося завантажити результати.{" "}
+            {t("loadFailed")}{" "}
             <Button type="button" variant="link" size="xs" onClick={() => feed.refetch()}>
-              Спробувати ще раз
+              {tActions("retry")}
             </Button>
           </p>
         )}
         {!feed.isLoading && !feed.error && items.length === 0 && (
           <p className="text-muted-foreground p-3 text-center text-sm">
-            {unseenOnly ? "Непрочитаних результатів немає" : "Результатів поки немає"}
+            {unseenOnly ? t("emptyUnread") : t("empty")}
           </p>
         )}
         {items.map((item) => (
@@ -116,7 +123,7 @@ export const CallResultsFeed = ({ onNavigate }: CallResultsFeedProps) => {
           disabled={feed.isFetchingNextPage}
           onClick={() => feed.fetchNextPage()}
         >
-          {feed.isFetchingNextPage ? "Завантажуємо..." : "Показати ще"}
+          {feed.isFetchingNextPage ? t("loadingMore") : t("showMore")}
         </Button>
       )}
     </div>

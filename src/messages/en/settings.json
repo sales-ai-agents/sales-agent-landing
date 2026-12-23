@@ -1,0 +1,227 @@
+{
+  "page": {
+    "word": "profile",
+    "title": "Profile / Settings",
+    "description": "Manage your account and settings",
+    "loading": "Loading settings...",
+    "navLabel": "Settings sections",
+    "sections": {
+      "timezone": "Time zone",
+      "notifications": "Notifications",
+      "team": "Team / roles",
+      "business": "Business details",
+      "callBehaviour": "Agent behaviour",
+      "connectedAssistants": "Connected assistants",
+      "profile": "Profile information",
+      "password": "Change password",
+      "accountDeletion": "Account deletion"
+    }
+  },
+  "timezone": {
+    "title": "Time zone",
+    "description": "Choose your time zone so times in the dashboard and reports are shown correctly",
+    "label": "Time zone",
+    "searchPlaceholder": "Search time zones...",
+    "empty": "No time zone found",
+    "hint": "Times in the dashboard will be shown in the selected time zone",
+    "updated": "Time zone updated"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Where to send a message when something needs doing after a call",
+    "columns": {
+      "event": "Event",
+      "email": "Email",
+      "telegram": "Telegram"
+    },
+    "kinds": {
+      "call_result": {
+        "title": "Call results",
+        "description": "New bookings, callback requests, enquiries, payments and cancelled bookings. Refusals and unanswered calls appear only in your dashboard."
+      },
+      "limit_exhausted": {
+        "title": "Minutes running out",
+        "description": "An email when 80% of your minutes are used, and another when they run out."
+      },
+      "escalation": {
+        "title": "Customer asks for a manager",
+        "description": "The agent couldn't resolve the issue and the customer wants to speak to a person."
+      }
+    },
+    "channelSwitch": {
+      "email": "Email: {kind}",
+      "telegram": "Telegram: {kind}"
+    },
+    "email": {
+      "label": "Email",
+      "placeholder": "Leave empty to use your account email"
+    },
+    "telegram": {
+      "label": "Telegram chat ID",
+      "placeholder": "For example, 123456789",
+      "hint": "Digits only. First press /start in the Calls4U bot."
+    },
+    "validation": {
+      "telegramDigitsOnly": "A chat ID can only contain digits",
+      "telegramRequired": "Enter a chat ID to get notifications in Telegram"
+    },
+    "saved": "Notifications saved"
+  },
+  "team": {
+    "title": "Team / roles",
+    "description": "Add users and manage their roles in your account",
+    "addUser": "Add user",
+    "fields": {
+      "user": "User",
+      "email": "Email",
+      "role": "Role"
+    },
+    "you": "You",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "viewer": "View only"
+    },
+    "adminHint": "The “Admin” role has full access to settings and team management",
+    "invite": {
+      "title": "Invite user",
+      "nameLabel": "Name (optional)",
+      "submit": "Invite",
+      "submitting": "Inviting...",
+      "sent": "Invitation sent"
+    },
+    "roleUpdated": "Role updated",
+    "memberRemoved": "User removed"
+  },
+  "business": {
+    "title": "Business details",
+    "description": "Information about your business that the agent uses during calls",
+    "companyNameLabel": "Company name (spoken by the agent)",
+    "shortNameLabel": "Short display name",
+    "websiteLabel": "Company website (optional)",
+    "agentLanguageLabel": "Default language your agents speak",
+    "updated": "Business details updated"
+  },
+  "verification": {
+    "title": "Legal entity verification",
+    "levels": {
+      "unverified": {
+        "label": "Not verified",
+        "description": "Inbound calls work in full, and you get a few outbound calls a day to hear your agent. Campaigns unlock once your legal entity is verified."
+      },
+      "pending": {
+        "label": "Under review",
+        "description": "Your details have been submitted and a person is checking them. Your access stays the same until then."
+      },
+      "verified": {
+        "label": "Verified",
+        "description": "Campaigns are unlocked."
+      },
+      "trusted": {
+        "label": "Verified",
+        "description": "Campaigns are unlocked and daily limits are lifted."
+      }
+    },
+    "rejectedTitle": "Your previous application wasn't approved",
+    "form": {
+      "legalNameLabel": "Legal entity or sole proprietor name",
+      "legalCodeLabel": "EDRPOU (8 digits) or tax ID (10)",
+      "legalNameMinLength": "At least {min, plural, one {# character} other {# characters}}",
+      "submit": "Submit for verification",
+      "submitted": "Details submitted. We'll check them and let you know the result."
+    },
+    "details": {
+      "legalEntity": "Legal entity",
+      "code": "Code",
+      "dailyOutboundLimit": "Outbound calls per day",
+      "dailyOutboundLimitValue": "up to {limit}"
+    }
+  },
+  "callBehaviour": {
+    "title": "Agent behaviour during calls",
+    "description": "Choose what the agent tells callers at the start of a call",
+    "aiDisclosure": {
+      "title": "I'm a virtual assistant",
+      "description": "The agent says it's an AI in its very first line, before any question. If asked directly “Are you a robot?”, the agent always answers truthfully, whatever this switch is set to.",
+      "switchLabel": "Announce AI in the first line"
+    },
+    "recordNotice": {
+      "title": "Announce call recording",
+      "description": "The agent says “This call is being recorded” right after the greeting. Data owners are legally required to give this notice, and the switch takes care of it automatically."
+    },
+    "recordingRetention": {
+      "label": "Keep call recordings (days)",
+      "hint": "Older recordings are deleted automatically. Transcripts and reports are kept. 0 means recordings aren't stored."
+    }
+  },
+  "connectedAssistants": {
+    "title": "Connected assistants",
+    "description": "AI assistants that have access to your account",
+    "empty": "No assistants connected.",
+    "activity": "Active: {lastActive} · Valid until: {expires}",
+    "disconnected": "“{name}” disconnected",
+    "disconnectFailed": "Couldn't disconnect. Please try again."
+  },
+  "profile": {
+    "title": "Profile information",
+    "description": "Update your account details",
+    "emailStatus": {
+      "verified": "Email confirmed",
+      "notVerified": "Email not confirmed"
+    },
+    "fullNameLabel": "Full name",
+    "updated": "Profile updated"
+  },
+  "emailVerification": {
+    "description": "Until your email is confirmed, agents won't make calls, and test calls and campaigns are unavailable. We'll send the code to {email}.",
+    "alreadyVerified": "Your email is already confirmed",
+    "confirm": "Confirm email"
+  },
+  "password": {
+    "title": "Change password",
+    "currentLabel": "Current password",
+    "newLabel": "New password",
+    "confirmLabel": "Confirm new password",
+    "submit": "Update password",
+    "submitting": "Updating...",
+    "changed": "Password changed"
+  },
+  "marketingConsent": {
+    "title": "Marketing emails",
+    "description": "Manage your consent to receive news and promotional messages",
+    "label": "Receive emails from calls4u.ai",
+    "hint": "News, tips and special offers. You can withdraw your consent at any time.",
+    "switchLabel": "Consent to marketing emails",
+    "subscribed": "You're subscribed to our emails",
+    "unsubscribed": "You've unsubscribed from promotional emails"
+  },
+  "dangerZone": {
+    "title": "Account deletion",
+    "description": "Permanently delete your account and all related data",
+    "warning": "We'll permanently delete your agents, contacts, numbers, call log, call recordings and transcripts. Payment documents are kept for 3 years as required by law.",
+    "deleteAccount": "Delete account",
+    "dialog": {
+      "title": "Delete your account permanently?",
+      "description": "Your agents, contacts, numbers, call log, call recordings and transcripts will be gone for good. Payment documents are kept for 3 years as required by law."
+    },
+    "confirmLabel": "Type {keyword} to confirm",
+    "deleteForever": "Delete permanently",
+    "codeFlow": {
+      "intro": "You signed up with a social login. To confirm, we'll send a six-digit code to your email.",
+      "sendCode": "Send code",
+      "codeSent": "We've sent the code to <b>{email}</b>. It's valid for 15 minutes.",
+      "codeLabel": "Confirmation code",
+      "requestNewCode": "Request a new code"
+    },
+    "errors": {
+      "wrongPassword": "Incorrect password.",
+      "genericRetry": "Something went wrong. Please try again.",
+      "tooFrequent": "Too many requests. Wait {seconds, plural, one {# second} other {# seconds}} and try again.",
+      "sendCodeFailed": "Couldn't send the code. Please try again.",
+      "wrongCode": "Incorrect code.",
+      "wrongCodeAttemptsLeft": "Incorrect code. Attempts left: {attempts}.",
+      "codeExpired": "The code has expired or is invalid. Request a new one.",
+      "tooManyAttempts": "Too many attempts. Request a new code."
+    }
+  }
+}

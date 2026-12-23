@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Download, Plus, Search, Upload, Users } from "lucide-react";
@@ -23,9 +24,7 @@ import {
   useUpdateContact,
   useDeleteContactTag,
 } from "@dashboard/hooks";
-import { CONTACT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
-import { formatNumber } from "@/lib/utils";
+import { useApiErrorToast, useFormatters } from "@/lib/hooks";
 import type { ContactFormData } from "@/lib/schemas";
 import type { ConsentStatus, Contact } from "@dashboard/types";
 import { ContactStats } from "./_components/contact-stats";
@@ -37,6 +36,9 @@ import { TagFilterBar } from "./_components/tag-filter-bar";
 const NO_BASE = 0;
 
 const ContactsPage = () => {
+  const t = useTranslations("contacts");
+  const format = useFormatters();
+  const showApiError = useApiErrorToast();
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [baseId, setBaseId] = useState(NO_BASE);
   const { data, isLoading, error, refetch } = useContacts({
@@ -76,47 +78,48 @@ const ContactsPage = () => {
     (formData: ContactFormData, tags: string[]) => {
       createContact.mutate(tags.length > 0 ? { ...formData, tags } : formData, {
         onSuccess: () => {
-          toast.success("Контакт додано");
+          toast.success(t("toasts.contactAdded"));
           setShowAddDialog(false);
         },
-        onError: (err) => handleMutationError(err, CONTACT_ERROR_MESSAGES),
+        onError: (err) => showApiError(err, "contact"),
       });
     },
-    [createContact]
+    [createContact, showApiError, t]
   );
 
   const handleDeleteContact = useCallback(
     (id: number) => {
       deleteContact.mutate(id, {
-        onSuccess: () => toast.success("Контакт видалено"),
-        onError: (err) => handleMutationError(err, CONTACT_ERROR_MESSAGES),
+        onSuccess: () => toast.success(t("toasts.contactDeleted")),
+        onError: (err) => showApiError(err, "contact"),
       });
     },
-    [deleteContact]
+    [deleteContact, showApiError, t]
   );
 
   const handleToggleDoNotCall = useCallback(
     (id: number, current: boolean) => {
       updateContact.mutate(
         { id, do_not_call: !current },
-        { onError: (err) => handleMutationError(err, CONTACT_ERROR_MESSAGES) }
+        { onError: (err) => showApiError(err, "contact") }
       );
     },
-    [updateContact]
+    [updateContact, showApiError]
   );
 
   const handleToggleConsent = useCallback(
     (id: number, current: ConsentStatus) => {
       const next: ConsentStatus = current === "granted" ? "" : "granted";
+      const toastKey = next === "granted" ? "toasts.consentGranted" : "toasts.consentRevoked";
       updateContact.mutate(
         { id, consent: next },
         {
-          onSuccess: () => toast.success(next === "granted" ? "Згоду отримано" : "Згоду знято"),
-          onError: (err) => handleMutationError(err, CONTACT_ERROR_MESSAGES),
+          onSuccess: () => toast.success(t(toastKey)),
+          onError: (err) => showApiError(err, "contact"),
         }
       );
     },
-    [updateContact]
+    [updateContact, showApiError, t]
   );
 
   const handleSaveTags = useCallback(
@@ -126,14 +129,14 @@ const ContactsPage = () => {
         { id: editingContact.id, tags },
         {
           onSuccess: () => {
-            toast.success("Теги оновлено");
+            toast.success(t("toasts.tagsUpdated"));
             setEditingContact(null);
           },
-          onError: (err) => handleMutationError(err, CONTACT_ERROR_MESSAGES),
+          onError: (err) => showApiError(err, "contact"),
         }
       );
     },
-    [editingContact, updateContact]
+    [editingContact, updateContact, showApiError, t]
   );
 
   const handleCreateTag = useCallback((tag: string) => {
@@ -144,17 +147,17 @@ const ContactsPage = () => {
     (tag: string) => {
       deleteTag.mutate(tag, {
         onSuccess: () => {
-          toast.success(`Тег «${tag}» видалено`);
+          toast.success(t("toasts.tagDeleted", { tag }));
           if (activeTag === tag) setActiveTag(null);
         },
-        onError: (err) => handleMutationError(err),
+        onError: (err) => showApiError(err),
       });
     },
-    [deleteTag, activeTag]
+    [deleteTag, activeTag, showApiError, t]
   );
 
-  if (isLoading) return <PageLoading message="Завантажуємо контакти..." />;
-  if (error) return <PageError message={error.message} onRetry={refetch} />;
+  if (isLoading) return <PageLoading message={t("page.loading")} />;
+  if (error) return <PageError error={error} onRetry={refetch} />;
 
   const totalContacts = contactStats?.total_contacts ?? 0;
   const isEmptyAccount = totalContacts === 0 && !activeTag && baseId === NO_BASE;
@@ -163,11 +166,11 @@ const ContactsPage = () => {
     <>
       <Button type="button" variant="outline" onClick={() => setShowUploadDialog(true)}>
         <Upload aria-hidden="true" />
-        Імпорт контактів
+        {t("page.importContacts")}
       </Button>
       <Button type="button" onClick={() => setShowAddDialog(true)}>
         <Plus aria-hidden="true" />
-        Додати контакт
+        {t("actions.addContact")}
       </Button>
     </>
   );
@@ -176,7 +179,7 @@ const ContactsPage = () => {
     <>
       <Button type="button" variant="outline" onClick={() => setShowExportDialog(true)}>
         <Download aria-hidden="true" />
-        Експорт CSV
+        {t("page.exportCsv")}
       </Button>
       {emptyActions}
     </>
@@ -185,17 +188,17 @@ const ContactsPage = () => {
   return (
     <div className="flex flex-col gap-6">
       <PageHead
-        word="контакти"
-        title="Контакти"
-        description="Керуйте базою контактів для дзвінків ШІ-агента"
+        word={t("page.word")}
+        title={t("page.title")}
+        description={t("page.description")}
         actions={isEmptyAccount ? undefined : actions}
       />
 
       {isEmptyAccount ? (
         <PageEmpty
           icon={Users}
-          title="Контактів ще немає"
-          description={<p>Додайте перший контакт</p>}
+          title={t("page.empty.title")}
+          description={<p>{t("page.empty.description")}</p>}
           action={emptyActions}
         />
       ) : (
@@ -216,18 +219,18 @@ const ContactsPage = () => {
                 className="pl-10"
                 value={globalFilter}
                 onChange={(event) => setGlobalFilter(event.target.value)}
-                placeholder="Пошук контактів за ім'ям або телефоном..."
-                aria-label="Пошук контактів"
+                placeholder={t("page.searchPlaceholder")}
+                aria-label={t("page.searchLabel")}
               />
             </div>
             {bases.length > 0 && (
               <FilterSelect
-                label="База контактів"
-                allLabel="Усі бази"
+                label={t("page.baseFilter.label")}
+                allLabel={t("page.baseFilter.all")}
                 value={baseId}
                 options={bases.map((base) => ({
                   value: base.id,
-                  label: `${base.title} (${formatNumber(base.contacts)})`,
+                  label: `${base.title} (${format.number(base.contacts)})`,
                 }))}
                 onChange={setBaseId}
               />
@@ -254,7 +257,7 @@ const ContactsPage = () => {
               onToggleConsent={handleToggleConsent}
             />
             <p className="text-muted-foreground px-4 py-3 text-sm">
-              Показано {contacts.length} з {formatNumber(totalContacts)} контактів
+              {t("page.shownCount", { shown: contacts.length, count: totalContacts })}
             </p>
           </Card>
         </>

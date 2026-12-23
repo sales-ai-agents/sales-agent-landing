@@ -1,0 +1,100 @@
+{
+  "headWord": "agent",
+  "create": "Create agent",
+  "activated": "Agent activated",
+  "nameLabel": "Agent name",
+  "list": {
+    "loading": "Loading agents...",
+    "paused": "Agent paused",
+    "statsPeriod": "Stats period",
+    "empty": {
+      "title": "No agents yet",
+      "description": "Create your first AI text agent"
+    },
+    "createCardDescription": "Connect your Telegram, write the instructions and the agent will start replying",
+    "shown": "Showing 1-{shown} of {total, plural, one {# agent} other {# agents}}",
+    "limitReached": "limit reached: {max}"
+  },
+  "card": {
+    "metrics": {
+      "conversations": "Total conversations",
+      "efficiency": "Efficiency",
+      "timeSaved": "Time saved"
+    },
+    "openInTelegram": "Open in Telegram",
+    "pause": "Pause",
+    "activate": "Activate"
+  },
+  "channels": {
+    "single": "Channel",
+    "multiple": "Channels",
+    "empty": "Telegram not connected"
+  },
+  "dialogsChart": {
+    "title": "Conversations in the last {days, plural, one {# day} other {# days}}"
+  },
+  "validation": {
+    "nameRequired": "Agent name is required",
+    "firstMessageRequired": "Add a first message"
+  },
+  "instructions": {
+    "templateLabel": "Start from a template",
+    "instructionsLabel": "Instructions",
+    "unfilledPlaceholders": "Fill in the fields in [brackets], {count} left",
+    "firstMessageLabel": "First message",
+    "firstMessageHint": "The agent will start its first reply to a new customer with this message and then get straight to the point",
+    "tipsTitle": "Helpful tips",
+    "defaultTips": {
+      "scope": "Describe what the agent can and can't do",
+      "details": "Add your prices, opening hours and address",
+      "handoff": "Say when the conversation should be handed over to you"
+    }
+  },
+  "wizard": {
+    "title": "New text agent",
+    "stepOf": "Step {step} of {total}",
+    "created": "Agent created",
+    "connect": {
+      "title": "Name and your Telegram",
+      "description": "The agent will reply to customers in Telegram. No number or voice needed.",
+      "namePlaceholder": "e.g. Lisa",
+      "nameHint": "This is how the agent will introduce itself to customers"
+    },
+    "instructions": {
+      "title": "Agent instructions",
+      "description": "Describe how the agent should talk to customers in the chat"
+    },
+    "review": {
+      "title": "Review and launch",
+      "description": "This is how the agent will reply to your customers in Telegram",
+      "account": "Account",
+      "template": "Template",
+      "instructions": "Instructions",
+      "instructionsLength": "{count, plural, one {# character} other {# characters}}",
+      "customTemplate": "Custom instructions",
+      "pausedNote": "Telegram is paused, so the agent will be created as inactive. You can turn it on from the agents page.",
+      "testTitle": "Test it as a customer",
+      "testDescription": "Message @{handle} from another account or ask a friend to. The agent will reply straight away, and you can step in and reply yourself at any time."
+    },
+    "preview": {
+      "label": "Example of a first conversation",
+      "customerMessage": "Hello! I'd like to find out more.",
+      "inputPlaceholder": "Message"
+    }
+  },
+  "edit": {
+    "title": "Edit agent",
+    "delete": "Delete agent",
+    "deleted": "Agent deleted",
+    "deletedBusiness": "Agent deleted. Also remove the bot in Telegram: Settings → Telegram Business → Chatbots.",
+    "deleteDialog": {
+      "title": "Delete agent?",
+      "description": "The agent will be deleted together with its Telegram channels, and the bot will stop replying. The chat history will stay in your dashboard."
+    },
+    "booking": {
+      "label": "Customer bookings",
+      "none": "Don't book, just collect contact details",
+      "hint": "The agent will book customers into free slots in the selected voice agent's calendar"
+    }
+  }
+}

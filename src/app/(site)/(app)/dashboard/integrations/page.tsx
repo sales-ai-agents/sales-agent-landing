@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { PageError, PageHead, PageLoading } from "@/components/dashboard";
 import { useIntegrations } from "@dashboard/hooks";
 
@@ -14,13 +16,15 @@ import { isCrmProvider } from "./_lib/crm-providers";
 const WEBHOOK_INTEGRATION_ID = "webhook";
 
 const IntegrationsPage = () => {
+  const t = useTranslations("integrations.page");
   const { data: integrations, isLoading, error, refetch } = useIntegrations();
 
-  if (isLoading) return <PageLoading message="Завантажуємо інтеграції..." />;
+  if (isLoading) return <PageLoading message={t("loading")} />;
   if (error || !integrations) {
     return (
       <PageError
-        message={error?.message ?? "Не вдалося завантажити інтеграції"}
+        error={error}
+        message={error ? undefined : t("loadError")}
         onRetry={() => refetch()}
       />
     );
@@ -32,11 +36,7 @@ const IntegrationsPage = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHead
-        word="інтеграції"
-        title="Інтеграції"
-        description="Підключайте сервіси для автоматизації та передачі даних"
-      />
+      <PageHead word={t("word")} title={t("title")} description={t("description")} />
 
       <ClaudeConnectorCard />
 

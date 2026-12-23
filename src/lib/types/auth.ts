@@ -1,3 +1,5 @@
+import type { AppLocale } from "@/lib/i18n/config";
+
 export type AgentLanguage = "uk" | "ru" | "en";
 
 export type SignInMethod = "password" | "google" | "apple" | "github";
@@ -13,6 +15,7 @@ export interface Account {
   short_name?: string;
   website?: string;
   agent_language?: AgentLanguage;
+  ui_language?: AppLocale | null;
   marketing_consent?: boolean;
   email_verified?: boolean;
   sign_in?: SignInMethod;
@@ -96,6 +99,7 @@ export interface UpdateProfileParams {
   short_name?: string;
   website?: string;
   agent_language?: AgentLanguage;
+  ui_language?: AppLocale;
   require_consent?: boolean;
   ai_disclosure_upfront?: boolean;
   record_notice?: boolean;

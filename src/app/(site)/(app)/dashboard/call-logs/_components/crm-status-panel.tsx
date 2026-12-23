@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { ExternalLink, RotateCcw, TriangleAlert } from "lucide-react";
@@ -16,16 +17,10 @@ import {
   type BadgeProps,
 } from "@/components/ui";
 import { ApiError } from "@/lib/api-client";
-import { CRM_ERROR_MESSAGES } from "@/lib/error-messages";
-import { useAccountTimeZone } from "@/lib/hooks";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useCrmRetry } from "@dashboard/hooks";
 import type { CrmStatus } from "@dashboard/types";
-import {
-  CALL_IN_PROGRESS_VIEW,
-  describeCrmStatus,
-  type CrmStatusTone,
-} from "../_lib/crm-status-view";
+import { useCrmStatusView, type CrmStatusTone } from "../_lib/crm-status-view";
 
 interface CrmStatusPanelProps {
   callId: string;
@@ -43,11 +38,12 @@ const TONE_VARIANTS: Record<CrmStatusTone, BadgeProps["variant"]> = {
 };
 
 export const CrmStatusPanel = ({ callId, crm }: CrmStatusPanelProps) => {
+  const t = useTranslations("callLogs.crmStatus");
+  const showApiError = useApiErrorToast();
   const crmRetry = useCrmRetry();
-  const timeZone = useAccountTimeZone();
   const [isCallInProgress, setIsCallInProgress] = useState(false);
 
-  const view = isCallInProgress ? CALL_IN_PROGRESS_VIEW : describeCrmStatus(crm, timeZone);
+  const view = useCrmStatusView(crm, isCallInProgress);
   if (!view) return null;
 
   const providerName = crm.provider_name ?? "CRM";
@@ -58,16 +54,16 @@ export const CrmStatusPanel = ({ callId, crm }: CrmStatusPanelProps) => {
           setIsCallInProgress(true);
           return;
         }
-        handleMutationError(error, CRM_ERROR_MESSAGES);
+        showApiError(error, "crm");
       },
-      onSuccess: () => toast.success("Поставлено в чергу"),
+      onSuccess: () => toast.success(t("queued")),
     });
   };
 
   return (
     <Card role="region" aria-labelledby="crm-status-title" className="flex flex-col gap-3 p-6">
       <CardTitle id="crm-status-title" className="text-lg">
-        CRM синхронізація
+        {t("title")}
       </CardTitle>
       <div className="flex flex-col items-start gap-1.5">
         <Badge
@@ -96,13 +92,13 @@ export const CrmStatusPanel = ({ callId, crm }: CrmStatusPanelProps) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Відкрити в {providerName}
+            {t("openIn", { provider: providerName })}
             <ExternalLink aria-hidden="true" />
           </a>
         )}
         {view.needsReconnect && (
           <Link className={buttonVariants({ size: "sm" })} href="/dashboard/integrations">
-            Перепідключити
+            {t("reconnect")}
           </Link>
         )}
         {view.retryLabel && (

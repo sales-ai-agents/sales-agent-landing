@@ -1,0 +1,42 @@
+{
+  "button": {
+    "open": "Open support chat",
+    "close": "Close support chat",
+    "imageAlt": "AI support assistant"
+  },
+  "chat": {
+    "botName": "AI Dmytro",
+    "online": "Online",
+    "close": "Close chat",
+    "loading": "Loading conversation",
+    "typing": "Dmytro is typing",
+    "busy": "Dmytro is working on your request. This can take up to a minute."
+  },
+  "welcome": "Hi! 👋 I'm AI Dmytro. I can answer your questions about Calls4U and do things for you: create an agent, show your calls, make a test call or start a campaign. Calls and minute usage only happen after you confirm.",
+  "suggestions": {
+    "plans": "What plans do you have?",
+    "barbershopAgent": "Create an agent for a barbershop",
+    "recentCalls": "Show my recent calls"
+  },
+  "composer": {
+    "placeholder": "Write a message...",
+    "label": "Message",
+    "pendingHint": "Use the buttons to confirm or cancel the action. Sending any other message will cancel it.",
+    "dailyLimit": "Limit: {count, plural, one {# message} other {# messages}} per day."
+  },
+  "loadError": {
+    "message": "Couldn't load the conversation. Please try again.",
+    "retry": "Retry"
+  },
+  "actions": {
+    "listLabel": "Completed actions",
+    "open": "Open",
+    "failed": "Couldn't complete the action."
+  },
+  "reset": {
+    "button": "New conversation",
+    "title": "Start a new conversation?",
+    "description": "Your whole conversation history with the assistant will be deleted. Actions already completed won't be undone.",
+    "confirm": "Start over"
+  }
+}

@@ -1,7 +1,6 @@
 import { useState } from "react";
 
-import { ASSISTANT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import {
   useConfirmAssistantAction,
   useIsAssistantBusy,
@@ -9,13 +8,14 @@ import {
 } from "@dashboard/hooks";
 import type { AssistantConversation } from "@dashboard/types";
 
-const notifyError = (error: unknown): void => handleMutationError(error, ASSISTANT_ERROR_MESSAGES);
-
 export const useAssistantController = ({ threadId, pending }: AssistantConversation) => {
   const isBusy = useIsAssistantBusy();
   const sendMessage = useSendAssistantMessage();
   const confirmAction = useConfirmAssistantAction();
+  const showApiError = useApiErrorToast();
   const [input, setInput] = useState("");
+
+  const notifyError = (error: unknown): void => showApiError(error, "assistant");
 
   const send = (text: string): void => {
     const message = text.trim();

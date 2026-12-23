@@ -1,8 +1,10 @@
 "use client";
 
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -21,12 +23,13 @@ import {
 import { ApiError } from "@/lib/api-client";
 import {
   CRM_CREDENTIAL_ERROR_CODES,
-  CRM_ERROR_MESSAGES,
-  resolveErrorMessage,
+  resolveErrorCode,
+  type ErrorsTranslator,
 } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useErrorMessages } from "@/lib/hooks";
+import type { TranslationKey } from "@/lib/i18n/types";
 import { useConnectCrm } from "@dashboard/hooks";
-import { CRM_PROVIDERS } from "../../_lib/crm-providers";
+import { CRM_PROVIDERS, CRM_SETUP_STEPS } from "../../_lib/crm-providers";
 import type { CrmProvider } from "@dashboard/types";
 import { IntegrationLogo } from "../integration-logo";
 
@@ -37,14 +40,15 @@ interface CrmConnectDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const credentialSchema = z.object({
-  credential: z
-    .string()
-    .trim()
-    .min(1, resolveErrorMessage("credentials_required", CRM_ERROR_MESSAGES)),
-});
+const buildCredentialSchema = (tErrors: ErrorsTranslator) =>
+  z.object({
+    credential: z
+      .string()
+      .trim()
+      .min(1, resolveErrorCode(tErrors, "credentials_required", "crm")),
+  });
 
-type CredentialFormData = z.infer<typeof credentialSchema>;
+type CredentialFormData = z.infer<ReturnType<typeof buildCredentialSchema>>;
 
 const CREDENTIAL_INPUT_ID = "crm-credential";
 const CREDENTIAL_ERROR_ID = "crm-credential-error";
@@ -56,9 +60,17 @@ export const CrmConnectDialog = ({
   replacedCrmName,
   onOpenChange,
 }: CrmConnectDialogProps) => {
+  const t = useTranslations("integrations.crm");
+  const tShared = useTranslations("integrations.shared");
+  const tActions = useTranslations("common.actions");
+  const tErrors = useTranslations("errors");
+  const errorMessages = useErrorMessages();
+  const showApiError = useApiErrorToast();
   const config = CRM_PROVIDERS[provider];
   const { credential } = config;
   const connectCrm = useConnectCrm();
+
+  const credentialSchema = useMemo(() => buildCredentialSchema(tErrors), [tErrors]);
 
   const {
     register,
@@ -78,11 +90,11 @@ export const CrmConnectDialog = ({
 
   const handleConnectError = (error: Error): void => {
     if (error instanceof ApiError && CRM_CREDENTIAL_ERROR_CODES.has(error.code)) {
-      setError("credential", { message: resolveErrorMessage(error.code, CRM_ERROR_MESSAGES) });
+      setError("credential", { message: errorMessages.fromCode(error.code, "crm") });
       return;
     }
 
-    handleMutationError(error, CRM_ERROR_MESSAGES);
+    showApiError(error, "crm");
   };
 
   const onSubmit = (data: CredentialFormData): void => {
@@ -90,7 +102,7 @@ export const CrmConnectDialog = ({
       { provider, [credential.name]: data.credential },
       {
         onSuccess: () => {
-          toast.success(`${config.name} підключено`);
+          toast.success(tShared("connectedToast", { name: config.name }));
           handleOpenChange(false);
         },
         onError: handleConnectError,
@@ -99,7 +111,11 @@ export const CrmConnectDialog = ({
   };
 
   const errorMessage = errors.credential?.message;
-  const pendingLabel = credential.isSecret ? "Перевіряємо ключ..." : "Перевіряємо вебхук...";
+  const pendingLabel = credential.isSecret
+    ? t("connectDialog.checkingKey")
+    : t("connectDialog.checkingWebhook");
+  const noteKey = `providers.${provider}.credential.note` as TranslationKey<"integrations.crm">;
+  const note = t.has(noteKey) ? t(noteKey) : null;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -107,7 +123,9 @@ export const CrmConnectDialog = ({
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
           <DialogHeader className="flex-row items-center gap-3 pr-8">
             <IntegrationLogo id={provider} size="sm" />
-            <DialogTitle className="text-lg font-semibold">Підключити {config.name}</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">
+              {t("connectDialog.title", { name: config.name })}
+            </DialogTitle>
           </DialogHeader>
 
           {replacedCrmName && (
@@ -115,28 +133,32 @@ export const CrmConnectDialog = ({
               <TriangleAlert aria-hidden="true" />
               <AlertDescription>
                 <p>
-                  Зараз підключено <strong>{replacedCrmName}</strong>. Після підключення{" "}
-                  {config.name} нові дзвінки підуть у {config.name}, а {replacedCrmName} буде
-                  відключено. Те, що вже є в {replacedCrmName}, там і лишиться.
+                  {t.rich("connectDialog.replaceWarning", {
+                    current: replacedCrmName,
+                    next: config.name,
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  })}
                 </p>
               </AlertDescription>
             </Alert>
           )}
 
           <ol className="list-inside list-decimal space-y-1.5 text-sm">
-            {config.steps.map((step) => (
-              <li key={step}>{step}</li>
+            {CRM_SETUP_STEPS.map((step) => (
+              <li key={step}>{t(`providers.${provider}.steps.${step}`)}</li>
             ))}
           </ol>
 
           <div className="space-y-1.5">
-            <Label htmlFor={CREDENTIAL_INPUT_ID}>{credential.label}</Label>
+            <Label htmlFor={CREDENTIAL_INPUT_ID}>
+              {t(`providers.${provider}.credential.label`)}
+            </Label>
             <Input
               id={CREDENTIAL_INPUT_ID}
               type={credential.isSecret ? "password" : "url"}
               autoComplete="off"
               spellCheck={false}
-              placeholder={credential.placeholder}
+              placeholder={t(`providers.${provider}.credential.placeholder`)}
               aria-invalid={Boolean(errorMessage)}
               aria-describedby={errorMessage ? CREDENTIAL_ERROR_ID : CREDENTIAL_NOTE_ID}
               {...register("credential")}
@@ -146,19 +168,19 @@ export const CrmConnectDialog = ({
                 {errorMessage}
               </p>
             )}
-            {!errorMessage && credential.note && (
+            {!errorMessage && note && (
               <p id={CREDENTIAL_NOTE_ID} className="text-muted-foreground text-xs">
-                {credential.note}
+                {note}
               </p>
             )}
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-              Скасувати
+              {tActions("cancel")}
             </Button>
             <Button type="submit" disabled={connectCrm.isPending}>
-              {connectCrm.isPending ? pendingLabel : "Підключити"}
+              {connectCrm.isPending ? pendingLabel : tActions("connect")}
             </Button>
           </DialogFooter>
         </form>

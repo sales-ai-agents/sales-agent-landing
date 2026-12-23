@@ -35,6 +35,7 @@ export const EN_CLIENT: ClientCopy = {
   },
   nav: {
     menuLabel: "Main menu",
+    languageLabel: "Site language",
     links: {
       demo: "Demo",
       scenarios: "Scenarios",
@@ -96,6 +97,7 @@ export const EN_CLIENT: ClientCopy = {
     seek: "Seek through the recording",
     failed: "Could not play the recording. Please try again.",
     transcript: "Call transcript",
+    audioLanguageNote: "Transcript translated from Ukrainian.",
     hint: "Press ▶ to listen to the call",
     result: "Result",
     scenarios: {

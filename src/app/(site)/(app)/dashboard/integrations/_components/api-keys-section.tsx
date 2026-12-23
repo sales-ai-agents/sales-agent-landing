@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { KeyRound, Trash2, Copy, Check, TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -28,14 +29,15 @@ import {
   TableRow,
 } from "@/components/ui";
 import { useApiKeys, useCreateApiKey, useDeleteApiKey } from "@dashboard/hooks";
-import { handleMutationError } from "@/lib/mutation-error";
-
-const formatDate = (iso: string) => {
-  const d = new Date(iso);
-  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
-};
+import { useApiErrorToast, useFormatters } from "@/lib/hooks";
 
 export const ApiKeysSection = () => {
+  const t = useTranslations("integrations.apiKeys");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
+  const tFields = useTranslations("common.fields");
+  const format = useFormatters();
+  const showApiError = useApiErrorToast();
   const { data: keys = [] } = useApiKeys();
   const createKey = useCreateApiKey();
   const deleteKey = useDeleteApiKey();
@@ -54,7 +56,7 @@ export const ApiKeysSection = () => {
           setCreatedKey(res.key);
           setNewKeyName("");
         },
-        onError: (err) => handleMutationError(err),
+        onError: (err) => showApiError(err),
       }
     );
   };
@@ -76,8 +78,8 @@ export const ApiKeysSection = () => {
 
   const handleDelete = (id: number) => {
     deleteKey.mutate(id, {
-      onSuccess: () => toast.success("Ключ видалено"),
-      onError: (err) => handleMutationError(err),
+      onSuccess: () => toast.success(t("deleted")),
+      onError: (err) => showApiError(err),
     });
   };
 
@@ -89,14 +91,12 @@ export const ApiKeysSection = () => {
             <KeyRound className="text-primary h-7 w-7" aria-hidden="true" />
           </div>
           <div>
-            <p className="font-heading text-lg">API-ключі</p>
-            <p className="text-muted-foreground mt-0.5 max-w-md text-sm">
-              Розділ для генерації та управління API-ключами для власних інтеграцій та розробки
-            </p>
+            <p className="font-heading text-lg">{t("title")}</p>
+            <p className="text-muted-foreground mt-0.5 max-w-md text-sm">{t("teaser")}</p>
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={() => setShowKeys(true)}>
-          Відкрити
+          {t("open")}
         </Button>
       </Card>
     );
@@ -107,33 +107,29 @@ export const ApiKeysSection = () => {
       <Card className="gap-0 overflow-hidden p-0">
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b">
           <div className="flex flex-col gap-1">
-            <CardTitle>API-ключі</CardTitle>
-            <p className="text-muted-foreground text-sm">
-              Генерація та управління ключами для власних інтеграцій
-            </p>
+            <CardTitle>{t("title")}</CardTitle>
+            <p className="text-muted-foreground text-sm">{t("description")}</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => setShowKeys(false)}>
-              Згорнути
+              {t("collapse")}
             </Button>
             <Button size="sm" onClick={() => setShowDialog(true)}>
-              Новий ключ
+              {t("newKey")}
             </Button>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           {keys.length === 0 ? (
-            <p className="text-muted-foreground p-6 text-center text-sm">
-              Ключів ще немає. Створіть перший API-ключ.
-            </p>
+            <p className="text-muted-foreground p-6 text-center text-sm">{t("empty")}</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="px-2">Назва</TableHead>
-                  <TableHead className="px-2">Префікс</TableHead>
-                  <TableHead className="px-2">Створено</TableHead>
-                  <TableHead className="px-2">Використано</TableHead>
+                  <TableHead className="px-2">{tFields("title")}</TableHead>
+                  <TableHead className="px-2">{t("columns.prefix")}</TableHead>
+                  <TableHead className="px-2">{t("columns.created")}</TableHead>
+                  <TableHead className="px-2">{t("columns.lastUsed")}</TableHead>
                   <TableHead className="w-10" />
                 </TableRow>
               </TableHeader>
@@ -147,10 +143,10 @@ export const ApiKeysSection = () => {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-muted-foreground px-2 py-2.5">
-                      {formatDate(k.created_at)}
+                      {format.dateShort(k.created_at)}
                     </TableCell>
                     <TableCell className="text-muted-foreground px-2 py-2.5">
-                      {k.last_used_at ? formatDate(k.last_used_at) : "—"}
+                      {k.last_used_at ? format.dateShort(k.last_used_at) : "—"}
                     </TableCell>
                     <TableCell className="px-2 py-2.5">
                       <Button
@@ -158,7 +154,7 @@ export const ApiKeysSection = () => {
                         size="icon-sm"
                         className="text-muted-foreground hover:text-destructive"
                         onClick={() => handleDelete(k.id)}
-                        aria-label="Видалити ключ"
+                        aria-label={t("deleteKey")}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </Button>
@@ -174,25 +170,23 @@ export const ApiKeysSection = () => {
       <Dialog open={showDialog} onOpenChange={handleClose}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Новий API-ключ</DialogTitle>
+            <DialogTitle>{t("createDialog.title")}</DialogTitle>
           </DialogHeader>
 
           {createdKey ? (
             <div className="space-y-3 py-2">
               <Alert variant="warning">
                 <TriangleAlert aria-hidden="true" />
-                <AlertDescription>
-                  Збережіть ключ зараз — він більше не буде показаний.
-                </AlertDescription>
+                <AlertDescription>{t("createDialog.saveWarning")}</AlertDescription>
               </Alert>
-              <Label>Ваш API-ключ</Label>
+              <Label>{t("createDialog.yourKey")}</Label>
               <div className="flex gap-2">
                 <Input value={createdKey} readOnly className="font-mono text-xs" />
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={handleCopy}
-                  aria-label="Копіювати ключ"
+                  aria-label={t("createDialog.copyKey")}
                 >
                   {copied ? (
                     <Check className="text-success h-4 w-4" aria-hidden="true" />
@@ -204,26 +198,26 @@ export const ApiKeysSection = () => {
             </div>
           ) : (
             <div className="space-y-3 py-2">
-              <Label htmlFor="key-name">Назва ключа (необов&apos;язково)</Label>
+              <Label htmlFor="key-name">{t("createDialog.nameLabel")}</Label>
               <Input
                 id="key-name"
                 value={newKeyName}
                 onChange={(e) => setNewKeyName(e.target.value)}
-                placeholder="Наприклад: Production CRM"
+                placeholder={t("createDialog.namePlaceholder")}
               />
             </div>
           )}
 
           <DialogFooter>
             {createdKey ? (
-              <Button onClick={handleClose}>Готово</Button>
+              <Button onClick={handleClose}>{tActions("done")}</Button>
             ) : (
               <>
                 <Button variant="outline" onClick={handleClose}>
-                  Скасувати
+                  {tActions("cancel")}
                 </Button>
                 <Button onClick={handleCreate} disabled={createKey.isPending}>
-                  {createKey.isPending ? "Створення..." : "Створити"}
+                  {createKey.isPending ? tStatus("creating") : tActions("create")}
                 </Button>
               </>
             )}

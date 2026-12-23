@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ interface PasswordInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
   ({ className, ...props }, ref) => {
+    const t = useTranslations("auth.passwordInput");
     const [visible, setVisible] = React.useState(false);
 
     return (
@@ -26,7 +28,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           type="button"
           className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors"
           onClick={() => setVisible((prev) => !prev)}
-          aria-label={visible ? "Сховати пароль" : "Показати пароль"}
+          aria-label={visible ? t("hide") : t("show")}
           tabIndex={-1}
         >
           {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

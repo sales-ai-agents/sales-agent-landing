@@ -1,0 +1,136 @@
+{
+  "word": "agent",
+  "basics": {
+    "nameLabel": "Agent name",
+    "chooseVoice": "Choose a voice"
+  },
+  "calls": {
+    "direction": "Call direction",
+    "contactList": "Contact list"
+  },
+  "schedule": {
+    "title": "Call schedule and limits",
+    "callingHours": "Calling hours",
+    "start": "Start",
+    "end": "End",
+    "workingDays": "Working days",
+    "alwaysOn": "24 hours a day",
+    "callsPerDay": "Calls per day"
+  },
+  "create": {
+    "title": "Create a new agent",
+    "stepProgress": "Step {current} of {total}",
+    "submit": "Create agent",
+    "created": "Agent created"
+  },
+  "steps": {
+    "basics": {
+      "title": "Agent name and voice",
+      "description": "Name your agent and choose the voice it will use with your customers.",
+      "namePlaceholder": "e.g. Dmytro, meeting reminder bot",
+      "voiceDescription": "Choose the voice your agent will use on calls."
+    },
+    "callType": {
+      "description": "Choose which calls the agent will handle.",
+      "importContacts": "Import contacts",
+      "addContact": "Add contact",
+      "contactAdded": "Contact added"
+    },
+    "schedule": {
+      "description": "Set when the agent calls and how many contacts it handles per day",
+      "callsPerDayHint": "How many contacts from your list the agent can call per day"
+    },
+    "number": {
+      "direction": {
+        "inbound": {
+          "title": "Number for inbound calls",
+          "description": "Choose the number your customers will call. This agent will answer it."
+        },
+        "outbound": {
+          "title": "Number for calls",
+          "description": "Choose the number the agent will call from."
+        }
+      },
+      "tabs": {
+        "myNumbers": "My numbers",
+        "connect": "Connect a number"
+      },
+      "empty": "No suitable numbers yet. Connect one on the “Connect a number” tab.",
+      "requiredHint": "Choose at least one number to continue.",
+      "sip": {
+        "title": "Connect your PBX (SIP)",
+        "description": "Once connected, the agent will answer calls to your number",
+        "connected": "Connected successfully"
+      }
+    },
+    "instructions": {
+      "title": "Agent instructions and test",
+      "description": "Describe how the agent should talk, then hear how it sounds on a real call",
+      "testCall": {
+        "title": "Test call",
+        "description": "Check how the agent sounds and responds. <br></br>You'll get a call on your number within 30 seconds.",
+        "calling": "Calling...",
+        "submit": "Call me"
+      }
+    }
+  },
+  "edit": {
+    "title": "Edit agent",
+    "description": "Manage your AI voice agents",
+    "deleted": "Agent deleted",
+    "deleteDialog": {
+      "trigger": "Delete agent",
+      "title": "Delete this agent?",
+      "description": "The agent will be deleted permanently. Calls it has made will stay in the call log."
+    },
+    "sections": {
+      "basics": {
+        "title": "Basic settings",
+        "voiceLabel": "Voice"
+      },
+      "calls": {
+        "title": "Calls"
+      },
+      "number": {
+        "connect": "Connect a number",
+        "connectedLabel": "Connected number"
+      },
+      "instructions": {
+        "title": "Agent instructions"
+      }
+    }
+  },
+  "contactPicker": {
+    "searchPlaceholder": "Search contacts by name or phone...",
+    "searchLabel": "Search contacts",
+    "tagFilterLabel": "Filter by tag",
+    "allContacts": "All contacts",
+    "selectAll": "Select all contacts",
+    "selectContact": "Select {name}",
+    "empty": "No contacts found",
+    "selectedCount": "Contacts selected: {count}"
+  },
+  "numberPicker": {
+    "label": "Number for calls",
+    "callerId": {
+      "own": "Customers will see this number",
+      "platform": "Customers will see a Calls4U number"
+    },
+    "primary": "Primary",
+    "status": {
+      "ready": "Ready",
+      "verification_required": "Needs verification",
+      "disabled": "Off"
+    }
+  },
+  "numberSelect": {
+    "placeholder": "Choose a number",
+    "default": "Default number"
+  },
+  "timeField": {
+    "hoursLabel": "{label}, hours",
+    "minutesLabel": "{label}, minutes",
+    "hoursPlaceholder": "HH",
+    "minutesPlaceholder": "MM"
+  }
+}

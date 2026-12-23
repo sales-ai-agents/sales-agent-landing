@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { AlertCircle, Info } from "lucide-react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle, Skeleton, buttonVariants } from "@/components/ui";
-import { CHAT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import {
   useChat,
@@ -28,33 +28,40 @@ interface TelegramConnectProps {
   ensureAgentId: () => Promise<number>;
 }
 
-const PremiumNote = () => (
-  <Alert variant="info">
-    <Info aria-hidden="true" />
-    <AlertDescription>
-      Меню «Telegram для бізнесу → Чат-боти» у застосунку Telegram доступне з Telegram Premium. Без
-      Premium оберіть «Свій бот».
-    </AlertDescription>
-  </Alert>
-);
+const PremiumNote = () => {
+  const t = useTranslations("telegram.connect");
 
-const PlanRequired = () => (
-  <Alert variant="warning">
-    <AlertCircle aria-hidden="true" />
-    <AlertTitle>Telegram підключається на тарифі PRO+</AlertTitle>
-    <AlertDescription>
-      <p>Агента можна створити зараз, а Telegram підключити після оновлення тарифу.</p>
-      <Link
-        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2")}
-        href="/dashboard/billing"
-      >
-        Змінити тариф
-      </Link>
-    </AlertDescription>
-  </Alert>
-);
+  return (
+    <Alert variant="info">
+      <Info aria-hidden="true" />
+      <AlertDescription>{t("premiumNote")}</AlertDescription>
+    </Alert>
+  );
+};
+
+const PlanRequired = () => {
+  const t = useTranslations("telegram.connect.planRequired");
+
+  return (
+    <Alert variant="warning">
+      <AlertCircle aria-hidden="true" />
+      <AlertTitle>{t("title")}</AlertTitle>
+      <AlertDescription>
+        <p>{t("description")}</p>
+        <Link
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2")}
+          href="/dashboard/billing"
+        >
+          {t("action")}
+        </Link>
+      </AlertDescription>
+    </Alert>
+  );
+};
 
 export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: TelegramConnectProps) => {
+  const t = useTranslations("telegram.connect");
+  const showApiError = useApiErrorToast();
   const { data: chat, isLoading, error } = useChat();
   const { data: agent } = useChatAgent(agentId);
   const deleteChannel = useDeleteChatChannel();
@@ -63,8 +70,8 @@ export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: Telegram
 
   const handleDisconnect = (channel: ChatChannel): void => {
     deleteChannel.mutate(channel.id, {
-      onSuccess: ({ hint }) => toast.success(hint ?? "Telegram відключено"),
-      onError: (mutationError) => handleMutationError(mutationError, CHAT_ERROR_MESSAGES),
+      onSuccess: ({ hint }) => toast.success(t(hint ? "disconnectedBusiness" : "disconnected")),
+      onError: (mutationError) => showApiError(mutationError, "chat"),
     });
   };
 
@@ -72,8 +79,8 @@ export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: Telegram
     updateChannel.mutate(
       { channelId: channel.id, enabled: true },
       {
-        onSuccess: () => toast.success("Агента активовано"),
-        onError: (mutationError) => handleMutationError(mutationError, CHAT_ERROR_MESSAGES),
+        onSuccess: () => toast.success(t("agentActivated")),
+        onError: (mutationError) => showApiError(mutationError, "chat"),
       }
     );
   };
@@ -86,7 +93,7 @@ export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: Telegram
     return (
       <Alert variant="destructive">
         <AlertCircle aria-hidden="true" />
-        <AlertDescription>Не вдалося завантажити стан Telegram. Оновіть сторінку.</AlertDescription>
+        <AlertDescription>{t("loadError")}</AlertDescription>
       </Alert>
     );
   }
@@ -119,11 +126,7 @@ export const TelegramConnect = ({ agentId, canConnect, ensureAgentId }: Telegram
         isBusinessAvailable={chat.business_available}
         onChange={setMethod}
       />
-      {!canConnect && (
-        <p className="text-muted-foreground text-xs">
-          Вкажіть ім&apos;я агента, щоб підключити Telegram.
-        </p>
-      )}
+      {!canConnect && <p className="text-muted-foreground text-xs">{t("nameRequired")}</p>}
       {activeMethod === "business" ? (
         <>
           <PremiumNote />

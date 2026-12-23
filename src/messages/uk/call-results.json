@@ -1,0 +1,56 @@
+{
+  "outcomes": {
+    "none": "Немає",
+    "meeting": "Зустріч",
+    "refusal": "Відмова",
+    "neutral": "Нейтрально",
+    "noAnswer": "Не відповів",
+    "noTime": "Немає часу",
+    "notInterested": "Не цікаво",
+    "hungUp": "Скинув",
+    "callback": "Передзвонити",
+    "poorAudio": "Погано чути",
+    "personNotReached": "Не дійшли до людини",
+    "notConnected": "Не з'єдналось"
+  },
+  "types": {
+    "booking": "Запис",
+    "payment": "Оплата",
+    "callback": "Передзвонити",
+    "request": "Заявка",
+    "refusal": "Відмова",
+    "doNotCall": "Не дзвонити",
+    "needsAttention": "Потребує уваги",
+    "notReached": "Не відповіли"
+  },
+  "actionRequired": "Потрібна дія",
+  "inProgress": "Йде розмова...",
+  "unseen": "Не переглянуто",
+  "bell": {
+    "label": "Результати дзвінків",
+    "labelWithPending": "Результати дзвінків, потребують дії: {count}"
+  },
+  "feed": {
+    "title": "Результати дзвінків",
+    "markAllRead": "Позначити всі прочитаними",
+    "filterLabel": "Фільтр результатів",
+    "tabs": {
+      "all": "Усі",
+      "unread": "Непрочитані · {count}"
+    },
+    "loadFailed": "Не вдалося завантажити результати.",
+    "emptyUnread": "Непрочитаних результатів немає",
+    "empty": "Результатів поки немає",
+    "loadingMore": "Завантажуємо...",
+    "showMore": "Показати ще"
+  },
+  "audioPlayer": {
+    "title": "Аудіозапис дзвінка",
+    "unavailable": "Запис недоступний",
+    "play": "Відтворити",
+    "pause": "Пауза",
+    "progress": "Прогрес відтворення",
+    "mute": "Вимкнути звук",
+    "unmute": "Увімкнути звук"
+  }
+}

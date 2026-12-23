@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, Copy, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,6 +19,7 @@ const COPY_RESET_MS = 2000;
 const MASK = "••••••••••••";
 
 export const CopyField = ({ label, value, masked = false, placeholder }: CopyFieldProps) => {
+  const t = useTranslations("connectNumber.copyField");
   const [copied, setCopied] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
@@ -25,10 +27,10 @@ export const CopyField = ({ label, value, masked = false, placeholder }: CopyFie
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      toast.success(`${label} скопійовано`);
+      toast.success(t("copied", { label }));
       setTimeout(() => setCopied(false), COPY_RESET_MS);
     } catch {
-      toast.error("Не вдалося скопіювати");
+      toast.error(t("copyFailed"));
     }
   };
 
@@ -55,7 +57,7 @@ export const CopyField = ({ label, value, masked = false, placeholder }: CopyFie
             size="icon-sm"
             disabled={!value}
             onClick={() => setRevealed((current) => !current)}
-            aria-label={revealed ? `Сховати: ${label}` : `Показати: ${label}`}
+            aria-label={revealed ? t("hide", { label }) : t("show", { label })}
             aria-pressed={revealed}
           >
             {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -67,7 +69,7 @@ export const CopyField = ({ label, value, masked = false, placeholder }: CopyFie
           size="icon-sm"
           disabled={!value}
           onClick={handleCopy}
-          aria-label={`Скопіювати: ${label}`}
+          aria-label={t("copy", { label })}
         >
           {copied ? <Check className="text-success h-4 w-4" /> : <Copy className="h-4 w-4" />}
         </Button>

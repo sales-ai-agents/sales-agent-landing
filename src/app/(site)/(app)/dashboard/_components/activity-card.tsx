@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   CallsChart,
   CHART_SERIES,
@@ -13,12 +14,13 @@ interface ActivityCardProps {
   data: DayStats[];
 }
 const ALL_VISIBLE: ChartSeriesVisibility = { calls: true, goal: true, saved: true };
-const SERIES_META: Record<ChartSeries, { label: string; swatch: string }> = {
-  calls: { label: "Усі дзвінки", swatch: "bg-primary/30" },
-  goal: { label: "Досягнуто цілі", swatch: "bg-primary" },
-  saved: { label: "Заощаджений час", swatch: "bg-warning" },
+const SERIES_SWATCHES: Record<ChartSeries, string> = {
+  calls: "bg-primary/30",
+  goal: "bg-primary",
+  saved: "bg-warning",
 };
 export const ActivityCard = ({ data }: ActivityCardProps) => {
+  const t = useTranslations("overview.activity");
   const [visibility, setVisibility] = useState<ChartSeriesVisibility>(ALL_VISIBLE);
   const toggleSeries = (series: ChartSeries): void => {
     setVisibility((current) => ({ ...current, [series]: !current[series] }));
@@ -36,20 +38,20 @@ export const ActivityCard = ({ data }: ActivityCardProps) => {
           <i
             className={cn(
               "size-2.5 rounded-full",
-              SERIES_META[series].swatch,
+              SERIES_SWATCHES[series],
               !visibility[series] && "opacity-30"
             )}
           />
-          {SERIES_META[series].label}
+          {t(`series.${series}`)}
         </button>
       ))}
     </div>
   );
   return (
-    <SectionCard title="Активність дзвінків" action={legend}>
+    <SectionCard title={t("title")} action={legend}>
       <div className="caption text-muted-foreground flex justify-between">
-        <span>Дзвінки</span>
-        <span className="text-warning">Год/день</span>
+        <span>{t("axis.calls")}</span>
+        <span className="text-warning">{t("axis.savedHours")}</span>
       </div>
       <CallsChart data={data} visibility={visibility} />
     </SectionCard>

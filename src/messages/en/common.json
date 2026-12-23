@@ -1,0 +1,83 @@
+{
+  "actions": {
+    "add": "Add",
+    "back": "Back",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close",
+    "confirm": "Confirm",
+    "connect": "Connect",
+    "continue": "Continue",
+    "copy": "Copy",
+    "create": "Create",
+    "delete": "Delete",
+    "disconnect": "Disconnect",
+    "done": "Done",
+    "edit": "Edit",
+    "next": "Next",
+    "retry": "Try again",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "search": "Search",
+    "send": "Send",
+    "skip": "Skip"
+  },
+  "status": {
+    "checking": "Checking...",
+    "comingSoon": "Coming soon",
+    "connected": "Connected",
+    "copied": "Copied",
+    "creating": "Creating...",
+    "deleting": "Deleting...",
+    "disabled": "Off",
+    "enabled": "On",
+    "error": "Error",
+    "loading": "Loading...",
+    "loadingData": "Loading data...",
+    "notConnected": "Not connected",
+    "saved": "Changes saved",
+    "saving": "Saving...",
+    "sending": "Sending...",
+    "settingsSaved": "Settings saved"
+  },
+  "fields": {
+    "actions": "Actions",
+    "agent": "Agent",
+    "email": "Email",
+    "name": "Name",
+    "number": "Number",
+    "password": "Password",
+    "phone": "Phone",
+    "phoneNumber": "Phone number",
+    "status": "Status",
+    "tags": "Tags",
+    "title": "Name"
+  },
+  "weekdays": {
+    "short": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "callDirection": {
+    "inbound": {
+      "title": "Inbound calls",
+      "description": "The agent answers calls from your customers."
+    },
+    "outbound": {
+      "title": "Outbound calls",
+      "description": "The agent calls the contacts in your list."
+    }
+  },
+  "units": {
+    "minutesCount": "{count, plural, one {# minute} other {# minutes}}",
+    "daysCount": "{count, plural, one {# day} other {# days}}",
+    "monthsCount": "{count, plural, one {# month} other {# months}}",
+    "numbersCount": "{count, plural, one {# number} other {# numbers}}"
+  }
+}

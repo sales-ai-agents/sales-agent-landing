@@ -1,10 +1,11 @@
 "use client";
 
 import { Controller, type UseFormReturn } from "react-hook-form";
+import { useTranslations } from "next-intl";
 
 import { Label, RadioGroup, RadioGroupItem } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { CALL_DIRECTION_OPTIONS, type EditAgentFormData, type CallDirection } from "@/lib/schemas";
+import { CALL_DIRECTIONS, type EditAgentFormData, type CallDirection } from "@/lib/schemas";
 import { DIRECTION_ICONS } from "../../../_components/direction-icons";
 import { ContactPicker } from "../../../_components/contact-picker";
 
@@ -13,6 +14,8 @@ interface SectionCallsProps {
 }
 
 export const SectionCalls = ({ form }: SectionCallsProps) => {
+  const t = useTranslations("agentForm");
+  const tDirection = useTranslations("common.callDirection");
   const {
     control,
     watch,
@@ -24,8 +27,8 @@ export const SectionCalls = ({ form }: SectionCallsProps) => {
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-lg font-medium">Дзвінки</h2>
-        <p className="mt-3 text-sm">Напрямок дзвінків</p>
+        <h2 className="text-lg font-medium">{t("edit.sections.calls.title")}</h2>
+        <p className="mt-3 text-sm">{t("calls.direction")}</p>
       </div>
 
       <Controller
@@ -33,19 +36,19 @@ export const SectionCalls = ({ form }: SectionCallsProps) => {
         name="callDirection"
         render={({ field }) => (
           <RadioGroup
-            aria-label="Напрямок дзвінків"
+            aria-label={t("calls.direction")}
             value={field.value}
             onValueChange={(value) => field.onChange(value as CallDirection)}
             className="grid grid-cols-1 gap-4 sm:grid-cols-2"
           >
-            {CALL_DIRECTION_OPTIONS.map((option) => {
-              const isSelected = field.value === option.value;
-              const Icon = DIRECTION_ICONS[option.value];
+            {CALL_DIRECTIONS.map((direction) => {
+              const isSelected = field.value === direction;
+              const Icon = DIRECTION_ICONS[direction];
 
               return (
                 <Label
-                  key={option.value}
-                  htmlFor={`direction-${option.value}`}
+                  key={direction}
+                  htmlFor={`direction-${direction}`}
                   className={cn(
                     "flex cursor-pointer flex-col items-start gap-3 rounded-xl border p-5 transition-colors",
                     isSelected
@@ -56,13 +59,15 @@ export const SectionCalls = ({ form }: SectionCallsProps) => {
                   <div className="flex w-full items-center justify-between">
                     <Icon className="h-6 w-6" />
                     <RadioGroupItem
-                      id={`direction-${option.value}`}
-                      value={option.value}
+                      id={`direction-${direction}`}
+                      value={direction}
                       className="h-5 w-5"
                     />
                   </div>
-                  <p className="text-base font-medium">{option.title}</p>
-                  <p className="text-muted-foreground text-xs">{option.description}</p>
+                  <p className="text-base font-medium">{tDirection(`${direction}.title`)}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {tDirection(`${direction}.description`)}
+                  </p>
                 </Label>
               );
             })}
@@ -72,7 +77,7 @@ export const SectionCalls = ({ form }: SectionCallsProps) => {
 
       {isOutbound && (
         <div className="space-y-2">
-          <Label>База контактів</Label>
+          <Label>{t("calls.contactList")}</Label>
           <Controller
             control={control}
             name="contactIds"

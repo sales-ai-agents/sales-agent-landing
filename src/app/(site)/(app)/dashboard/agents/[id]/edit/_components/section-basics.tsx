@@ -1,6 +1,7 @@
 "use client";
 
 import { Controller, type UseFormReturn } from "react-hook-form";
+import { useTranslations } from "next-intl";
 
 import {
   Input,
@@ -15,14 +16,14 @@ import type { EditAgentFormData } from "@/lib/schemas";
 import type { Voice } from "@dashboard/types";
 import { VoiceSampleButton } from "../../../_components/voice-sample-button";
 
-const VOICE_PLACEHOLDER = "Оберіть голос";
-
 interface SectionBasicsProps {
   form: UseFormReturn<EditAgentFormData>;
   voices: Voice[];
 }
 
 export const SectionBasics = ({ form, voices }: SectionBasicsProps) => {
+  const t = useTranslations("agentForm");
+  const voicePlaceholder = t("basics.chooseVoice");
   const {
     control,
     register,
@@ -31,7 +32,7 @@ export const SectionBasics = ({ form, voices }: SectionBasicsProps) => {
 
   const renderVoiceLabel = (selected: string | null) => {
     const voice = voices.find((item) => item.key === selected);
-    if (!voice) return VOICE_PLACEHOLDER;
+    if (!voice) return voicePlaceholder;
 
     return (
       <span>
@@ -43,17 +44,17 @@ export const SectionBasics = ({ form, voices }: SectionBasicsProps) => {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-medium">Основні налаштування</h2>
+      <h2 className="text-lg font-medium">{t("edit.sections.basics.title")}</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="agent-name">Назва агента</Label>
+          <Label htmlFor="agent-name">{t("basics.nameLabel")}</Label>
           <Input id="agent-name" className="h-11" {...register("name")} />
           {errors.name && <p className="text-destructive text-sm">{errors.name.message}</p>}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="agent-voice">Голос</Label>
+          <Label htmlFor="agent-voice">{t("edit.sections.basics.voiceLabel")}</Label>
           <Controller
             control={control}
             name="voice"
@@ -68,7 +69,7 @@ export const SectionBasics = ({ form, voices }: SectionBasicsProps) => {
                     onValueChange={(value) => field.onChange(value ?? "")}
                   >
                     <SelectTrigger id="agent-voice" className="w-full">
-                      <SelectValue placeholder={VOICE_PLACEHOLDER}>{renderVoiceLabel}</SelectValue>
+                      <SelectValue placeholder={voicePlaceholder}>{renderVoiceLabel}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {voices.map((voice) => (

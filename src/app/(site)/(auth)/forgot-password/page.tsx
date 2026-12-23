@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Loader2, Mail } from "lucide-react";
 
@@ -13,25 +14,28 @@ import { PasswordHints } from "@/components/auth/password-hints";
 import { PasswordInput } from "@/components/auth/password-input";
 import { REQUIRED_PASSWORD_RULE } from "@/lib/password-rules";
 import {
-  forgotPasswordSchema,
-  resetPasswordSchema,
+  buildForgotPasswordSchema,
+  buildResetPasswordSchema,
   type ForgotPasswordFormData,
   type ResetPasswordFormData,
 } from "@/lib/schemas";
-import { usePasswordReset, usePasswordResetConfirm } from "@/lib/hooks";
+import { useApiErrorToast, usePasswordReset, usePasswordResetConfirm } from "@/lib/hooks";
 import { ApiError } from "@/lib/api-client";
-import { resolveErrorMessage, AUTH_ERROR_MESSAGES } from "@/lib/error-messages";
 
 const RESEND_COOLDOWN_SEC = 60;
+const RESET_CODE_LENGTH = 6;
 
 type Step = "email" | "reset";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
+  const t = useTranslations("auth");
+  const tCommon = useTranslations("common");
+  const tValidation = useTranslations("validation");
+  const showApiError = useApiErrorToast();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
-  const [hint, setHint] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
   const passwordReset = usePasswordReset();
@@ -43,13 +47,16 @@ export default function ForgotPasswordPage() {
     return () => clearTimeout(id);
   }, [cooldown]);
 
+  const emailSchema = useMemo(() => buildForgotPasswordSchema(tValidation), [tValidation]);
+  const resetSchema = useMemo(() => buildResetPasswordSchema(tValidation), [tValidation]);
+
   const emailForm = useForm<ForgotPasswordFormData>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: zodResolver(emailSchema),
     defaultValues: { email: "" },
   });
 
   const resetForm = useForm<ResetPasswordFormData>({
-    resolver: zodResolver(resetPasswordSchema),
+    resolver: zodResolver(resetSchema),
     defaultValues: { password: "", confirmPassword: "" },
   });
 
@@ -57,18 +64,13 @@ export default function ForgotPasswordPage() {
 
   const onSubmitEmail = (data: ForgotPasswordFormData): void => {
     passwordReset.mutate(data, {
-      onSuccess: (response) => {
+      onSuccess: () => {
         setEmail(data.email);
-        setHint(response.hint ?? null);
         setStep("reset");
         setCooldown(RESEND_COOLDOWN_SEC);
       },
       onError: (error) => {
-        if (error instanceof ApiError) {
-          toast.error(resolveErrorMessage(error.code, AUTH_ERROR_MESSAGES));
-        } else {
-          toast.error("Щось пішло не так.");
-        }
+        showApiError(error, "auth");
       },
     });
   };
@@ -80,15 +82,11 @@ export default function ForgotPasswordPage() {
       {
         onSuccess: () => {
           setOtp("");
-          toast.success("Новий код надіслано");
+          toast.success(t("shared.newCodeSent"));
           setCooldown(RESEND_COOLDOWN_SEC);
         },
         onError: (error) => {
-          if (error instanceof ApiError) {
-            toast.error(resolveErrorMessage(error.code, AUTH_ERROR_MESSAGES));
-          } else {
-            toast.error("Щось пішло не так.");
-          }
+          showApiError(error, "auth");
         },
       }
     );
@@ -97,13 +95,30 @@ export default function ForgotPasswordPage() {
   const handleBackToEmail = (): void => {
     setStep("email");
     setOtp("");
-    setHint(null);
     resetForm.reset();
   };
 
+  const handleResetError = (error: unknown): void => {
+    if (!(error instanceof ApiError) || error.code !== "invalid_code") {
+      showApiError(error, "auth");
+      return;
+    }
+    setOtp("");
+    if (error.attemptsLeft === 0) {
+      toast.error(t("forgotPassword.reset.codeBlocked"));
+      handleBackToEmail();
+      return;
+    }
+    toast.error(
+      typeof error.attemptsLeft === "number"
+        ? t("forgotPassword.reset.invalidCodeAttempts", { count: error.attemptsLeft })
+        : t("forgotPassword.reset.invalidCode")
+    );
+  };
+
   const onSubmitReset = (data: ResetPasswordFormData): void => {
-    if (otp.length < 6) {
-      toast.error("Введіть 6-значний код із листа.");
+    if (otp.length < RESET_CODE_LENGTH) {
+      toast.error(t("forgotPassword.reset.codeRequired", { length: RESET_CODE_LENGTH }));
       return;
     }
 
@@ -111,28 +126,10 @@ export default function ForgotPasswordPage() {
       { email, code: otp, password: data.password },
       {
         onSuccess: () => {
-          toast.success("Пароль успішно змінено. Увійдіть з новим паролем.");
+          toast.success(t("forgotPassword.reset.success"));
           router.replace("/sign-in");
         },
-        onError: (error) => {
-          if (error instanceof ApiError) {
-            if (error.code === "invalid_code") {
-              setOtp("");
-              if (error.attemptsLeft === 0) {
-                toast.error("Код заблоковано після 5 спроб. Запросіть новий лист.");
-                handleBackToEmail();
-              } else {
-                toast.error(
-                  `Невірний код із листа.${typeof error.attemptsLeft === "number" ? ` Залишилось спроб: ${error.attemptsLeft}.` : ""}`
-                );
-              }
-            } else {
-              toast.error(resolveErrorMessage(error.code, AUTH_ERROR_MESSAGES));
-            }
-          } else {
-            toast.error("Щось пішло не так.");
-          }
-        },
+        onError: handleResetError,
       }
     );
   };
@@ -141,9 +138,11 @@ export default function ForgotPasswordPage() {
     return (
       <div className="w-full max-w-md">
         <div className="mb-8">
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">Створіть новий пароль</h2>
+          <h2 className="font-display text-2xl font-bold sm:text-3xl">
+            {t("forgotPassword.reset.title")}
+          </h2>
           <p className="text-muted-foreground mt-2 text-base">
-            {hint ?? `Введіть код із листа на ${email} і придумайте новий пароль`}
+            {t("forgotPassword.reset.description", { email })}
           </p>
         </div>
 
@@ -152,19 +151,22 @@ export default function ForgotPasswordPage() {
             <Mail className="text-primary h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-medium">Лист надіслано на {email}</p>
-            <p className="text-muted-foreground mt-0.5 text-sm">
-              Перевірте поштову скриньку та папку &ldquo;Спам&rdquo;
-            </p>
+            <p className="text-sm font-medium">{t("shared.emailSentTo", { email })}</p>
+            <p className="text-muted-foreground mt-0.5 text-sm">{t("shared.checkInbox")}</p>
           </div>
         </div>
 
         <form onSubmit={resetForm.handleSubmit(onSubmitReset)} className="space-y-5">
           <div className="flex flex-col gap-3">
-            <Label>Код із листа</Label>
-            <InputOTP maxLength={6} value={otp} onChange={setOtp} aria-label="Код підтвердження">
+            <Label>{t("shared.code.label")}</Label>
+            <InputOTP
+              maxLength={RESET_CODE_LENGTH}
+              value={otp}
+              onChange={setOtp}
+              aria-label={t("shared.code.ariaLabel")}
+            >
               <InputOTPGroup className="gap-2">
-                {Array.from({ length: 6 }).map((_, i) => (
+                {Array.from({ length: RESET_CODE_LENGTH }).map((_, i) => (
                   <InputOTPSlot
                     key={i}
                     index={i}
@@ -176,7 +178,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="password">Новий пароль</Label>
+            <Label htmlFor="password">{t("forgotPassword.reset.newPassword")}</Label>
             <PasswordInput
               id="password"
               placeholder="******************"
@@ -194,7 +196,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="confirmPassword">Підтвердіть новий пароль</Label>
+            <Label htmlFor="confirmPassword">{t("forgotPassword.reset.confirmPassword")}</Label>
             <PasswordInput
               id="confirmPassword"
               placeholder="******************"
@@ -213,7 +215,7 @@ export default function ForgotPasswordPage() {
             size="lg"
             disabled={
               confirmReset.isPending ||
-              otp.length < 6 ||
+              otp.length < RESET_CODE_LENGTH ||
               !REQUIRED_PASSWORD_RULE.test(passwordValue) ||
               !resetForm.watch("confirmPassword")
             }
@@ -221,10 +223,10 @@ export default function ForgotPasswordPage() {
             {confirmReset.isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Збереження...
+                {tCommon("status.saving")}
               </>
             ) : (
-              "Зберегти новий пароль"
+              t("forgotPassword.reset.submit")
             )}
           </Button>
 
@@ -239,12 +241,12 @@ export default function ForgotPasswordPage() {
             {passwordReset.isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Надсилання...
+                {t("shared.sending")}
               </>
             ) : cooldown > 0 ? (
-              `Надіслати код повторно (${cooldown}с)`
+              t("forgotPassword.reset.resendIn", { seconds: cooldown })
             ) : (
-              "Надіслати код повторно"
+              t("shared.resendCode")
             )}
           </Button>
         </form>
@@ -255,7 +257,7 @@ export default function ForgotPasswordPage() {
           className="text-primary mt-6 h-auto p-0 text-sm font-medium"
           onClick={handleBackToEmail}
         >
-          ← Повернутися до введення пошти
+          {t("forgotPassword.reset.backToEmail")}
         </Button>
       </div>
     );
@@ -264,19 +266,21 @@ export default function ForgotPasswordPage() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">Відновлення пароля</h2>
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">
+          {t("forgotPassword.request.title")}
+        </h2>
         <p className="text-muted-foreground mt-1 text-sm">
-          Введіть електронну пошту, яку ви використовуєте для входу в Calls4U
+          {t("forgotPassword.request.description")}
         </p>
       </div>
 
       <form onSubmit={emailForm.handleSubmit(onSubmitEmail)} className="space-y-5">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Електронна пошта</Label>
+          <Label htmlFor="email">{tCommon("fields.email")}</Label>
           <Input
             id="email"
             type="email"
-            placeholder="Kulchytskyi@gmail.com"
+            placeholder={t("shared.emailPlaceholder")}
 
             {...emailForm.register("email")}
           />
@@ -291,10 +295,10 @@ export default function ForgotPasswordPage() {
           {passwordReset.isPending ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Надсилання...
+              {t("shared.sending")}
             </>
           ) : (
-            "Надіслати код"
+            t("forgotPassword.request.submit")
           )}
         </Button>
 
@@ -303,24 +307,26 @@ export default function ForgotPasswordPage() {
             <Mail className="text-primary h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-medium">Ми надішлемо вам лист</p>
+            <p className="text-sm font-medium">{t("forgotPassword.request.notice.title")}</p>
             <p className="text-muted-foreground mt-0.5 text-sm">
-              Міститиме 6-значний код для створення нового пароля. Перевірте свою поштову скриньку
-              та папку &ldquo;Спам&rdquo;
+              {t("forgotPassword.request.notice.description", { length: RESET_CODE_LENGTH })}
             </p>
           </div>
         </div>
 
         <p className="text-muted-foreground text-center text-sm">
-          Немає акаунту?{" "}
-          <Link href="/sign-up" className="text-primary font-medium hover:underline">
-            Зареєструватися
-          </Link>
+          {t.rich("shared.noAccount", {
+            link: (chunks) => (
+              <Link href="/sign-up" className="text-primary font-medium hover:underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
       </form>
 
       <Link href="/sign-in" className="text-primary mt-8 block text-sm font-medium hover:underline">
-        ← Повернутися до входу
+        {t("forgotPassword.request.backToSignIn")}
       </Link>
     </div>
   );

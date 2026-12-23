@@ -22,6 +22,7 @@ export interface ValidationCopy {
 
 export interface NavCopy {
   readonly menuLabel: string;
+  readonly languageLabel: string;
   readonly links: Readonly<Record<NavId, string>>;
   readonly login: string;
   readonly testCall: string;
@@ -63,6 +64,7 @@ export interface DemoPlayerCopy {
   readonly seek: string;
   readonly failed: string;
   readonly transcript: string;
+  readonly audioLanguageNote?: string;
   readonly hint: string;
   readonly result: string;
   readonly scenarios: Readonly<Record<DemoScenarioId, DemoScenarioCopy>>;

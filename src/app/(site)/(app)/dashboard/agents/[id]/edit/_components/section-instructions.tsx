@@ -1,6 +1,7 @@
 "use client";
 
 import type { UseFormReturn } from "react-hook-form";
+import { useTranslations } from "next-intl";
 
 import type { EditAgentFormData } from "@/lib/schemas";
 import { InstructionFields } from "../../../_components/instruction-fields";
@@ -12,6 +13,7 @@ interface SectionInstructionsProps {
 }
 
 export const SectionInstructions = ({ form }: SectionInstructionsProps) => {
+  const t = useTranslations("agentForm.edit.sections.instructions");
   const {
     setValue,
     watch,
@@ -24,7 +26,7 @@ export const SectionInstructions = ({ form }: SectionInstructionsProps) => {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-medium">Інструкція для агента</h2>
+      <h2 className="text-lg font-medium">{t("title")}</h2>
       <InstructionFields
         showTemplates={false}
         values={{ instructions, reportFields }}

@@ -2,6 +2,7 @@
 
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { Info } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Label, Toggle, ToggleGroup } from "@/components/ui";
 import {
@@ -10,7 +11,6 @@ import {
   type CreateAgentFormData,
   WEEKDAYS,
   type Weekday,
-  WEEKDAY_LABELS,
 } from "@/lib/schemas";
 import { TimeField } from "../../_components/time-field";
 
@@ -19,23 +19,25 @@ interface StepScheduleProps {
 }
 
 export const StepSchedule = ({ form }: StepScheduleProps) => {
+  const t = useTranslations("agentForm");
+  const tWeekdays = useTranslations("common.weekdays.short");
   const { control } = form;
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-xl font-bold">Розклад і ліміти дзвінків</h2>
+        <h2 className="font-display text-xl font-bold">{t("schedule.title")}</h2>
         <p className="text-muted-foreground mt-1 max-w-xs text-sm">
-          Налаштуйте, коли агент телефонуватиме та скільки контактів оброблятиме за день
+          {t("steps.schedule.description")}
         </p>
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm leading-none font-medium">Час прозвону</legend>
+        <legend className="text-sm leading-none font-medium">{t("schedule.callingHours")}</legend>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="schedule-start" className="text-muted-foreground text-xs">
-              Початок
+              {t("schedule.start")}
             </Label>
             <Controller
               control={control}
@@ -43,7 +45,7 @@ export const StepSchedule = ({ form }: StepScheduleProps) => {
               render={({ field }) => (
                 <TimeField
                   id="schedule-start"
-                  label="Початок"
+                  label={t("schedule.start")}
                   value={field.value}
                   onChange={field.onChange}
                 />
@@ -52,7 +54,7 @@ export const StepSchedule = ({ form }: StepScheduleProps) => {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="schedule-end" className="text-muted-foreground text-xs">
-              Кінець
+              {t("schedule.end")}
             </Label>
             <Controller
               control={control}
@@ -60,7 +62,7 @@ export const StepSchedule = ({ form }: StepScheduleProps) => {
               render={({ field }) => (
                 <TimeField
                   id="schedule-end"
-                  label="Кінець"
+                  label={t("schedule.end")}
                   value={field.value}
                   onChange={field.onChange}
                 />
@@ -78,22 +80,24 @@ export const StepSchedule = ({ form }: StepScheduleProps) => {
 
           return (
             <fieldset className="space-y-2">
-              <legend className="text-sm leading-none font-medium">Робочі дні</legend>
+              <legend className="text-sm leading-none font-medium">
+                {t("schedule.workingDays")}
+              </legend>
               <div className="flex flex-wrap items-center gap-2">
                 <ToggleGroup
                   multiple
-                  aria-label="Робочі дні"
+                  aria-label={t("schedule.workingDays")}
                   value={field.value}
                   onValueChange={(value) => field.onChange(value as Weekday[])}
                 >
                   {WEEKDAYS.map((day) => (
-                    <Toggle key={day} value={day} aria-label={WEEKDAY_LABELS[day]}>
-                      {WEEKDAY_LABELS[day]}
+                    <Toggle key={day} value={day} aria-label={tWeekdays(day)}>
+                      {tWeekdays(day)}
                     </Toggle>
                   ))}
                 </ToggleGroup>
                 <Toggle
-                  aria-label="Цілодобово"
+                  aria-label={t("schedule.alwaysOn")}
                   pressed={isAlwaysOn}
                   onPressedChange={(pressed) => field.onChange(pressed ? [...ALL_WEEKDAYS] : [])}
                 >
@@ -110,9 +114,11 @@ export const StepSchedule = ({ form }: StepScheduleProps) => {
         name="callsPerDay"
         render={({ field }) => (
           <fieldset className="space-y-2">
-            <legend className="text-sm leading-none font-medium">Кількість дзвінків на день</legend>
+            <legend className="text-sm leading-none font-medium">
+              {t("schedule.callsPerDay")}
+            </legend>
             <ToggleGroup
-              aria-label="Кількість дзвінків на день"
+              aria-label={t("schedule.callsPerDay")}
               value={[String(field.value)]}
               onValueChange={(value) => {
                 const next = value.at(-1);
@@ -127,7 +133,7 @@ export const StepSchedule = ({ form }: StepScheduleProps) => {
             </ToggleGroup>
             <div className="bg-primary/5 text-muted-foreground mt-5 flex items-center gap-2 rounded-lg p-3 text-xs">
               <Info className="text-primary h-4 w-4 shrink-0" />
-              <span>Скільки контактів із бази агент може обдзвонити за день</span>
+              <span>{t("steps.schedule.callsPerDayHint")}</span>
             </div>
           </fieldset>
         )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, Clock, LogOut, User, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Avatar,
   AvatarFallback,
@@ -14,23 +15,27 @@ import {
 import { getInitials } from "@/lib/utils";
 import { useLogout, useMe } from "@/lib/hooks";
 
+type MenuLinkKey = "profile" | "billing" | "balance";
+
 interface MenuLink {
   href: string;
   icon: LucideIcon;
-  label: string;
+  key: MenuLinkKey;
 }
 
 const MENU_LINKS: readonly MenuLink[] = [
-  { href: "/dashboard/settings", icon: User, label: "Профіль" },
-  { href: "/dashboard/billing", icon: CreditCard, label: "Тарифи і оплата" },
-  { href: "/dashboard/balance", icon: Clock, label: "Баланс" },
+  { href: "/dashboard/settings", icon: User, key: "profile" },
+  { href: "/dashboard/billing", icon: CreditCard, key: "billing" },
+  { href: "/dashboard/balance", icon: Clock, key: "balance" },
 ];
 
 export const UserMenu = () => {
+  const t = useTranslations("shell.userMenu");
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const { data: account } = useMe();
   const logout = useLogout();
+  const displayName = account?.name ?? t("fallbackName");
 
   const goTo = (href: string): void => {
     setIsOpen(false);
@@ -43,16 +48,16 @@ export const UserMenu = () => {
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger aria-label="Меню користувача" className="cursor-pointer rounded-full">
+      <PopoverTrigger aria-label={t("trigger")} className="cursor-pointer rounded-full">
         <Avatar>
           <AvatarFallback className="bg-primary text-primary-foreground text-sm font-medium">
-            {getInitials(account?.name ?? "Користувач")}
+            {getInitials(displayName)}
           </AvatarFallback>
         </Avatar>
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={8} className="w-72 gap-1 rounded-3xl p-3">
         <div className="flex flex-col px-3 py-2">
-          <b className="truncate">{account?.name ?? "Користувач"}</b>
+          <b className="truncate">{displayName}</b>
           <span className="text-muted-foreground truncate text-sm">{account?.email ?? ""}</span>
         </div>
         {MENU_LINKS.map((link) => (
@@ -64,7 +69,7 @@ export const UserMenu = () => {
             onClick={() => goTo(link.href)}
           >
             <link.icon aria-hidden="true" />
-            {link.label}
+            {t(`links.${link.key}`)}
           </Button>
         ))}
         <Button
@@ -75,7 +80,7 @@ export const UserMenu = () => {
           disabled={logout.isPending}
         >
           <LogOut aria-hidden="true" />
-          Вийти
+          {t("logout")}
         </Button>
       </PopoverContent>
     </Popover>

@@ -34,6 +34,7 @@ export const RU_CLIENT: ClientCopy = {
   },
   nav: {
     menuLabel: "Главное меню",
+    languageLabel: "Язык сайта",
     links: {
       demo: "Демо",
       scenarios: "Сценарии",
@@ -89,6 +90,7 @@ export const RU_CLIENT: ClientCopy = {
     seek: "Перемотка записи",
     failed: "Не удалось воспроизвести запись. Попробуйте ещё раз.",
     transcript: "Транскрипт разговора",
+    audioLanguageNote: "Расшифровка переведена с украинского.",
     hint: "Нажмите ▶, чтобы послушать разговор",
     result: "Результат",
     scenarios: {

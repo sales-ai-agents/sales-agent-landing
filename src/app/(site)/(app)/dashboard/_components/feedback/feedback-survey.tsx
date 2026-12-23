@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { DialogDescription, DialogTitle } from "@/components/ui";
 import type { CustdevAnswers, CustdevStepId, CustdevSurvey } from "@dashboard/types";
 import { FeedbackSurveyFooter } from "./feedback-survey-footer";
@@ -21,6 +23,8 @@ export const FeedbackSurvey = ({
   savedAnswers,
   onClose,
 }: FeedbackSurveyProps) => {
+  const t = useTranslations("feedback.survey");
+  const tActions = useTranslations("common.actions");
   const {
     step,
     value,
@@ -43,7 +47,7 @@ export const FeedbackSurvey = ({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col px-5 py-5 sm:px-7 sm:py-6">
       <p className="caption text-muted-foreground">
-        Питання {step.number} з {step.total}
+        {t("progress", { current: step.number, total: step.total })}
       </p>
       <FeedbackSurveyProgress current={step.number - 1} total={step.total} />
       <DialogTitle className="text-xl sm:text-2xl">{step.title}</DialogTitle>
@@ -55,7 +59,7 @@ export const FeedbackSurvey = ({
         isFirstStep={isFirstStep}
         isSubmitting={isSubmitting}
         canProceed={canProceed}
-        nextLabel={step.type === "text" ? step.submit_label : "Далі"}
+        nextLabel={step.type === "text" ? step.submit_label : tActions("next")}
         onBack={goBack}
       />
     </form>

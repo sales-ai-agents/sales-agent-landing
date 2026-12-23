@@ -1,13 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { FilterSelect } from "@/components/dashboard";
 import { useAgents, useNumbers } from "@dashboard/hooks";
 
-export const PERIOD_OPTIONS = [
-  { value: 7, label: "7 днів" },
-  { value: 30, label: "30 днів" },
-  { value: 90, label: "90 днів" },
-] as const;
+const PERIOD_DAYS = [7, 30, 90] as const;
 
 export interface OverviewFilterState {
   days: number;
@@ -21,27 +19,33 @@ interface OverviewFiltersProps {
 }
 
 export const OverviewFilters = ({ value, onChange }: OverviewFiltersProps) => {
+  const t = useTranslations("overview.filters");
+  const tFields = useTranslations("common.fields");
+  const tUnits = useTranslations("common.units");
   const { data: agents = [] } = useAgents();
   const { data: numbers = [] } = useNumbers();
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       <FilterSelect
-        label="Період"
+        label={t("period")}
         value={value.days}
-        options={[...PERIOD_OPTIONS]}
+        options={PERIOD_DAYS.map((days) => ({
+          value: days,
+          label: tUnits("daysCount", { count: days }),
+        }))}
         onChange={(days) => onChange({ ...value, days })}
       />
       <FilterSelect
-        label="Агент"
-        allLabel="Усі агенти"
+        label={tFields("agent")}
+        allLabel={t("allAgents")}
         value={value.agentId}
         options={agents.map((agent) => ({ value: agent.id, label: agent.name }))}
         onChange={(agentId) => onChange({ ...value, agentId })}
       />
       <FilterSelect
-        label="Номер"
-        allLabel="Усі номери"
+        label={tFields("number")}
+        allLabel={t("allNumbers")}
         value={value.numberId}
         options={numbers.map((number) => ({ value: number.id, label: number.phone }))}
         onChange={(numberId) => onChange({ ...value, numberId })}

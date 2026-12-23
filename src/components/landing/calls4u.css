@@ -384,14 +384,13 @@ body:has(.c4u) {
   border-radius: 999px;
   padding: 3px;
 }
-.c4u .nav-lang button {
+.c4u .nav-lang a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  border: none;
   background: transparent;
   color: var(--ink3);
   font-family: var(--f-body);
@@ -399,13 +398,13 @@ body:has(.c4u) {
   font-weight: 600;
   letter-spacing: 0.05em;
   line-height: 1;
-  cursor: pointer;
+  text-decoration: none;
   transition: color 0.15s;
 }
-.c4u .nav-lang button:hover {
+.c4u .nav-lang a:hover {
   color: var(--ink);
 }
-.c4u .nav-lang button[aria-current="true"] {
+.c4u .nav-lang a[aria-current="true"] {
   background: #fff;
   color: var(--ink);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -1177,6 +1176,11 @@ body:has(.c4u) {
   text-align: center;
   opacity: 0.7;
   font-size: 15px;
+}
+.c4u .chat-note {
+  margin: -8px 0 14px;
+  max-width: none;
+  font-size: 13px;
 }
 .c4u .player-error {
   margin-top: 8px;

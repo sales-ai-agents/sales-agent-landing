@@ -1,9 +1,9 @@
-import { formatNumber } from "@/lib/utils";
 import type { BillingPlan } from "@dashboard/types";
 
 import { formatIntegrations, formatSupport, getPlanCapabilities } from "./plan-capabilities";
 import type { PlanCapabilities } from "./plan-capabilities";
 import { formatPlanNumbers } from "./plan-numbers";
+import type { PlanText } from "./plan-text";
 
 export type PlanComparisonIcon =
   | "minutes"
@@ -30,11 +30,13 @@ export interface PlanComparisonRow {
   diff?: string;
 }
 
-const formatMinutes = (minutes: number): string => `${formatNumber(minutes)} хв`;
-
-const formatAgents = (agents: number): string => (agents === 0 ? "Необмежено" : `До ${agents}`);
+const formatAgents = (agents: number, { t, format }: PlanText): string =>
+  agents === 0
+    ? t("comparison.agents.unlimited")
+    : t("comparison.agents.upTo", { count: format.number(agents) });
 
 interface ComparisonContext {
+  text: PlanText;
   hasCurrent: boolean;
   current: PlanCapabilities;
   next: PlanCapabilities;
@@ -43,15 +45,17 @@ interface ComparisonContext {
 type CapabilityText = (capabilities: PlanCapabilities) => string;
 type CapabilityFlag = (capabilities: PlanCapabilities) => boolean;
 
+const rowLabel = ({ t }: PlanText, icon: PlanComparisonIcon): string =>
+  t(`comparison.labels.${icon}`);
+
 const textRow = (
   context: ComparisonContext,
   icon: PlanComparisonIcon,
-  label: string,
   select: CapabilityText
 ): PlanComparisonRow => ({
   key: icon,
   icon,
-  label,
+  label: rowLabel(context.text, icon),
   current: { text: context.hasCurrent ? select(context.current) : undefined },
   next: { text: select(context.next) },
 });
@@ -59,12 +63,11 @@ const textRow = (
 const flagRow = (
   context: ComparisonContext,
   icon: PlanComparisonIcon,
-  label: string,
   select: CapabilityFlag
 ): PlanComparisonRow => ({
   key: icon,
   icon,
-  label,
+  label: rowLabel(context.text, icon),
   current: { included: context.hasCurrent ? select(context.current) : undefined },
   next: { included: select(context.next) },
 });
@@ -74,9 +77,12 @@ export const isDifferentComparisonRow = (row: PlanComparisonRow) =>
 
 export const getPlanComparisonRows = (
   currentPlan: BillingPlan | undefined,
-  nextPlan: BillingPlan
+  nextPlan: BillingPlan,
+  text: PlanText
 ): PlanComparisonRow[] => {
+  const { t, format } = text;
   const context: ComparisonContext = {
+    text,
     hasCurrent: !!currentPlan,
     current: getPlanCapabilities(currentPlan),
     next: getPlanCapabilities(nextPlan),
@@ -87,30 +93,30 @@ export const getPlanComparisonRows = (
     {
       key: "minutes",
       icon: "minutes",
-      label: "Хвилин розмов",
-      current: { text: currentPlan && formatMinutes(currentPlan.minutes) },
-      next: { text: formatMinutes(nextPlan.minutes) },
-      diff: minutesDiff > 0 ? `+${formatMinutes(minutesDiff)}` : undefined,
+      label: rowLabel(text, "minutes"),
+      current: { text: currentPlan && format.minutes(currentPlan.minutes) },
+      next: { text: format.minutes(nextPlan.minutes) },
+      diff: minutesDiff > 0 ? `+${format.minutes(minutesDiff)}` : undefined,
     },
     {
       key: "agents",
       icon: "agents",
-      label: "ШІ-агенти",
-      current: { text: currentPlan && formatAgents(currentPlan.agents) },
-      next: { text: formatAgents(nextPlan.agents) },
+      label: rowLabel(text, "agents"),
+      current: { text: currentPlan && formatAgents(currentPlan.agents, text) },
+      next: { text: formatAgents(nextPlan.agents, text) },
     },
     {
       key: "phoneNumbers",
       icon: "phoneNumbers",
-      label: "Телефонні номери",
-      current: { text: (currentPlan && formatPlanNumbers(currentPlan)) ?? undefined },
-      next: { text: formatPlanNumbers(nextPlan) ?? undefined },
+      label: rowLabel(text, "phoneNumbers"),
+      current: { text: (currentPlan && formatPlanNumbers(currentPlan, text)) ?? undefined },
+      next: { text: formatPlanNumbers(nextPlan, text) ?? undefined },
     },
-    flagRow(context, "callLog", "Журнал дзвінків", (c) => c.callLog),
-    flagRow(context, "csvCampaigns", "CSV-кампанії", (c) => c.csvCampaigns),
-    flagRow(context, "webhooks", "Webhooks", (c) => c.webhooks),
-    textRow(context, "integrations", "Інтеграції", (c) => formatIntegrations(c.integrations)),
-    textRow(context, "support", "Пріоритетна підтримка", (c) => formatSupport(c.support)),
-    flagRow(context, "businessProcess", "Підключення до бізнес-процесів", (c) => c.businessProcess),
+    flagRow(context, "callLog", (c) => c.callLog),
+    flagRow(context, "csvCampaigns", (c) => c.csvCampaigns),
+    flagRow(context, "webhooks", (c) => c.webhooks),
+    textRow(context, "integrations", (c) => formatIntegrations(t, c.integrations)),
+    textRow(context, "support", (c) => formatSupport(t, c.support)),
+    flagRow(context, "businessProcess", (c) => c.businessProcess),
   ];
 };

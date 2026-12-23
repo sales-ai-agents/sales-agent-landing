@@ -1,0 +1,127 @@
+{
+  "dialog": {
+    "title": "Connect a number",
+    "methods": {
+      "sip": {
+        "title": "I already have a phone system",
+        "description": "Connect your own phone system via SIP."
+      },
+      "forward": {
+        "title": "Take calls on your own number",
+        "description": "Set up call forwarding from your number to a Calls4U number."
+      },
+      "buy": {
+        "title": "Get a Calls4U number",
+        "description": "A Calls4U number works straight away for inbound and outbound calls, and it's the number your customers see."
+      }
+    }
+  },
+  "steps": {
+    "setup": "Setup",
+    "instructions": "Instructions",
+    "verify": "Check",
+    "selectNumber": "Choose number",
+    "done": "Done"
+  },
+  "copyField": {
+    "copied": "{label} copied",
+    "copyFailed": "Couldn't copy",
+    "copy": "Copy: {label}",
+    "show": "Show: {label}",
+    "hide": "Hide: {label}"
+  },
+  "numberSelect": {
+    "placeholder": "Choose a number"
+  },
+  "yourNumber": "Your number",
+  "connectedTitle": "Number {phone} connected!",
+  "verifyAgain": "Check again",
+  "forward": {
+    "title": "Set up call forwarding",
+    "selectNumberRequired": "Choose a Calls4U number to forward calls to",
+    "success": {
+      "title": "Call forwarding works!",
+      "description": "Calls are reaching the number. Now assign an agent and set the call direction"
+    },
+    "verifyStep": {
+      "waitingTitle": "Waiting for a test call",
+      "waitingDescription": "Call your number from another phone. If call forwarding is set up, the call will reach the Calls4U number and we'll see it straight away.",
+      "missedTitle": "No call came through",
+      "missedDescription": "No call reached the Calls4U number within a minute. Check that call forwarding is switched on with your operator and try again.",
+      "targetNumber": "Calls4U number",
+      "autoCheck": "Checking automatically — this can take up to 1 minute"
+    },
+    "setupStep": {
+      "targetLabel": "Calls4U number (forward calls to)",
+      "description": "Forward calls from your current number to the selected number. It takes about 5 minutes.",
+      "copyLabel": "Forwarding number",
+      "copyStep": {
+        "title": "Copy the number",
+        "note": "Click “Copy”."
+      },
+      "enableStep": {
+        "title": "Turn on call forwarding with your operator",
+        "note": "Add this number as the forwarding number."
+      },
+      "operatorsTitle": "Instructions for popular operators",
+      "operators": {
+        "binotel": "Binotel: Settings → Call forwarding → add an external number.",
+        "ringostat": "Ringostat: Call handling scheme → forward to an external number.",
+        "mobile": "Kyivstar/Vodafone/lifecell: dial **21*number# for unconditional call forwarding."
+      },
+      "returnStep": "Come back here and check the connection"
+    },
+    "empty": {
+      "title": "No numbers available",
+      "description": "To set up call forwarding, first get a number in the “Connect a number” section."
+    }
+  },
+  "buy": {
+    "title": "Get a number",
+    "description": "A Calls4U number for your agent's calls",
+    "limitReached": "You've reached your number limit. Delete a number you no longer need to connect another one.",
+    "poolLimit": "Calls4U numbers: {used} of {limit}. To connect another number, use your own via call forwarding.",
+    "poolUnavailable": "Calls4U numbers aren't available. Connect your own number via call forwarding.",
+    "poolEmpty": "There are no free numbers right now — we're already ordering more. In the meantime, you can connect your own number via call forwarding.",
+    "numberTaken": "Someone has just taken this number. We've refreshed the list, so please choose another one.",
+    "chooseNumber": "Choose a number",
+    "availableNumbers": "Available numbers",
+    "extraWithPrice": "This number is beyond your plan: {price}/month will be charged to your balance. <link>Balance</link>",
+    "extraMonthly": "This number is beyond your plan: a monthly fee will be charged to your balance. <link>Balance</link>",
+    "included": "The number is included in your plan and connects straight away.",
+    "submit": "Get number",
+    "readyStatus": "Status: ready to go",
+    "readyNote": "The number works straight away. You can assign an agent and call direction in the “Numbers” table."
+  },
+  "sip": {
+    "title": "Connect a number via your phone system",
+    "description": "Set up the connection between your phone system and Calls4U",
+    "checkingConnection": "Checking the connection...",
+    "noCallYet": "No call detected yet",
+    "callPrompt": "Call <b>{phone}</b> from any other phone — your phone system will forward the call to us and we'll see it.",
+    "successDescription": "The agent will now answer calls to this number. You can assign an agent and set the call direction in the “Numbers” table.",
+    "verifyHint": "To check, we wait for an inbound call to your number. This can take up to 1 minute.",
+    "phoneSection": {
+      "title": "Enter the number you're connecting",
+      "description": "Enter the phone number that will send calls to Calls4U, and we'll give you the details for your phone system.",
+      "hint": "Use the format +380 XX XXX XX XX",
+      "reissuePassword": "Issue a new password",
+      "getCredentials": "Get phone system details"
+    },
+    "credentials": {
+      "title": "Details for your phone system",
+      "description": "In your phone system, forward inbound calls to this address using the username and password below.",
+      "sipUri": "SIP address",
+      "server": "Server",
+      "username": "Username",
+      "passwordPlaceholder": "Stored only in your phone system",
+      "savePasswordNote": "<b>Save the password — we don't store it.</b> After entering the username and password in your phone system, wait up to {seconds, plural, one {# second} other {# seconds}} for the connection to start working.",
+      "passwordNotStoredNote": "The password is shown only once, when it's issued, and we don't store it. If you didn't save it, click “Issue a new password” and the old one will stop working."
+    },
+    "verifySection": {
+      "title": "Check the connection",
+      "description": "Once your phone system is set up, click the button below. We'll check whether calls are reaching your number.",
+      "submit": "Check connection"
+    }
+  }
+}

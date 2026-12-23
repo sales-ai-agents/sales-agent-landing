@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { MessageCircle, ShieldCheck, type LucideIcon } from "lucide-react";
 
 import { Input, Label, Textarea } from "@/components/ui";
@@ -30,11 +31,7 @@ const TEMPLATE_ICONS: Record<ChatTemplateId, LucideIcon> = {
   support: ShieldCheck,
 };
 
-const DEFAULT_TIPS = [
-  "Опишіть, що агент може робити, а що ні",
-  "Додайте ціни, графік і адресу",
-  "Вкажіть, коли передавати розмову вам",
-];
+const DEFAULT_TIPS = ["scope", "details", "handoff"] as const;
 
 const getTemplateIcon = (template: ChatTemplate): LucideIcon => TEMPLATE_ICONS[template.id];
 
@@ -44,6 +41,7 @@ export const TextInstructionFields = ({
   firstMessageError,
   onChange,
 }: TextInstructionFieldsProps) => {
+  const t = useTranslations("textAgents.instructions");
   const { data: templateData } = useChatTemplates();
   const templates = templateData?.templates ?? [];
   const selectedTemplate = templates.find((template) => template.id === values.template);
@@ -52,7 +50,9 @@ export const TextInstructionFields = ({
   const unfilled =
     countPlaceholders(values.instructions, templateData?.placeholder_pattern) +
     countPlaceholders(values.firstMessage, templateData?.placeholder_pattern);
-  const tips = selectedTemplate?.tips.length ? selectedTemplate.tips : DEFAULT_TIPS;
+  const tips = selectedTemplate?.tips.length
+    ? selectedTemplate.tips
+    : DEFAULT_TIPS.map((tip) => t(`defaultTips.${tip}`));
 
   const applyTemplate = (template: ChatTemplate): void => {
     onChange({
@@ -66,7 +66,7 @@ export const TextInstructionFields = ({
     <div className="space-y-5">
       {templates.length > 0 && (
         <div className="space-y-2">
-          <Label>Почніть із шаблону</Label>
+          <Label>{t("templateLabel")}</Label>
           <TemplatePicker
             className="sm:grid-cols-2"
             templates={templates}
@@ -77,7 +77,7 @@ export const TextInstructionFields = ({
         </div>
       )}
       <div className="space-y-2">
-        <Label htmlFor="text-agent-instructions">Інструкції</Label>
+        <Label htmlFor="text-agent-instructions">{t("instructionsLabel")}</Label>
         <Textarea
           id="text-agent-instructions"
           rows={8}
@@ -91,7 +91,7 @@ export const TextInstructionFields = ({
             <p className="text-destructive text-sm">{instructionsError}</p>
           ) : unfilled > 0 ? (
             <p className="text-warning text-sm" aria-live="polite">
-              Заповніть поля в [дужках], залишилось {unfilled}
+              {t("unfilledPlaceholders", { count: unfilled })}
             </p>
           ) : (
             <span />
@@ -102,7 +102,7 @@ export const TextInstructionFields = ({
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="text-agent-first-message">Перше повідомлення</Label>
+        <Label htmlFor="text-agent-first-message">{t("firstMessageLabel")}</Label>
         <Input
           id="text-agent-first-message"
           maxLength={firstMessageMax}
@@ -113,13 +113,11 @@ export const TextInstructionFields = ({
         {firstMessageError ? (
           <p className="text-destructive text-sm">{firstMessageError}</p>
         ) : (
-          <p className="text-muted-foreground text-xs">
-            Агент почне з нього першу відповідь новому клієнтові й одразу відповість по суті
-          </p>
+          <p className="text-muted-foreground text-xs">{t("firstMessageHint")}</p>
         )}
       </div>
       <div className="bg-primary/5 rounded-lg p-4">
-        <p className="text-sm font-medium">Корисні підказки</p>
+        <p className="text-sm font-medium">{t("tipsTitle")}</p>
         <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-0.5 text-xs">
           {tips.map((tip) => (
             <li key={tip}>{tip}</li>

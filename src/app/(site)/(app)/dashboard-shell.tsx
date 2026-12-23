@@ -11,12 +11,15 @@ import {
   SupportBotButton,
 } from "@/components/dashboard";
 import { OnboardingWrapper } from "@/components/dashboard/onboarding";
-import { useRequireAuth } from "@/lib/hooks";
+import { useLocaleSync, useRequireAuth } from "@/lib/hooks";
 import { PendingPaymentBanner } from "./dashboard/_components/pending-payment-banner";
 
 const DashboardShell = ({ children }: { children: React.ReactNode }) => {
-  const { isLoading, isAuthenticated, isUnauthenticated, error, refetch } = useRequireAuth();
+  const { account, isLoading, isAuthenticated, isUnauthenticated, error, refetch } =
+    useRequireAuth();
   const pathname = usePathname();
+
+  useLocaleSync(account?.ui_language);
 
   useEffect(() => {
     if (window.location.hash) return;
@@ -24,7 +27,7 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
   }, [pathname]);
 
   if (isLoading || isUnauthenticated) return <PageLoading fullScreen />;
-  if (!isAuthenticated) return <PageError message={error?.message} onRetry={() => refetch()} />;
+  if (!isAuthenticated) return <PageError error={error} onRetry={() => refetch()} />;
 
   return (
     <OnboardingWrapper>

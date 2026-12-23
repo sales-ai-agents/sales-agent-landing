@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { DASHBOARD_NAV_ITEMS, DASHBOARD_SETTINGS_ITEM, type NavItem } from "@/lib/constants";
-import { cn, pluralizeDays } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useBillingPlans } from "@dashboard/hooks";
 
 const isNavActive = (pathname: string, href: string): boolean => {
@@ -14,6 +15,7 @@ const isNavActive = (pathname: string, href: string): boolean => {
 };
 
 const NavLink = ({ item, pathname }: { item: NavItem; pathname: string }) => {
+  const t = useTranslations("shell.nav");
   const isActive = isNavActive(pathname, item.href);
   return (
     <Link
@@ -28,12 +30,13 @@ const NavLink = ({ item, pathname }: { item: NavItem; pathname: string }) => {
       )}
     >
       <item.icon className="size-5 shrink-0" aria-hidden="true" />
-      {item.label}
+      {t(item.key)}
     </Link>
   );
 };
 
 const PlanMini = () => {
+  const t = useTranslations("shell.sidebar.plan");
   const { data: billing } = useBillingPlans();
   const isTrial = billing?.current === "trial";
   const currentTitle = billing?.plans.find((plan) => plan.key === billing.current)?.title;
@@ -41,19 +44,18 @@ const PlanMini = () => {
   const heading = (() => {
     if (!billing) return "—";
     if (!isTrial) return currentTitle ?? billing.current;
-    if (daysLeft != null && daysLeft >= 0)
-      return `${daysLeft} ${pluralizeDays(daysLeft)} безкоштовно`;
-    return billing.expired ? "Пробний період завершено" : "Пробний період";
+    if (daysLeft != null && daysLeft >= 0) return t("trialDaysLeft", { count: daysLeft });
+    return billing.expired ? t("trialEnded") : t("trial");
   })();
   return (
     <div className="bg-primary flex flex-col gap-1 rounded-3xl p-4">
-      <span className="caption text-primary-foreground">Тариф</span>
+      <span className="caption text-primary-foreground">{t("caption")}</span>
       <b className="font-heading text-primary-foreground text-lg">{heading}</b>
       <Link
         href="/dashboard/billing"
         className="text-primary-foreground mt-1 inline-flex items-center gap-1 text-sm font-medium hover:underline"
       >
-        {isTrial ? "Обрати тариф" : "Змінити тариф"}
+        {isTrial ? t("choose") : t("change")}
         <ArrowRight className="size-4" aria-hidden="true" />
       </Link>
     </div>
@@ -61,6 +63,7 @@ const PlanMini = () => {
 };
 
 export const Sidebar = () => {
+  const t = useTranslations("shell.sidebar");
   const pathname = usePathname();
   return (
     <aside className="bg-card sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 p-5 md:flex">
@@ -71,13 +74,13 @@ export const Sidebar = () => {
       <nav
         id="onboarding-sidebar-nav"
         className="flex flex-col gap-1"
-        aria-label="Розділи кабінету"
+        aria-label={t("sectionsLabel")}
       >
         {DASHBOARD_NAV_ITEMS.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} />
         ))}
       </nav>
-      <nav className="mt-auto flex flex-col gap-1" aria-label="Акаунт">
+      <nav className="mt-auto flex flex-col gap-1" aria-label={t("accountLabel")}>
         <NavLink item={DASHBOARD_SETTINGS_ITEM} pathname={pathname} />
       </nav>
       <PlanMini />

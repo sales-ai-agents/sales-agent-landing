@@ -4,13 +4,15 @@ import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { PageHead } from "@/components/dashboard";
 import {
-  createAgentSchema,
+  buildCreateAgentBaseSchema,
+  buildCreateAgentSchema,
   type CreateAgentFormData,
   toAgentApiPayload,
   DEFAULT_SCHEDULE_START,
@@ -19,15 +21,20 @@ import {
 } from "@/lib/schemas";
 import { useCreateAgent, useTestCall, useVoices, useNumbers } from "@dashboard/hooks";
 import { toApiCallFields } from "@/lib/call-config/schema";
-import { handleMutationError, handleMutationErrorWithForm } from "@/lib/mutation-error";
-import { AGENT_ERROR_MESSAGES } from "@/lib/error-messages";
+import { useApiErrorToast, useApiFormError } from "@/lib/hooks";
 import { StepIndicator } from "./_components/step-indicator";
 import { StepBasics } from "./_components/step-basics";
 import { StepCallType } from "./_components/step-call-type";
 import { StepSchedule } from "./_components/step-schedule";
 import { StepNumber } from "./_components/step-number";
 import { StepInstructions } from "./_components/step-instructions";
-import { getStepFields, getWizardSteps, isStepValid, type WizardStep } from "./_components/wizard";
+import {
+  buildStepSchemas,
+  getStepFields,
+  getWizardSteps,
+  isStepValid,
+  type WizardStep,
+} from "./_components/wizard";
 import { normalizeUaPhone } from "@/app/(site)/(app)/dashboard/agents/_components/connect-number/constants";
 
 const DEFAULT_VALUES: CreateAgentFormData = {
@@ -49,6 +56,17 @@ const DEFAULT_VALUES: CreateAgentFormData = {
 
 const CreateAgentPage = () => {
   const router = useRouter();
+  const t = useTranslations("agentForm");
+  const tAgents = useTranslations("agents");
+  const tCommon = useTranslations("common");
+  const tValidation = useTranslations("validation");
+  const showApiError = useApiErrorToast();
+
+  const schema = useMemo(() => buildCreateAgentSchema(tValidation), [tValidation]);
+  const stepSchemas = useMemo(
+    () => buildStepSchemas(buildCreateAgentBaseSchema(tValidation)),
+    [tValidation]
+  );
 
   const { data: voices = [] } = useVoices();
   const { data: numbers = [] } = useNumbers();
@@ -59,12 +77,13 @@ const CreateAgentPage = () => {
   const [step, setStep] = useState(0);
 
   const form = useForm<CreateAgentFormData>({
-    resolver: zodResolver(createAgentSchema),
+    resolver: zodResolver(schema),
     defaultValues: DEFAULT_VALUES,
     mode: "onChange",
   });
 
   const { control, trigger, getValues } = form;
+  const applyFormError = useApiFormError(form.setError);
 
   const values = useWatch({ control });
   const callDirection = values.callDirection ?? DEFAULT_VALUES.callDirection;
@@ -74,17 +93,17 @@ const CreateAgentPage = () => {
   const currentStep = Math.min(step, totalSteps - 1);
   const currentStepKey: WizardStep = steps[currentStep];
   const isLastStep = currentStep === totalSteps - 1;
-  const stepValid = isStepValid(currentStepKey, values);
+  const stepValid = isStepValid(stepSchemas, currentStepKey, values);
 
   const createAgentFromForm = useCallback(() => {
     createAgent.mutate(toAgentApiPayload(getValues()), {
       onSuccess: () => {
-        toast.success("Агента створено");
+        toast.success(t("create.created"));
         router.push("/dashboard/agents");
       },
-      onError: (error) => handleMutationErrorWithForm(error, form.setError, AGENT_ERROR_MESSAGES),
+      onError: (error) => applyFormError(error, "agent"),
     });
-  }, [getValues, createAgent, form.setError, router]);
+  }, [getValues, createAgent, applyFormError, router, t]);
 
   const handleSubmit = useCallback(
     async (event: React.FormEvent<HTMLFormElement>) => {
@@ -123,12 +142,11 @@ const CreateAgentPage = () => {
         call_fields: toApiCallFields(data.callFields),
       },
       {
-        onSuccess: () =>
-          toast.success("Зараз вам подзвонить +380 91 481 05 42 — візьміть, будь ласка."),
-        onError: (error) => handleMutationError(error, AGENT_ERROR_MESSAGES),
+        onSuccess: () => toast.success(tAgents("testCall.started")),
+        onError: (error) => showApiError(error, "agent"),
       }
     );
-  }, [getValues, testCall]);
+  }, [getValues, testCall, tAgents, showApiError]);
 
   const renderStep = () => {
     switch (currentStepKey) {
@@ -153,14 +171,14 @@ const CreateAgentPage = () => {
     }
   };
 
-  const submitLabel = isLastStep ? "Створити агента" : "Далі";
+  const submitLabel = isLastStep ? t("create.submit") : tCommon("actions.next");
 
   return (
     <div className="flex flex-col gap-6">
       <PageHead
-        word="агент"
-        title="Створити нового агента"
-        description={`Крок ${currentStep + 1} з ${totalSteps}`}
+        word={t("word")}
+        title={t("create.title")}
+        description={t("create.stepProgress", { current: currentStep + 1, total: totalSteps })}
         actions={<StepIndicator currentStep={currentStep} totalSteps={totalSteps} />}
       />
       <form
@@ -172,10 +190,10 @@ const CreateAgentPage = () => {
         <div className="flex items-center justify-between gap-3">
           <Button type="button" variant="ghost" onClick={handleBack}>
             <ArrowLeft aria-hidden="true" />
-            Назад
+            {tCommon("actions.back")}
           </Button>
           <Button type="submit" disabled={createAgent.isPending || !stepValid}>
-            {createAgent.isPending ? "Створення..." : submitLabel}
+            {createAgent.isPending ? tCommon("status.creating") : submitLabel}
             {!isLastStep && <ArrowRight aria-hidden="true" />}
           </Button>
         </div>

@@ -1,0 +1,95 @@
+{
+  "page": {
+    "word": "контакти",
+    "title": "Контакти",
+    "description": "Керуйте базою контактів для дзвінків ШІ-агента",
+    "loading": "Завантажуємо контакти...",
+    "importContacts": "Імпорт контактів",
+    "exportCsv": "Експорт CSV",
+    "searchLabel": "Пошук контактів",
+    "searchPlaceholder": "Пошук контактів за ім'ям або телефоном...",
+    "shownCount": "Показано {shown} з {count, plural, one {# контакту} few {# контактів} many {# контактів} other {# контакту}}",
+    "empty": {
+      "title": "Контактів ще немає",
+      "description": "Додайте перший контакт"
+    },
+    "baseFilter": {
+      "label": "База контактів",
+      "all": "Усі бази"
+    }
+  },
+  "actions": {
+    "addContact": "Додати контакт",
+    "createTag": "Створити тег",
+    "editTags": "Редагувати теги",
+    "deleteContact": "Видалити контакт"
+  },
+  "toasts": {
+    "contactAdded": "Контакт додано",
+    "contactDeleted": "Контакт видалено",
+    "consentGranted": "Згоду отримано",
+    "consentRevoked": "Згоду знято",
+    "tagsUpdated": "Теги оновлено",
+    "tagCreated": "Тег «{tag}» створено",
+    "tagExists": "Тег «{tag}» вже існує",
+    "tagDeleted": "Тег «{tag}» видалено"
+  },
+  "stats": {
+    "total": {
+      "title": "Усього контактів",
+      "subtitle": "Вся ваша база контактів"
+    },
+    "processed": {
+      "title": "Оброблено цього місяця",
+      "share": "{share} від загальної бази",
+      "ofTotal": "від загальної бази"
+    },
+    "conversion": {
+      "title": "Конверсія в цільову дію",
+      "subtitle": "Цільові дії / Всі дзвінки"
+    }
+  },
+  "table": {
+    "empty": "Нічого не знайдено",
+    "doNotCallLabel": "Не дзвонити {name}",
+    "columns": {
+      "lastAction": "Остання дія",
+      "doNotCall": "Не дзвонити"
+    }
+  },
+  "consent": {
+    "column": "Згода",
+    "toggle": "Змінити згоду на дзвінки",
+    "granted": "Згода отримана",
+    "pending": "Очікує"
+  },
+  "lastCallResult": {
+    "goalReached": "Ціль досягнута",
+    "unreachable": "Не вдалося зв'язатися",
+    "refused": "Відмова",
+    "callback": "Передзвонити"
+  },
+  "tagFilter": {
+    "allContacts": "Усі контакти",
+    "deleteTag": "Видалити тег {tag}",
+    "draftHint": "Тег збережеться, коли ви призначите його контакту"
+  },
+  "createTagDialog": {
+    "description": "Тег буде збережено одразу і з'явиться у фільтрах.",
+    "nameLabel": "Назва тегу",
+    "namePlaceholder": "Наприклад: Повторний",
+    "duplicate": "Такий тег уже є",
+    "noCommas": "Назва тегу не може містити кому"
+  },
+  "editTagsDialog": {
+    "title": "Теги контакту"
+  },
+  "tagPicker": {
+    "label": "Теги контакту",
+    "empty": "Тегів поки немає. Створіть тег у списку контактів."
+  },
+  "addContactDialog": {
+    "namePlaceholder": "Повне ім'я",
+    "email": "Пошта"
+  }
+}

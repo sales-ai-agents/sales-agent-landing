@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { CHAT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useUpdateChatAgent } from "@dashboard/hooks";
 import { getAgentsHref } from "../../../_lib/agent-type";
 import { toChatAgentInput, type ChatAgentContentFormData } from "../../../_lib/chat-agent-schema";
@@ -16,6 +16,8 @@ interface UseSubmitChatAgentResult {
 export const useSubmitChatAgent = (
   ensureAgentId: (name: string) => Promise<number>
 ): UseSubmitChatAgentResult => {
+  const t = useTranslations("textAgents.wizard");
+  const showApiError = useApiErrorToast();
   const router = useRouter();
   const { mutateAsync: updateAgent } = useUpdateChatAgent();
   const [isPending, setIsPending] = useState(false);
@@ -25,10 +27,10 @@ export const useSubmitChatAgent = (
     try {
       const id = await ensureAgentId(data.name);
       await updateAgent({ id, ...toChatAgentInput(data) });
-      toast.success("Агента створено");
+      toast.success(t("created"));
       router.push(getAgentsHref("text"));
     } catch (error) {
-      handleMutationError(error, CHAT_ERROR_MESSAGES);
+      showApiError(error, "chat");
     } finally {
       setIsPending(false);
     }

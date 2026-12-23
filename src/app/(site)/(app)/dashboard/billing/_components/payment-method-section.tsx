@@ -1,12 +1,14 @@
 "use client";
 
 import { AlertTriangle, CreditCard, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { SectionCard } from "@/components/dashboard";
 import { Button } from "@/components/ui";
 import { ApiError } from "@/lib/api-client";
-import { cn, formatDateShort } from "@/lib/utils";
+import { useFormatters } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 import { useDeletePaymentMethod } from "@dashboard/hooks";
 import type { BillingPaymentMethodResponse } from "@dashboard/types";
 
@@ -27,45 +29,45 @@ export const PaymentMethodSection = ({
   onRetry,
   onSelectPlan,
 }: PaymentMethodSectionProps) => {
+  const t = useTranslations("billing");
+  const format = useFormatters();
   const deletePaymentMethod = useDeletePaymentMethod();
   const card = data?.card;
   const hasSavedCard = card?.saved === true;
 
   const handleDetach = () => {
     deletePaymentMethod.mutate(undefined, {
-      onSuccess: () => toast.success("Картку успішно відв'язано."),
+      onSuccess: () => toast.success(t("paymentMethod.detached")),
       onError: (error) => {
         if (error instanceof ApiError && error.code === "no_card") {
-          toast.error("Збереженої картки не знайдено.");
+          toast.error(t("paymentMethod.noCard"));
           return;
         }
-        toast.error("Не вдалося відв'язати картку. Спробуйте пізніше.");
+        toast.error(t("paymentMethod.detachFailed"));
       },
     });
   };
 
   return (
-    <SectionCard title="Спосіб оплати">
+    <SectionCard title={t("paymentMethod.title")}>
       {isLoading ? (
         <div className="border-border text-muted-foreground flex items-center justify-center gap-2 rounded-2xl border p-6 text-sm">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          <span>Завантаження способу оплати...</span>
+          <span>{t("paymentMethod.loading")}</span>
         </div>
       ) : isError ? (
         <div className="border-destructive/30 bg-destructive/5 flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <AlertTriangle className="text-destructive h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
-              <p className="text-destructive text-sm font-medium">
-                Не вдалося завантажити спосіб оплати
-              </p>
+              <p className="text-destructive text-sm font-medium">{t("paymentMethod.loadError")}</p>
               <p className="text-muted-foreground text-xs">
-                Виникла помилка під час отримання даних про картку
+                {t("paymentMethod.loadErrorDescription")}
               </p>
             </div>
           </div>
           <Button variant="outline" size="sm" onClick={onRetry}>
-            Повторити
+            {t("retry")}
           </Button>
         </div>
       ) : (
@@ -82,17 +84,25 @@ export const PaymentMethodSection = ({
             <div>
               <p className="text-sm font-medium">
                 {hasSavedCard
-                  ? [card.brand || "Картка", card.masked].filter(Boolean).join(" ")
-                  : "Спосіб оплати не додано"}
+                  ? [card.brand || t("paymentMethod.cardFallback"), card.masked]
+                      .filter(Boolean)
+                      .join(" ")
+                  : t("paymentMethod.notAdded")}
               </p>
               <p className="text-muted-foreground mt-0.5 text-xs">
                 {hasSavedCard
-                  ? `${card.saved_at ? `Збережено ${formatDateShort(card.saved_at)} · ` : ""}${
-                      data?.auto_charge
-                        ? "Автоматична оплата увімкнена"
-                        : "Наступна оплата здійснюється вручну"
-                    }`
-                  : "Картка збережеться автоматично після першої успішної оплати"}
+                  ? [
+                      card.saved_at &&
+                        t("paymentMethod.savedOn", { date: format.dateShort(card.saved_at) }),
+                      t(
+                        data?.auto_charge
+                          ? "paymentMethod.autoChargeOn"
+                          : "paymentMethod.manualCharge"
+                      ),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : t("paymentMethod.savedAfterPayment")}
               </p>
             </div>
           </div>
@@ -110,11 +120,11 @@ export const PaymentMethodSection = ({
                 {deletePaymentMethod.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 )}
-                Відвʼязати
+                {t("paymentMethod.detach")}
               </Button>
             )}
             <Button variant="outline" className="px-6" size="sm" onClick={onSelectPlan}>
-              {isTrial ? "Обрати тариф" : "Продовжити тариф"}
+              {isTrial ? t("choosePlan") : t("paymentMethod.renewPlan")}
             </Button>
           </div>
         </div>

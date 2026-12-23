@@ -14,19 +14,14 @@ import {
   resolveNavHref,
 } from "@/components/landing/data";
 import { FormDialogTrigger } from "@/components/landing/form-dialog-trigger";
-import { DEFAULT_LOCALE, isUiLocale, type Locale } from "@/lib/i18n/config";
-import { claudePath } from "@/lib/i18n/paths";
+import type { Locale } from "@/lib/i18n/config";
+import { claudePath, legalPath } from "@/lib/i18n/paths";
 import { SITE_SOCIAL } from "@/lib/site";
 
 interface LandingFooterProps {
   locale: Locale;
   basePath?: string;
 }
-
-const legalHref = (href: string, locale: Locale): string => {
-  if (locale === DEFAULT_LOCALE || !isUiLocale(locale)) return href;
-  return `${href}?lang=${locale}`;
-};
 
 export function LandingFooter({ locale, basePath = "" }: LandingFooterProps) {
   const { footer, client } = getLandingCopy(locale);
@@ -67,7 +62,7 @@ export function LandingFooter({ locale, basePath = "" }: LandingFooterProps) {
           <div>
             <span className="mono">{footer.documentsTitle}</span>
             {FOOTER_DOCUMENTS.map((doc) => (
-              <a key={doc.id} href={legalHref(doc.href, locale)}>
+              <a key={doc.id} href={legalPath(locale, doc.href)}>
                 {footer.documents[doc.id]}
               </a>
             ))}
@@ -75,7 +70,6 @@ export function LandingFooter({ locale, basePath = "" }: LandingFooterProps) {
               label={getCookieConsentCopy(locale).settingsLink}
               className="foot-link"
             />
-            {footer.documentsNote ? <small>{footer.documentsNote}</small> : null}
           </div>
           <div>
             <span className="mono">{footer.contactsTitle}</span>

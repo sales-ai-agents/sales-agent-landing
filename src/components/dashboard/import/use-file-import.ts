@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 
-import { CONTACTS_IMPORT_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { usePreviewContacts } from "@dashboard/hooks";
 import type { ContactsUploadPreviewResponse } from "@dashboard/types";
 
@@ -10,6 +9,7 @@ const EXTENSION_PATTERN = /\.[^.]+$/;
 
 export const useFileImport = () => {
   const previewContacts = usePreviewContacts();
+  const showApiError = useApiErrorToast();
   const currentFileRef = useRef<File | null>(null);
 
   const [file, setFile] = useState<File | null>(null);
@@ -32,7 +32,7 @@ export const useFileImport = () => {
         setPhoneColumn(data.guess.phone);
         setNameColumn(data.guess.name);
       },
-      onError: (error) => handleMutationError(error, CONTACTS_IMPORT_ERROR_MESSAGES),
+      onError: (error) => showApiError(error, "contactsImport"),
     });
   };
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, buttonVariants } from "@/components/ui";
-import { CAMPAIGN_ERROR_MESSAGES, resolveErrorMessage } from "@/lib/error-messages";
+import { useErrorMessages } from "@/lib/hooks";
 
 export type CampaignBlockCode =
   | "verification_required"
@@ -12,22 +13,24 @@ export type CampaignBlockCode =
   | "email_not_verified"
   | "daily_limit";
 
+type BlockActionKey = "verifyLegalEntity" | "verifyEmail" | "billing";
+
 interface BlockAction {
   href: string;
-  label: string;
+  labelKey: BlockActionKey;
 }
 
 const VERIFICATION_ACTION: BlockAction = {
   href: "/dashboard/settings#verification",
-  label: "Підтвердити юрособу",
+  labelKey: "verifyLegalEntity",
 };
 
 const EMAIL_ACTION: BlockAction = {
   href: "/dashboard/settings#s-me",
-  label: "Підтвердити пошту",
+  labelKey: "verifyEmail",
 };
 
-const BILLING_ACTION: BlockAction = { href: "/dashboard/billing", label: "Тарифи і оплата" };
+const BILLING_ACTION: BlockAction = { href: "/dashboard/billing", labelKey: "billing" };
 
 const BLOCK_ACTIONS: Record<CampaignBlockCode, BlockAction | null> = {
   verification_required: VERIFICATION_ACTION,
@@ -48,16 +51,18 @@ interface CampaignBlockedAlertProps {
 }
 
 export const CampaignBlockedAlert = ({ code }: CampaignBlockedAlertProps) => {
+  const t = useTranslations("campaigns.blocked.actions");
+  const errorMessages = useErrorMessages();
   const action = BLOCK_ACTIONS[code];
 
   return (
     <Alert variant="warning">
       <TriangleAlert aria-hidden="true" />
       <AlertDescription className="gap-2">
-        <p>{resolveErrorMessage(code, CAMPAIGN_ERROR_MESSAGES)}</p>
+        <p>{errorMessages.fromCode(code, "campaign")}</p>
         {action && (
           <Link href={action.href} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            {action.label}
+            {t(action.labelKey)}
           </Link>
         )}
       </AlertDescription>

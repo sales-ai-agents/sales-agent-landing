@@ -1,0 +1,87 @@
+{
+  "loading": "Loading statistics...",
+  "head": {
+    "word": "overview",
+    "title": "Overview",
+    "description": "How your AI agents are performing"
+  },
+  "exportFiltered": "Export filtered calls",
+  "filters": {
+    "period": "Period",
+    "allAgents": "All agents",
+    "allNumbers": "All numbers"
+  },
+  "stats": {
+    "previousPeriod": "{count, plural, one {vs the previous day} other {vs the previous # days}}",
+    "totalCalls": {
+      "title": "Total calls",
+      "averageCost": "Average call cost: {cost}"
+    },
+    "timeSaved": {
+      "title": "Time saved",
+      "period": "{count, plural, one {Over the last day} other {Over the last # days}}",
+      "minutes": "{minutes} <small>min</small>",
+      "hoursMinutes": "{hours} <small>h</small> {minutes} <small>min</small>"
+    },
+    "goals": {
+      "title": "Goals reached",
+      "share": "{percent}% of all calls"
+    }
+  },
+  "minutes": {
+    "caption": "Minutes used",
+    "usage": "{used} <small>/ {limit} min</small>",
+    "left": "{minutes} min left",
+    "leftTrial": "{minutes} min left on Trial",
+    "overage": "After that, {price} per minute from your balance",
+    "runway": "{count, plural, one {Enough for about # more day} other {Enough for about # more days}}",
+    "runwayUnknown": "Enough for: —",
+    "topUp": "Top up balance →"
+  },
+  "efficiency": {
+    "caption": "Agent performance",
+    "allAgents": "All agents →",
+    "empty": "No agents yet",
+    "viewAll": "Go to all agents",
+    "goalsReached": "{count, plural, one {# goal reached} other {# goals reached}}",
+    "noCalls": "{count, plural, one {No calls in the last day} other {No calls in the last # days}}",
+    "progressLabel": "{name} performance"
+  },
+  "activity": {
+    "title": "Call activity",
+    "series": {
+      "calls": "All calls",
+      "goal": "Goals reached",
+      "saved": "Time saved"
+    },
+    "axis": {
+      "calls": "Calls",
+      "savedHours": "Hrs/day"
+    }
+  },
+  "chart": {
+    "label": "Call activity",
+    "empty": "Data will appear after your first call",
+    "tooltip": {
+      "calls": "{count, plural, one {# call} other {# calls}}",
+      "goals": "{count} reached",
+      "savedHours": "{hours} hrs/day"
+    }
+  },
+  "recentCalls": {
+    "title": "Recent calls",
+    "viewAll": "All calls →",
+    "empty": "No calls yet",
+    "columns": {
+      "client": "Customer",
+      "duration": "Duration",
+      "result": "Result",
+      "time": "Time"
+    },
+    "rowLabel": "Call details for {phone}"
+  },
+  "pendingPayment": {
+    "description": "Your payment is being processed. Your plan will switch on automatically once the bank confirms the payment. This usually takes a minute, sometimes up to 10–15 minutes.",
+    "checkStatus": "Check status"
+  }
+}

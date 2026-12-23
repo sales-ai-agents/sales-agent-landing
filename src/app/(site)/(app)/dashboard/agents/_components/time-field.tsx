@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui";
 
 interface TimeFieldProps {
@@ -30,6 +32,7 @@ const withCurrentOption = (options: string[], current: string): string[] =>
   current && !options.includes(current) ? [...options, current].sort() : options;
 
 export const TimeField = ({ id, label, value, onChange }: TimeFieldProps) => {
+  const t = useTranslations("agentForm.timeField");
   const [hours, minutes] = splitTime(value);
 
   const handleHoursChange = (next: string | null): void => {
@@ -43,8 +46,8 @@ export const TimeField = ({ id, label, value, onChange }: TimeFieldProps) => {
   return (
     <div role="group" aria-label={label} className="flex items-center gap-1.5">
       <Select value={hours || null} onValueChange={handleHoursChange}>
-        <SelectTrigger id={id} className="w-20" aria-label={`${label}, години`}>
-          <SelectValue placeholder="ГГ" />
+        <SelectTrigger id={id} className="w-20" aria-label={t("hoursLabel", { label })}>
+          <SelectValue placeholder={t("hoursPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
           {HOUR_OPTIONS.map((option) => (
@@ -60,8 +63,8 @@ export const TimeField = ({ id, label, value, onChange }: TimeFieldProps) => {
       </span>
 
       <Select value={minutes || null} onValueChange={handleMinutesChange}>
-        <SelectTrigger className="w-20" aria-label={`${label}, хвилини`}>
-          <SelectValue placeholder="ХХ" />
+        <SelectTrigger className="w-20" aria-label={t("minutesLabel", { label })}>
+          <SelectValue placeholder={t("minutesPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
           {withCurrentOption(MINUTE_OPTIONS, minutes).map((option) => (

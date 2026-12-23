@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Play, Square } from "lucide-react";
 import { Howl } from "howler";
+import { useTranslations } from "next-intl";
 
 import { useAudioAnalyser } from "@/app/(site)/(app)/_lib/hooks/use-audio-analyser";
 import { apiUrl } from "@/lib/api-config";
@@ -22,6 +23,7 @@ const VoiceSampleButton = ({ voice }: VoiceSampleButtonProps) => {
 };
 
 const VoiceSampleButtonContent = ({ voice }: VoiceSampleButtonProps) => {
+  const t = useTranslations("agents.voiceSample");
   const howlRef = useRef<Howl | null>(null);
   const [playbackState, setPlaybackState] = useState<PlaybackState>("idle");
 
@@ -148,7 +150,7 @@ const VoiceSampleButtonContent = ({ voice }: VoiceSampleButtonProps) => {
         type="button"
         onClick={handleToggle}
         disabled={isLoading}
-        aria-label={isPlaying ? `Зупинити голос ${voice.name}` : `Прослухати голос ${voice.name}`}
+        aria-label={isPlaying ? t("stop", { name: voice.name }) : t("play", { name: voice.name })}
         className="bg-muted text-muted-foreground hover:bg-muted/70 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50"
       >
         {renderButtonIcon()}

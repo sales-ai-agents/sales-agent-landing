@@ -2,6 +2,7 @@
 
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button, Label } from "@/components/ui";
 import type { EditAgentFormData } from "@/lib/schemas";
@@ -16,6 +17,8 @@ interface SectionNumberProps {
 }
 
 export const SectionNumber = ({ form, numbers }: SectionNumberProps) => {
+  const t = useTranslations("agentForm.edit.sections.number");
+  const tFields = useTranslations("common.fields");
   const {
     control,
     setValue,
@@ -29,19 +32,19 @@ export const SectionNumber = ({ form, numbers }: SectionNumberProps) => {
   const connectTrigger = (
     <Button type="button" variant="outline" size="sm">
       <Plus className="mr-2 h-4 w-4" />
-      Підключити номер
+      {t("connect")}
     </Button>
   );
 
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-medium">Номер</h2>
+        <h2 className="text-lg font-medium">{tFields("number")}</h2>
         <ConnectNumberDialog onConnected={handleConnected} trigger={connectTrigger} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="connected-number">Підключений номер</Label>
+        <Label htmlFor="connected-number">{t("connectedLabel")}</Label>
         <Controller
           control={control}
           name="numberId"

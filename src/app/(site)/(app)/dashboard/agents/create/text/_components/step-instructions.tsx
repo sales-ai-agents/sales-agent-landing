@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { UseFormReturn } from "react-hook-form";
 
 import { TextInstructionFields } from "../../../_components/text-instruction-fields";
@@ -10,6 +11,7 @@ interface StepInstructionsProps {
 }
 
 export const StepInstructions = ({ form }: StepInstructionsProps) => {
+  const t = useTranslations("textAgents.wizard.instructions");
   const {
     setValue,
     watch,
@@ -24,10 +26,8 @@ export const StepInstructions = ({ form }: StepInstructionsProps) => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-xl font-bold">Інструкція для агента</h2>
-        <p className="text-muted-foreground mt-1 max-w-lg text-sm">
-          Опишіть, як агент має спілкуватися з клієнтами в чаті
-        </p>
+        <h2 className="font-display text-xl font-bold">{t("title")}</h2>
+        <p className="text-muted-foreground mt-1 max-w-lg text-sm">{t("description")}</p>
       </div>
       <TextInstructionFields
         values={{ template, instructions, firstMessage }}

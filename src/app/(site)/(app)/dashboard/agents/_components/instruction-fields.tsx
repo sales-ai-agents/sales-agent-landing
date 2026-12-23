@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Label, Textarea } from "@/components/ui";
 import { INSTRUCTIONS_MAX_LENGTH, REPORT_FIELDS_MAX_LENGTH } from "@/lib/schemas";
@@ -31,6 +32,7 @@ export const InstructionFields = ({
   onChange,
   onCallTypeChange,
 }: InstructionFieldsProps) => {
+  const t = useTranslations("agents.instructionFields");
   const { data: templateData } = useAgentTemplates();
   const [templateId, setTemplateId] = useState<string | null>(null);
 
@@ -53,13 +55,13 @@ export const InstructionFields = ({
     <div className="space-y-5">
       {showTemplates && templates.length > 0 && (
         <div className="space-y-2">
-          <Label>Почніть із шаблону</Label>
+          <Label>{t("templateLabel")}</Label>
           <TemplatePicker templates={templates} selectedId={templateId} onSelect={applyTemplate} />
         </div>
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="instructions">Інструкції</Label>
+        <Label htmlFor="instructions">{t("instructionsLabel")}</Label>
         <Textarea
           id="instructions"
           rows={8}
@@ -73,7 +75,7 @@ export const InstructionFields = ({
             <p className="text-destructive text-sm">{instructionsError}</p>
           ) : unfilled > 0 ? (
             <p className="text-warning text-sm" aria-live="polite">
-              Заповніть поля в [дужках], залишилось {unfilled}
+              {t("unfilledPlaceholders", { count: unfilled })}
             </p>
           ) : (
             <span />
@@ -86,7 +88,7 @@ export const InstructionFields = ({
 
       <div className="space-y-2">
         <Label htmlFor="report-fields">
-          {templateData?.report_fields_label ?? "Що має бути у звіті після дзвінка"}
+          {templateData?.report_fields_label ?? t("reportFieldsLabel")}
         </Label>
         <Textarea
           id="report-fields"
@@ -105,7 +107,7 @@ export const InstructionFields = ({
 
       {selectedTemplate && selectedTemplate.tips.length > 0 && (
         <div className="bg-primary/5 rounded-lg p-4">
-          <p className="text-sm font-medium">Корисні підказки</p>
+          <p className="text-sm font-medium">{t("tipsTitle")}</p>
           <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-0.5 text-xs">
             {selectedTemplate.tips.map((tip) => (
               <li key={tip}>{tip}</li>

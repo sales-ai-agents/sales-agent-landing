@@ -1,10 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui";
-import { useUpdateMarketingConsent } from "@/lib/hooks";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useUpdateMarketingConsent } from "@/lib/hooks";
 import { SettingsSection } from "./settings-section";
 
 interface MarketingConsentSectionProps {
@@ -12,6 +12,8 @@ interface MarketingConsentSectionProps {
 }
 
 export const MarketingConsent = ({ initialGranted }: MarketingConsentSectionProps) => {
+  const t = useTranslations("settings.marketingConsent");
+  const showApiError = useApiErrorToast();
   const updateConsent = useUpdateMarketingConsent();
   const granted = updateConsent.data?.granted ?? initialGranted;
 
@@ -20,32 +22,25 @@ export const MarketingConsent = ({ initialGranted }: MarketingConsentSectionProp
       { granted: value },
       {
         onSuccess: (data) => {
-          toast.success(
-            data.granted ? "Ви підписані на розсилки" : "Ви відписані від рекламних розсилок"
-          );
+          toast.success(data.granted ? t("subscribed") : t("unsubscribed"));
         },
-        onError: (error) => handleMutationError(error),
+        onError: (error) => showApiError(error),
       }
     );
   };
 
   return (
-    <SettingsSection
-      title="Маркетингові розсилки"
-      description="Керуйте згодою на інформаційні та рекламні повідомлення"
-    >
+    <SettingsSection title={t("title")} description={t("description")}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium">Отримувати розсилки від calls4u.ai</p>
-          <p className="text-muted-foreground text-xs">
-            Новини, поради та спеціальні пропозиції. Згоду можна відкликати будь-коли.
-          </p>
+          <p className="text-sm font-medium">{t("label")}</p>
+          <p className="text-muted-foreground text-xs">{t("hint")}</p>
         </div>
         <Switch
           checked={granted}
           onCheckedChange={handleToggle}
           disabled={updateConsent.isPending}
-          aria-label="Згода на маркетингові розсилки"
+          aria-label={t("switchLabel")}
         />
       </div>
     </SettingsSection>

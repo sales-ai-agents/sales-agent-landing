@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { type LucideIcon, LucideShoppingCart, PhoneForwarded, Server } from "lucide-react";
 
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui";
@@ -19,30 +20,13 @@ interface ConnectNumberDialogProps {
 
 interface MethodCard {
   method: ConnectMethod;
-  title: string;
-  description: string;
   icon: LucideIcon;
 }
 
 const METHOD_CARDS: MethodCard[] = [
-  {
-    method: "sip",
-    title: "У мене вже є АТС",
-    description: "Підключити свою телефонну систему через SIP.",
-    icon: Server,
-  },
-  {
-    method: "forward",
-    title: "Приймати дзвінки на ваш номер",
-    description: "Налаштуйте переадресацію вхідних дзвінків з вашого номера на номер Calls4U.",
-    icon: PhoneForwarded,
-  },
-  {
-    method: "buy",
-    title: "Отримати номер у Calls4U",
-    description: "Номер Calls4U працює одразу на вхідні й вихідні, і клієнти бачать саме його.",
-    icon: LucideShoppingCart,
-  },
+  { method: "sip", icon: Server },
+  { method: "forward", icon: PhoneForwarded },
+  { method: "buy", icon: LucideShoppingCart },
 ];
 
 export const ConnectNumberDialog = ({
@@ -51,6 +35,7 @@ export const ConnectNumberDialog = ({
   onConnected,
   trigger,
 }: ConnectNumberDialogProps) => {
+  const t = useTranslations("connectNumber.dialog");
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState<ConnectMethod | null>(initialMethod ?? null);
 
@@ -74,7 +59,7 @@ export const ConnectNumberDialog = ({
       <DialogContent className="sm:max-w-xl">
         {method === null && (
           <div className="space-y-4">
-            <DialogTitle>Підключити номер</DialogTitle>
+            <DialogTitle>{t("title")}</DialogTitle>
             <div className="space-y-2">
               {METHOD_CARDS.map((card) => (
                 <button
@@ -87,8 +72,10 @@ export const ConnectNumberDialog = ({
                     <card.icon className="text-primary h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-sm font-medium">{card.title}</p>
-                    <p className="text-muted-foreground text-xs">{card.description}</p>
+                    <p className="text-sm font-medium">{t(`methods.${card.method}.title`)}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {t(`methods.${card.method}.description`)}
+                    </p>
                   </div>
                 </button>
               ))}

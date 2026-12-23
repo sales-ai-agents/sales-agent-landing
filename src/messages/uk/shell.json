@@ -1,0 +1,62 @@
+{
+  "sidebar": {
+    "sectionsLabel": "Розділи кабінету",
+    "accountLabel": "Акаунт",
+    "plan": {
+      "caption": "Тариф",
+      "trialDaysLeft": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}} безкоштовно",
+      "trialEnded": "Пробний період завершено",
+      "trial": "Пробний період",
+      "choose": "Обрати тариф",
+      "change": "Змінити тариф"
+    }
+  },
+  "nav": {
+    "overview": "Огляд",
+    "agents": "Агенти",
+    "contacts": "Контакти",
+    "callLogs": "Дзвінки",
+    "numbers": "Номери",
+    "balance": "Баланс",
+    "billing": "Тарифи і Оплата",
+    "integrations": "Інтеграції",
+    "settings": "Налаштування"
+  },
+  "header": {
+    "newAgent": "Новий агент"
+  },
+  "userMenu": {
+    "trigger": "Меню користувача",
+    "fallbackName": "Користувач",
+    "links": {
+      "profile": "Профіль",
+      "billing": "Тарифи і оплата",
+      "balance": "Баланс"
+    },
+    "logout": "Вийти"
+  },
+  "alerts": {
+    "label": "Сповіщення",
+    "labelUnread": "Сповіщення: {count} непрочитаних",
+    "tabsLabel": "Розділ сповіщень",
+    "tabs": {
+      "alerts": "Системні",
+      "results": "Результати дзвінків"
+    },
+    "markAllRead": "Позначити всі прочитаними",
+    "loading": "Завантажуємо...",
+    "loadFailed": "Не вдалося завантажити.",
+    "empty": "Сповіщень немає",
+    "unread": "Непрочитано"
+  },
+  "pagination": {
+    "summary": "Показано {start}-{end} з {total} {items}",
+    "defaultItems": "записів",
+    "empty": "Немає результатів",
+    "previous": "Попередня сторінка",
+    "next": "Наступна сторінка"
+  },
+  "confirmDialog": {
+    "pending": "Зачекайте..."
+  }
+}

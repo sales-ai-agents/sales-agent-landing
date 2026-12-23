@@ -1,8 +1,10 @@
 import { Check, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button, Checkbox, DialogTitle, Separator } from "@/components/ui";
+import { useFormatters } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
-import { getPlanFeatures } from "@dashboard/billing";
+import { getPlanFeatures, usePlanText } from "@dashboard/billing";
 import type { BillingPeriod, BillingPlan } from "@dashboard/types";
 
 interface CheckoutSummaryStepProps {
@@ -31,18 +33,20 @@ export const CheckoutSummaryStep = ({
   onProceed,
   onBack,
 }: CheckoutSummaryStepProps) => {
+  const t = useTranslations("billing.changePlan.checkout");
+  const tActions = useTranslations("common.actions");
   const isYear = period === "year";
   const priceUsd = resolvePriceUsd(plan, isYear);
 
   return (
     <div className="space-y-6 p-4">
-      <DialogTitle className="sr-only">Оплата тарифу {plan.title}</DialogTitle>
+      <DialogTitle className="sr-only">{t("title", { plan: plan.title })}</DialogTitle>
       <div className="grid gap-4 md:grid-cols-3">
-        <SelectedPlanCard plan={plan} priceUsd={priceUsd} isYear={isYear} onChange={onBack} />
+        <SelectedPlanCard plan={plan} priceUsd={priceUsd} period={period} onChange={onBack} />
         <div className="md:col-span-2">
           <PaymentPanel
             priceUsd={priceUsd}
-            isYear={isYear}
+            period={period}
             saveCard={saveCard}
             autoRenew={autoRenew}
             isProcessing={isProcessing}
@@ -53,7 +57,7 @@ export const CheckoutSummaryStep = ({
         </div>
       </div>
       <Button variant="outline" onClick={onBack} className="w-full sm:w-auto">
-        ← Назад
+        ← {tActions("back")}
       </Button>
     </div>
   );
@@ -62,27 +66,32 @@ export const CheckoutSummaryStep = ({
 interface SelectedPlanCardProps {
   plan: BillingPlan;
   priceUsd: number;
-  isYear: boolean;
+  period: BillingPeriod;
   onChange: () => void;
 }
 
-const SelectedPlanCard = ({ plan, priceUsd, isYear, onChange }: SelectedPlanCardProps) => {
-  const features = getPlanFeatures(plan);
+const SelectedPlanCard = ({ plan, priceUsd, period, onChange }: SelectedPlanCardProps) => {
+  const t = useTranslations("billing");
+  const format = useFormatters();
+  const planText = usePlanText();
+  const features = getPlanFeatures(plan, planText);
 
   return (
     <div className="border-border/60 bg-muted/20 flex flex-col rounded-xl border p-6">
       <div className="flex items-start justify-between">
-        <span className="text-foreground text-lg font-medium">Обраний тариф</span>
+        <span className="text-foreground text-lg font-medium">
+          {t("changePlan.checkout.selectedPlan")}
+        </span>
         <Button variant="link" onClick={onChange} className="text-primary h-auto p-0 text-sm">
-          Змінити
+          {t("changePlan.checkout.change")}
         </Button>
       </div>
 
       <h3 className="mt-4 text-2xl font-bold tracking-wide uppercase">{plan.title}</h3>
 
       <div className="mt-4 flex items-baseline gap-1.5">
-        <span className="text-3xl font-semibold">${priceUsd}</span>
-        <span className="text-muted-foreground text-sm">/ {isYear ? "рік" : "місяць"}</span>
+        <span className="text-3xl font-semibold">${format.number(priceUsd)}</span>
+        <span className="text-muted-foreground text-sm">{t(`pricing.suffix.${period}`)}</span>
       </div>
 
       <ul className="mt-5 space-y-2 text-sm">
@@ -99,7 +108,7 @@ const SelectedPlanCard = ({ plan, priceUsd, isYear, onChange }: SelectedPlanCard
 
 interface PaymentPanelProps {
   priceUsd: number;
-  isYear: boolean;
+  period: BillingPeriod;
   saveCard: boolean;
   autoRenew: boolean;
   isProcessing: boolean;
@@ -110,7 +119,7 @@ interface PaymentPanelProps {
 
 const PaymentPanel = ({
   priceUsd,
-  isYear,
+  period,
   saveCard,
   autoRenew,
   isProcessing,
@@ -118,25 +127,28 @@ const PaymentPanel = ({
   onAutoRenewChange,
   onProceed,
 }: PaymentPanelProps) => {
-  const autoRenewDescription = `Я погоджуюсь, що з цієї картки буде автоматично списуватись оплата відповідно до обраного тарифу ($${priceUsd}/${isYear ? "рік" : "місяць"}) до моменту скасування підписки.`;
+  const t = useTranslations("billing.changePlan.checkout");
+  const format = useFormatters();
+  const autoRenewDescription = t("autoRenewDescription", {
+    price: `$${format.number(priceUsd)}`,
+    period,
+  });
 
   return (
     <div className="border-border/60 bg-muted/20 flex flex-col rounded-xl border p-6">
       <div className="flex items-center justify-between">
-        <span className="text-foreground text-lg font-medium">Оплата</span>
+        <span className="text-foreground text-lg font-medium">{t("payment")}</span>
         <span className="text-muted-foreground flex items-center gap-1 text-xs">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Безпечна оплата
+          {t("securePayment")}
         </span>
       </div>
 
       <div className="bg-primary/10 mt-4 flex items-start gap-3 rounded-lg p-3">
         <ShieldCheck className="text-primary mt-0.5 h-5 w-5 shrink-0" />
         <div>
-          <p className="text-foreground text-sm font-medium">Оплата відбувається через WayForPay</p>
-          <p className="text-muted-foreground mt-0.5 text-xs">
-            Ваші платіжні дані захищені та обробляються сервісом WayForPay
-          </p>
+          <p className="text-foreground text-sm font-medium">{t("providerTitle")}</p>
+          <p className="text-muted-foreground mt-0.5 text-xs">{t("providerDescription")}</p>
         </div>
       </div>
 
@@ -145,31 +157,29 @@ const PaymentPanel = ({
           checked={saveCard}
           disabled={isProcessing}
           onChange={onSaveCardChange}
-          title="Зберегти картку для майбутніх платежів"
-          description="Я погоджуюсь на збереження платіжної картки в WayForPay, щоб швидко оплачувати наступні рахунки."
+          title={t("saveCardTitle")}
+          description={t("saveCardDescription")}
         />
         <PaymentOption
           checked={autoRenew}
           disabled={isProcessing || !saveCard}
           onChange={onAutoRenewChange}
-          title="Даю згоду на автоматичне списання коштів"
+          title={t("autoRenewTitle")}
           description={autoRenewDescription}
         />
       </div>
 
       <Separator className="my-5" />
 
-      <TotalRow priceUsd={priceUsd} isYear={isYear} />
+      <TotalRow priceUsd={priceUsd} period={period} />
 
       <Button size="lg" className="mt-5 w-full gap-2" onClick={onProceed} disabled={isProcessing}>
         <ShieldCheck className="h-4 w-4" />
-        {isProcessing ? "Перенаправлення..." : "Оплата через WayForPay"}
+        {isProcessing ? t("redirecting") : t("payWithProvider")}
       </Button>
 
       <p className="text-muted-foreground mt-3 text-center text-xs">
-        Після натискання ви будете перенаправлені
-        <br />
-        на захищену сторінку WayForPay
+        {t.rich("redirectNote", { br: () => <br /> })}
       </p>
     </div>
   );
@@ -200,18 +210,23 @@ const PaymentOption = ({ checked, disabled, onChange, title, description }: Paym
 
 interface TotalRowProps {
   priceUsd: number;
-  isYear: boolean;
+  period: BillingPeriod;
 }
 
-const TotalRow = ({ priceUsd, isYear }: TotalRowProps) => (
-  <div className="flex items-end justify-between">
-    <div>
-      <p className="text-foreground text-sm font-medium">До сплати</p>
-      <p className="mt-1 text-2xl font-semibold">${priceUsd}</p>
+const TotalRow = ({ priceUsd, period }: TotalRowProps) => {
+  const t = useTranslations("billing.changePlan.checkout");
+  const format = useFormatters();
+
+  return (
+    <div className="flex items-end justify-between">
+      <div>
+        <p className="text-foreground text-sm font-medium">{t("total")}</p>
+        <p className="mt-1 text-2xl font-semibold">${format.number(priceUsd)}</p>
+      </div>
+      <div className="text-left">
+        <p className="text-foreground text-sm">{t("recurringPayment")}</p>
+        <p className="text-muted-foreground text-sm">{t(`frequency.${period}`)}</p>
+      </div>
     </div>
-    <div className="text-left">
-      <p className="text-foreground text-sm">Періодний платіж</p>
-      <p className="text-muted-foreground text-sm">{isYear ? "Щорічно" : "Щомісячно"}</p>
-    </div>
-  </div>
-);
+  );
+};

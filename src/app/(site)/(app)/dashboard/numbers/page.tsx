@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui";
 import { PageError, PageHead, PageLoading } from "@/components/dashboard";
@@ -20,6 +21,7 @@ import { TariffBanner } from "./_components/tariff-banner";
 import { ConnectMethods } from "./_components/connect-methods";
 
 const NumbersPage = () => {
+  const t = useTranslations("numbers");
   const { data: numbers = [], isLoading, error, refetch } = useNumbers();
   const { data: allowance } = useNumbersMeta();
   const { data: claimMeta } = useNumbersClaimMeta();
@@ -27,21 +29,21 @@ const NumbersPage = () => {
   const extraNumberPrice = useExtraNumberPrice();
   const { data: agents = [] } = useAgents();
 
-  if (isLoading) return <PageLoading message="Завантажуємо номери..." />;
-  if (error) return <PageError message={error.message} onRetry={refetch} />;
+  if (isLoading) return <PageLoading message={t("loading")} />;
+  if (error) return <PageError error={error} onRetry={refetch} />;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHead
-        word="номери"
-        title="Номери"
-        description="Номери, на які дзвонять ваші клієнти, і з яких дзвонить агент. Вхідний дзвінок потрапляє до того агента, що прив'язаний до набраного номера"
+        word={t("head.word")}
+        title={t("head.title")}
+        description={t("head.description")}
         actions={
           <ConnectNumberDialog
             trigger={
               <Button>
                 <Plus aria-hidden="true" />
-                Підключити номер
+                {t("head.connect")}
               </Button>
             }
           />

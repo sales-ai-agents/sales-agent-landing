@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { CircleCheck, ExternalLink } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, Button } from "@/components/ui";
-import { CRM_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useTestCrm, useUpdateCrm } from "@dashboard/hooks";
 import type { CrmIntegration, TestCrmResponse, UpdateCrmParams } from "@dashboard/types";
 import { DEFAULT_PUSH_MODE, describeCrmTestCreated } from "../../_lib/crm-providers";
@@ -17,9 +17,10 @@ interface CrmSettingsProps {
   crm: CrmIntegration;
 }
 
-const onCrmError = (error: Error): void => handleMutationError(error, CRM_ERROR_MESSAGES);
-
 export const CrmSettings = ({ crm }: CrmSettingsProps) => {
+  const t = useTranslations("integrations.crm");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
   const updateCrm = useUpdateCrm();
   const testCrm = useTestCrm();
 
@@ -28,6 +29,8 @@ export const CrmSettings = ({ crm }: CrmSettingsProps) => {
   const providerName = crm.provider_name ?? "CRM";
   const pipelines = crm.pipelines ?? [];
   const sources = crm.sources ?? [];
+
+  const onCrmError = (error: Error): void => showApiError(error, "crm");
 
   const update = (params: UpdateCrmParams): void => {
     updateCrm.mutate(params, { onError: onCrmError });
@@ -43,7 +46,7 @@ export const CrmSettings = ({ crm }: CrmSettingsProps) => {
       {pipelines.length > 0 && (
         <CrmOptionSelect
           id={`crm-pipeline-${crm.provider}`}
-          label="Воронка"
+          label={t("settings.pipeline")}
           options={pipelines}
           value={crm.pipeline_id}
           disabled={updateCrm.isPending}
@@ -54,7 +57,7 @@ export const CrmSettings = ({ crm }: CrmSettingsProps) => {
       {sources.length > 0 && (
         <CrmOptionSelect
           id={`crm-source-${crm.provider}`}
-          label="Джерело"
+          label={t("settings.source")}
           options={sources}
           value={crm.source_id}
           disabled={updateCrm.isPending}
@@ -72,7 +75,7 @@ export const CrmSettings = ({ crm }: CrmSettingsProps) => {
         <Alert variant="success">
           <CircleCheck aria-hidden="true" />
           <AlertDescription className="text-foreground flex-row items-center justify-between gap-3">
-            <span>{describeCrmTestCreated(testResult.external_id)}</span>
+            <span>{describeCrmTestCreated(testResult.external_id, t)}</span>
             {testResult.url && (
               <a
                 href={testResult.url}
@@ -80,7 +83,7 @@ export const CrmSettings = ({ crm }: CrmSettingsProps) => {
                 rel="noopener noreferrer"
                 className="text-primary inline-flex items-center gap-1 font-medium hover:underline"
               >
-                Відкрити
+                {t("settings.openRecord")}
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
@@ -97,7 +100,7 @@ export const CrmSettings = ({ crm }: CrmSettingsProps) => {
           disabled={testCrm.isPending}
           onClick={runTest}
         >
-          {testCrm.isPending ? "Перевіряємо..." : "Перевірити"}
+          {testCrm.isPending ? tStatus("checking") : t("settings.test")}
         </Button>
       </div>
     </div>

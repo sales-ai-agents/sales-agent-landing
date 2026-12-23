@@ -1,8 +1,10 @@
 import { Bot, ChartColumn, Check, Clock, Phone, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { VoiceWave } from "@/components/dashboard";
 import { Badge, Button, Card } from "@/components/ui";
-import { cn, formatNumber, formatUsd } from "@/lib/utils";
-import { getPlanFeatures } from "@dashboard/billing";
+import { useFormatters } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
+import { getPlanFeatures, usePlanText } from "@dashboard/billing";
 import type { BillingPlan } from "@dashboard/types";
 
 interface PlanCardProps {
@@ -36,16 +38,19 @@ interface PlanActionProps {
 }
 
 const PlanAction = ({ isPro, isCurrent, isComingSoon, onSelect }: PlanActionProps) => {
+  const t = useTranslations("billing.planCard");
+  const tStatus = useTranslations("common.status");
+
   if (isComingSoon || isCurrent) {
     return (
       <Button variant="outline" disabled>
-        {isComingSoon ? "Незабаром" : "Поточний тариф"}
+        {isComingSoon ? tStatus("comingSoon") : t("currentPlan")}
       </Button>
     );
   }
   return (
     <Button variant={isPro ? "default" : "outline"} onClick={onSelect}>
-      {isPro ? "Перейти на PRO" : "Обрати"}
+      {isPro ? t("upgradeToPro") : t("select")}
     </Button>
   );
 };
@@ -57,10 +62,14 @@ export const PlanCard = ({
   maxMinutes,
   onSelect,
 }: PlanCardProps) => {
+  const t = useTranslations("billing");
+  const tStatus = useTranslations("common.status");
+  const format = useFormatters();
+  const planText = usePlanText();
   const isComingSoon = plan.coming_soon === true;
   const isAnnual = cycle === "year" && !!plan.year && !isComingSoon;
   const displayPriceUsd = isAnnual ? plan.year!.price_usd : plan.price_usd;
-  const features = getPlanFeatures(plan);
+  const features = getPlanFeatures(plan, planText);
   const Icon = PLAN_ICONS[plan.key] ?? ChartColumn;
 
   return (
@@ -70,29 +79,35 @@ export const PlanCard = ({
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <b className="font-heading flex-1 text-xl">{plan.title}</b>
-        {isCurrent && <Badge variant="secondary">Поточний</Badge>}
-        {isComingSoon && <Badge variant="muted">Незабаром</Badge>}
+        {isCurrent && <Badge variant="secondary">{t("planCard.current")}</Badge>}
+        {isComingSoon && <Badge variant="muted">{tStatus("comingSoon")}</Badge>}
         {isAnnual && plan.year && plan.year.months_free > 0 && (
-          <Badge variant="success">Економія {plan.year.months_free} міс</Badge>
+          <Badge variant="success">
+            {t("planCard.monthsSaving", { months: format.number(plan.year.months_free) })}
+          </Badge>
         )}
       </div>
       <div className="flex items-baseline gap-1">
-        <b className="font-heading text-4xl tabular-nums">${formatNumber(displayPriceUsd)}</b>
-        <span className="text-muted-foreground">{isAnnual ? "/ рік" : "/ місяць"}</span>
+        <b className="font-heading text-4xl tabular-nums">${format.number(displayPriceUsd)}</b>
+        <span className="text-muted-foreground">
+          {t(isAnnual ? "pricing.suffix.year" : "pricing.suffix.month")}
+        </span>
       </div>
       {isAnnual && plan.year && (
         <p className="text-muted-foreground text-xs">
-          {formatUsd(displayPriceUsd / MONTHS_IN_YEAR)} / міс
-          {plan.year.saving_usd > 0 ? ` · економія ${formatUsd(plan.year.saving_usd)}` : ""}
+          {t("pricing.perMonthShort", { price: format.usd(displayPriceUsd / MONTHS_IN_YEAR) })}
+          {plan.year.saving_usd > 0
+            ? ` · ${t("planCard.saving", { amount: format.usd(plan.year.saving_usd) })}`
+            : ""}
         </p>
       )}
       {cycle === "year" && !plan.year && !isComingSoon && (
-        <p className="text-muted-foreground text-xs">Річний період недоступний для цього тарифу</p>
+        <p className="text-muted-foreground text-xs">{t("planCard.annualUnavailable")}</p>
       )}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="text-muted-foreground">Хвилини розмов</span>
-          <b className="tabular-nums">{formatNumber(plan.minutes)} хв</b>
+          <span className="text-muted-foreground">{t("planCard.callMinutes")}</span>
+          <b className="tabular-nums">{format.minutes(plan.minutes)}</b>
         </div>
         <VoiceWave fraction={resolveWaveFraction(plan.minutes, maxMinutes)} bars={WAVE_BARS} />
       </div>

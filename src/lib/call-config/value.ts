@@ -1,4 +1,4 @@
-import { getCallTypeDefinition } from "./defaults";
+import { getCallTypeDefaults, type CallConfigTranslator } from "./defaults";
 import { areCallFieldsEqual, type CallField, type CallTypeId } from "./schema";
 
 export interface CallConfigValue {
@@ -7,8 +7,11 @@ export interface CallConfigValue {
   instructions: string;
 }
 
-export const buildCallConfigValue = (callType: CallTypeId): CallConfigValue => {
-  const { instructions, fields } = getCallTypeDefinition(callType).defaults;
+export const buildCallConfigValue = (
+  t: CallConfigTranslator,
+  callType: CallTypeId
+): CallConfigValue => {
+  const { instructions, fields } = getCallTypeDefaults(t, callType);
 
   return { callType, callFields: fields, instructions };
 };
@@ -20,10 +23,13 @@ export const isCallConfigBlank = ({
 }: CallConfigValue): boolean =>
   callType === null && callFields.length === 0 && instructions.trim() === "";
 
-export const hasUnsavedCallConfigChanges = (value: CallConfigValue): boolean => {
+export const hasUnsavedCallConfigChanges = (
+  t: CallConfigTranslator,
+  value: CallConfigValue
+): boolean => {
   if (value.callType === null) return !isCallConfigBlank(value);
 
-  const defaults = getCallTypeDefinition(value.callType).defaults;
+  const defaults = getCallTypeDefaults(t, value.callType);
   const isInstructionsEdited =
     value.instructions.trim() !== "" && value.instructions !== defaults.instructions;
 

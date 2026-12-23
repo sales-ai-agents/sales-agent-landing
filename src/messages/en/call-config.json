@@ -1,0 +1,72 @@
+{
+  "section": {
+    "title": "Data the agent collects after the call",
+    "description": "Choose a call type to load its data collection fields. “Other” keeps your instructions and fields without a template.",
+    "resetDone": "Default instructions and fields restored",
+    "replaceDialog": {
+      "title": "Replace your instructions with the template?",
+      "description": "Your current instructions and fields will be replaced with the defaults for “{type}”. Your changes will be lost.",
+      "confirm": "Replace"
+    }
+  },
+  "typeSelect": {
+    "label": "Call type",
+    "placeholder": "Choose a call type",
+    "other": "Other"
+  },
+  "fieldsEditor": {
+    "empty": "No fields yet. Add your first field so the agent knows what to collect during the call.",
+    "listLabel": "Fields the agent collects",
+    "add": "Add field"
+  },
+  "fieldRow": {
+    "labelPlaceholder": "Field name",
+    "labelAria": "Field {position} name",
+    "typeAria": "Field {position} type",
+    "required": "Required",
+    "moveUp": "Move field {position} up",
+    "moveDown": "Move field {position} down",
+    "remove": "Delete field {position}"
+  },
+  "resetDialog": {
+    "trigger": "Reset to defaults",
+    "title": "Reset “{type}”?",
+    "description": "The instructions and fields will go back to the defaults for this call type. Your current changes will be lost.",
+    "confirm": "Reset"
+  },
+  "fieldTypes": {
+    "text": "Text",
+    "longText": "Long text",
+    "phone": "Phone",
+    "dateTime": "Date and time"
+  },
+  "types": {
+    "booking": {
+      "title": "Booking",
+      "description": "Book customers in for a meeting or service",
+      "instructions": "You are an assistant who takes booking requests. Greet the caller and find out their name, preferred date and time, and the purpose of the visit. Confirm a contact phone number. Keep it short, friendly and polite. At the end, repeat the details you collected and say thank you."
+    },
+    "support": {
+      "title": "Support",
+      "description": "Take requests and resolve issues",
+      "instructions": "You are a customer support agent. Listen carefully to the problem, confirm the caller's name and contact number, and ask a few short clarifying questions. Don't promise anything you can't guarantee. At the end, briefly summarise the request and explain the next steps."
+    },
+    "sales": {
+      "title": "Sales",
+      "description": "Qualify leads and find out what interests them",
+      "instructions": "You are a sales manager. Introduce yourself, briefly explain why you're calling and find out what exactly the customer is interested in. Ask open questions and don't be pushy. If the customer is interested, agree on a convenient time for the next contact."
+    }
+  },
+  "defaultFields": {
+    "dateTime": "Date and time",
+    "callerPhone": "Caller's phone number",
+    "name": "Name",
+    "purpose": "Task / purpose",
+    "issue": "Issue summary",
+    "orderNumber": "Order number",
+    "interest": "What the customer is interested in",
+    "budget": "Estimated budget",
+    "callbackTime": "Best time to get in touch",
+    "notes": "Additional information"
+  }
+}

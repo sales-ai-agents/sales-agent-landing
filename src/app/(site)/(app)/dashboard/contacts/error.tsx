@@ -9,5 +9,5 @@ export default function ContactsError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <PageError message={error.message} onRetry={reset} />;
+  return <PageError error={error} onRetry={reset} />;
 }

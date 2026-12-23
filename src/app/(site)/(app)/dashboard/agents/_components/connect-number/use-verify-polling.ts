@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { NUMBER_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useVerifySip } from "@dashboard/hooks";
 
 const POLL_INTERVAL_MS = 4000;
@@ -11,7 +10,6 @@ const POLL_TIMEOUT_MS = 120000;
 
 interface UseVerifyPollingOptions {
   defaultHint?: string;
-  useServerHint?: boolean;
   onVerified?: () => void;
 }
 
@@ -25,19 +23,13 @@ interface UseVerifyPollingResult {
 
 export const useVerifyPolling = ({
   defaultHint = "",
-  useServerHint = false,
   onVerified,
 }: UseVerifyPollingOptions = {}): UseVerifyPollingResult => {
   const verifySip = useVerifySip();
-
-  const resolveHint = useCallback(
-    (serverHint?: string): string => (useServerHint && serverHint ? serverHint : defaultHint),
-    [defaultHint, useServerHint]
-  );
+  const showApiError = useApiErrorToast();
 
   const [isPolling, setIsPolling] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
-  const [hint, setHint] = useState(defaultHint);
 
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollDeadline = useRef(0);
@@ -69,16 +61,15 @@ export const useVerifyPolling = ({
             settleVerified();
             return;
           }
-          setHint(resolveHint(result.hint));
           if (Date.now() >= pollDeadline.current) stopPolling();
         },
         onError: (error) => {
           stopPolling();
-          handleMutationError(error, NUMBER_ERROR_MESSAGES);
+          showApiError(error, "number");
         },
       }
     );
-  }, [resolveHint, settleVerified, stopPolling, verifySip]);
+  }, [settleVerified, showApiError, stopPolling, verifySip]);
 
   const start = useCallback(
     (phone: string): void => {
@@ -100,26 +91,24 @@ export const useVerifyPolling = ({
               settleVerified();
               return;
             }
-            setHint(resolveHint(result.hint));
             pollTimer.current = setInterval(pollOnce, POLL_INTERVAL_MS);
           },
           onError: (error) => {
             stopPolling();
-            handleMutationError(error, NUMBER_ERROR_MESSAGES);
+            showApiError(error, "number");
           },
         }
       );
     },
-    [isPolling, pollOnce, resolveHint, settleVerified, stopPolling, verifySip]
+    [isPolling, pollOnce, settleVerified, showApiError, stopPolling, verifySip]
   );
 
   const reset = useCallback((): void => {
     stopPolling();
     setIsVerified(false);
-    setHint(defaultHint);
     sinceRef.current = undefined;
     phoneRef.current = "";
-  }, [defaultHint, stopPolling]);
+  }, [stopPolling]);
 
-  return { isPolling, isVerified, hint, start, reset };
+  return { isPolling, isVerified, hint: defaultHint, start, reset };
 };

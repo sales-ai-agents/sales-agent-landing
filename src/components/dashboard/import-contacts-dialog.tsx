@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { FileSpreadsheet, FileText } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -23,9 +24,7 @@ import {
   useIntegrations,
   useUploadContacts,
 } from "@dashboard/hooks";
-import { ApiError } from "@/lib/api-client";
-import { CONTACTS_IMPORT_ERROR_MESSAGES, GOOGLE_SHEETS_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast, useErrorMessages } from "@/lib/hooks";
 import {
   clearGoogleSheetsOAuthState,
   generateAndSaveGoogleSheetsOAuthState,
@@ -49,6 +48,10 @@ interface ImportContactsDialogProps {
 }
 
 export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => {
+  const t = useTranslations("contactImport.importDialog");
+  const tActions = useTranslations("common.actions");
+  const showApiError = useApiErrorToast();
+  const errorMessages = useErrorMessages();
   const [source, setSource] = useState<ImportSource>("file");
   const fileImport = useFileImport();
   const [isConsentGranted, setIsConsentGranted] = useState(false);
@@ -69,9 +72,7 @@ export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => 
     try {
       state = generateAndSaveGoogleSheetsOAuthState();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Не вдалося ініціалізувати підключення."
-      );
+      showApiError(error, "googleSheetsOAuth");
       return;
     }
 
@@ -79,14 +80,10 @@ export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => 
       onSuccess: ({ url }) => window.location.assign(url),
       onError: (error) => {
         clearGoogleSheetsOAuthState();
-        toast.error(
-          error instanceof ApiError
-            ? (error.message ?? "Не вдалося отримати посилання для підключення.")
-            : "Щось пішло не так."
-        );
+        toast.error(errorMessages.fromError(error, "googleSheets"));
       },
     });
-  }, [getAuthUrl]);
+  }, [getAuthUrl, showApiError, errorMessages]);
 
   const trimmedConsentSource = consentSource.trim();
   const consentPayloadSource = isConsentGranted ? trimmedConsentSource : undefined;
@@ -107,11 +104,10 @@ export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => 
       },
       {
         onSuccess: (data) => {
-          const skipped = data.duplicates ? `, ${data.duplicates} дублікатів пропущено` : "";
-          toast.success(`Додано ${data.added} контактів${skipped}`);
+          toast.success(t("fileImported", { added: data.added, duplicates: data.duplicates }));
           onClose();
         },
-        onError: (error) => handleMutationError(error, CONTACTS_IMPORT_ERROR_MESSAGES),
+        onError: (error) => showApiError(error, "contactsImport"),
       }
     );
   };
@@ -132,12 +128,16 @@ export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => 
       },
       {
         onSuccess: (data) => {
-          const invalid = data.invalid ? `, ${data.invalid} некоректних` : "";
-          const duplicates = data.duplicates ? `, ${data.duplicates} дублікатів` : "";
-          toast.success(`Додано ${data.added} контактів${duplicates}${invalid}`);
+          toast.success(
+            t("sheetsImported", {
+              added: data.added,
+              duplicates: data.duplicates,
+              invalid: data.invalid,
+            })
+          );
           onClose();
         },
-        onError: (error) => handleMutationError(error, GOOGLE_SHEETS_ERROR_MESSAGES),
+        onError: (error) => showApiError(error, "googleSheets"),
       }
     );
   };
@@ -159,10 +159,8 @@ export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => 
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Імпорт контактів</DialogTitle>
-          <DialogDescription>
-            Оберіть спосіб імпорту, щоб додати контакти до вашої бази
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
         <Tabs
@@ -191,7 +189,7 @@ export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => 
             <div className="space-y-4">
               <FileUploadPanel file={fileImport.file} onFileChange={fileImport.selectFile} />
               {fileImport.isPreviewing && (
-                <p className="text-muted-foreground text-sm">Читаємо файл...</p>
+                <p className="text-muted-foreground text-sm">{t("readingFile")}</p>
               )}
               {fileImport.preview && (
                 <ColumnMapping
@@ -224,10 +222,10 @@ export const ImportContactsDialog = ({ onClose }: ImportContactsDialogProps) => 
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isPending}>
-            Скасувати
+            {tActions("cancel")}
           </Button>
           <Button onClick={handleImport} disabled={!canImport || isPending}>
-            {isPending ? "Імпортування..." : "Імпортувати"}
+            {isPending ? t("importing") : t("import")}
           </Button>
         </DialogFooter>
       </DialogContent>

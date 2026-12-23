@@ -1,14 +1,15 @@
 "use client";
 
 import { ExternalLink, FileSpreadsheet, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button, Card } from "@/components/ui";
-import { ApiError } from "@/lib/api-client";
 import {
   clearGoogleSheetsOAuthState,
   generateAndSaveGoogleSheetsOAuthState,
 } from "@/lib/google-sheets-oauth";
+import { useApiErrorToast } from "@/lib/hooks";
 import { useGoogleSheetsAuthUrl, useDisconnectGoogleSheets } from "@dashboard/hooks";
 
 interface GoogleSheetsCardProps {
@@ -20,6 +21,16 @@ interface GoogleSheetsCardProps {
   spreadsheet_url?: string;
 }
 
+type SyncErrorKey = "tokenRevoked" | "spreadsheetGone" | "connectionLost";
+
+const SYNC_ERROR_KEYS: Partial<Record<string, SyncErrorKey>> = {
+  token_revoked: "tokenRevoked",
+  spreadsheet_gone: "spreadsheetGone",
+};
+
+const GOOGLE_SHEETS_NAME = "Google Sheets";
+const DRIVE_FILE_SCOPE = "drive.file";
+
 export const GoogleSheetsCard = ({
   connected,
   email,
@@ -28,21 +39,24 @@ export const GoogleSheetsCard = ({
   error,
   spreadsheet_url,
 }: GoogleSheetsCardProps) => {
+  const t = useTranslations("integrations.googleSheets");
+  const tShared = useTranslations("integrations.shared");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
+  const showApiError = useApiErrorToast();
   const getAuthUrl = useGoogleSheetsAuthUrl();
   const disconnectGoogleSheets = useDisconnectGoogleSheets();
 
   const isError = status === "error" || Boolean(error);
+  const syncErrorKey: SyncErrorKey =
+    (error ? SYNC_ERROR_KEYS[error] : undefined) ?? "connectionLost";
 
   const handleConnect = (): void => {
     let state: string;
     try {
       state = generateAndSaveGoogleSheetsOAuthState();
     } catch (err) {
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "Не вдалося ініціалізувати безпечне підключення. Перевірте налаштування браузера."
-      );
+      showApiError(err, "googleSheetsOAuth");
       return;
     }
 
@@ -52,11 +66,7 @@ export const GoogleSheetsCard = ({
       },
       onError: (err) => {
         clearGoogleSheetsOAuthState();
-        if (err instanceof ApiError) {
-          toast.error(err.message ?? "Не вдалося отримати посилання для підключення.");
-        } else {
-          toast.error("Щось пішло не так.");
-        }
+        showApiError(err, "googleSheets");
       },
     });
   };
@@ -64,15 +74,9 @@ export const GoogleSheetsCard = ({
   const handleDisconnect = (): void => {
     disconnectGoogleSheets.mutate(undefined, {
       onSuccess: () => {
-        toast.success("Google Sheets відключено");
+        toast.success(tShared("disconnectedToast", { name: GOOGLE_SHEETS_NAME }));
       },
-      onError: (err) => {
-        if (err instanceof ApiError) {
-          toast.error(err.message ?? "Не вдалося відключити Google Sheets.");
-        } else {
-          toast.error("Щось пішло не так.");
-        }
-      },
+      onError: (err) => showApiError(err, "googleSheets"),
     });
   };
 
@@ -83,27 +87,21 @@ export const GoogleSheetsCard = ({
           <FileSpreadsheet className="text-success h-8 w-8" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">Google Sheets</p>
+          <p className="text-sm font-medium">{GOOGLE_SHEETS_NAME}</p>
           {isError ? (
             <>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="bg-destructive h-1.5 w-1.5 rounded-full" />
-                <span className="text-destructive text-xs font-medium">Помилка синхронізації</span>
+                <span className="text-destructive text-xs font-medium">{t("syncError.title")}</span>
               </div>
-              <p className="text-muted-foreground mt-1 text-xs">
-                {error === "token_revoked"
-                  ? "Доступ відкликано в Google. Будь ласка, перепідключіть інтеграцію."
-                  : error === "spreadsheet_gone"
-                    ? "Таблицю видалено в Google Drive. Будь ласка, перепідключіть інтеграцію."
-                    : "Зʼєднання розірвано. Будь ласка, перепідключіть інтеграцію."}
-              </p>
+              <p className="text-muted-foreground mt-1 text-xs">{t(`syncError.${syncErrorKey}`)}</p>
             </>
           ) : connected ? (
             <>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="bg-success h-1.5 w-1.5 rounded-full" />
                 <span className="text-muted-foreground text-xs">
-                  {email ? "Підключено як" : "Підключено"}
+                  {email ? tShared("connectedAs") : tStatus("connected")}
                 </span>
               </div>
               {email && <p className="mt-0.5 truncate text-xs font-medium">{email}</p>}
@@ -112,12 +110,13 @@ export const GoogleSheetsCard = ({
             <>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="bg-muted-foreground h-1.5 w-1.5 rounded-full" />
-                <span className="text-muted-foreground text-xs">Не підключено</span>
+                <span className="text-muted-foreground text-xs">{tStatus("notConnected")}</span>
               </div>
               <p className="text-muted-foreground mt-1 text-xs">
-                Доступ лише до файлів, створених інтеграцією (дозвіл{" "}
-                <span className="font-mono text-[11px]">drive.file</span>). Інші ваші таблиці та
-                файли на Google Диску залишаються недоступними.
+                {t.rich("scopeNote", {
+                  scope: DRIVE_FILE_SCOPE,
+                  code: (chunks) => <span className="font-mono text-[11px]">{chunks}</span>,
+                })}
               </p>
             </>
           )}
@@ -132,7 +131,7 @@ export const GoogleSheetsCard = ({
             rel="noopener noreferrer"
             className="text-primary inline-flex items-center gap-1.5 text-xs font-medium hover:underline"
           >
-            Відкрити таблицю
+            {t("openSpreadsheet")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         ) : (
@@ -152,7 +151,7 @@ export const GoogleSheetsCard = ({
                 {disconnectGoogleSheets.isPending && (
                   <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 )}
-                Відключити
+                {tActions("disconnect")}
               </Button>
               <Button
                 size="sm"
@@ -163,7 +162,7 @@ export const GoogleSheetsCard = ({
                 {getAuthUrl.isPending && (
                   <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 )}
-                Перепідключити
+                {tShared("reconnect")}
               </Button>
             </>
           ) : connected ? (
@@ -177,7 +176,7 @@ export const GoogleSheetsCard = ({
               {disconnectGoogleSheets.isPending && (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               )}
-              Відключити
+              {tActions("disconnect")}
             </Button>
           ) : (
             <Button
@@ -189,7 +188,7 @@ export const GoogleSheetsCard = ({
               onClick={handleConnect}
             >
               {getAuthUrl.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-              {ready ? "Підключити" : "Незабаром"}
+              {ready ? tActions("connect") : tStatus("comingSoon")}
             </Button>
           )}
         </div>

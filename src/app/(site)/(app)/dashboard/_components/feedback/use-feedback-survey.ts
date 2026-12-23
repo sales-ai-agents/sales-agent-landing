@@ -1,7 +1,6 @@
 import { useState } from "react";
 
-import { CUSTDEV_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
+import { useApiErrorToast } from "@/lib/hooks";
 import { findStepIndex, isStepAnswerValid } from "@dashboard/feedback-survey";
 import { useSaveCustdevStep } from "@dashboard/hooks";
 import type {
@@ -24,6 +23,7 @@ export const useFeedbackSurvey = ({ survey, nextStep, savedAnswers }: UseFeedbac
   const [answers, setAnswers] = useState<CustdevAnswers>(savedAnswers);
   const [final, setFinal] = useState<CustdevSurveyFinal | null>(null);
   const { mutateAsync: saveStep, isPending } = useSaveCustdevStep();
+  const showApiError = useApiErrorToast();
 
   const step = steps[stepIndex];
   const value = answers[step.id];
@@ -43,7 +43,7 @@ export const useFeedbackSurvey = ({ survey, nextStep, savedAnswers }: UseFeedbac
       if (isLastStep) setFinal(response.final ?? survey.final);
       else setStepIndex((current) => current + 1);
     } catch (error) {
-      handleMutationError(error, CUSTDEV_ERROR_MESSAGES);
+      showApiError(error, "custdev");
     }
   };
 

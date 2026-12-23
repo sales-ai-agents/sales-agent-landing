@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Clock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -26,16 +27,15 @@ import {
   Toggle,
   ToggleGroup,
 } from "@/components/ui";
-import { NUMBER_ERROR_MESSAGES } from "@/lib/error-messages";
-import { handleMutationError } from "@/lib/mutation-error";
-import { WEEKDAYS, WEEKDAY_LABELS, type Weekday } from "@/lib/schemas";
+import { useApiErrorToast } from "@/lib/hooks";
+import { WEEKDAYS, type Weekday } from "@/lib/schemas";
 import { useUpdateNumber } from "@dashboard/hooks";
 import type { AgentNumber } from "@dashboard/types";
 import {
   HOUR_OPTIONS,
+  buildNumberScheduleSchema,
   buildNumberScheduleValues,
   formatHour,
-  numberScheduleSchema,
   toNumberScheduleParams,
   type NumberScheduleFormData,
 } from "../_lib/number-schedule";
@@ -86,7 +86,14 @@ const HourSelect = ({
 );
 
 const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormProps) => {
+  const t = useTranslations("numbers");
+  const tSchedule = useTranslations("numbers.schedule");
+  const tActions = useTranslations("common.actions");
+  const tStatus = useTranslations("common.status");
+  const tWeekdays = useTranslations("common.weekdays.short");
+  const showApiError = useApiErrorToast();
   const updateNumber = useUpdateNumber();
+  const schema = useMemo(() => buildNumberScheduleSchema(t), [t]);
 
   const {
     control,
@@ -95,7 +102,7 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
     watch,
     formState: { errors },
   } = useForm<NumberScheduleFormData>({
-    resolver: zodResolver(numberScheduleSchema),
+    resolver: zodResolver(schema),
     defaultValues: buildNumberScheduleValues(number),
   });
 
@@ -106,10 +113,10 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
       { id: number.id, ...toNumberScheduleParams(data) },
       {
         onSuccess: () => {
-          toast.success("Розклад номера збережено");
+          toast.success(tSchedule("saved"));
           onSaved();
         },
-        onError: (error) => handleMutationError(error, NUMBER_ERROR_MESSAGES),
+        onError: (error) => showApiError(error, "number"),
       }
     );
   };
@@ -123,7 +130,7 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
           render={({ field }) => (
             <label className="flex items-center gap-2 text-sm font-medium">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
-              Власні години
+              {tSchedule("customHours")}
             </label>
           )}
         />
@@ -135,7 +142,7 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
               render={({ field }) => (
                 <HourSelect
                   id={HOUR_FROM_ID}
-                  label="З"
+                  label={tSchedule("hourFrom")}
                   value={field.value}
                   onChange={field.onChange}
                 />
@@ -147,7 +154,7 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
               render={({ field }) => (
                 <HourSelect
                   id={HOUR_TO_ID}
-                  label="До"
+                  label={tSchedule("hourTo")}
                   value={field.value}
                   onChange={field.onChange}
                 />
@@ -155,7 +162,7 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
             />
           </div>
         ) : (
-          <p className="text-muted-foreground text-xs">Діють загальні години акаунта.</p>
+          <p className="text-muted-foreground text-xs">{tSchedule("accountHours")}</p>
         )}
         {errors.hourTo && (
           <p role="alert" className="text-destructive text-xs">
@@ -169,28 +176,26 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
         name="workingDays"
         render={({ field }) => (
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Робочі дні</legend>
+            <legend className="text-sm font-medium">{tSchedule("workingDays")}</legend>
             <ToggleGroup
               multiple
-              aria-label="Робочі дні номера"
+              aria-label={tSchedule("workingDaysLabel")}
               value={field.value}
               onValueChange={(value) => field.onChange(value as Weekday[])}
             >
               {WEEKDAYS.map((day) => (
-                <Toggle key={day} value={day} aria-label={WEEKDAY_LABELS[day]}>
-                  {WEEKDAY_LABELS[day]}
+                <Toggle key={day} value={day} aria-label={tWeekdays(day)}>
+                  {tWeekdays(day)}
                 </Toggle>
               ))}
             </ToggleGroup>
-            <p className="text-muted-foreground text-xs">
-              Без вибраних днів обмежень по днях немає.
-            </p>
+            <p className="text-muted-foreground text-xs">{tSchedule("noDaysHint")}</p>
           </fieldset>
         )}
       />
 
       <div className="space-y-1.5">
-        <Label htmlFor={DAILY_CAP_ID}>Дзвінків на добу з номера</Label>
+        <Label htmlFor={DAILY_CAP_ID}>{tSchedule("dailyCap")}</Label>
         <Input
           id={DAILY_CAP_ID}
           type="number"
@@ -205,16 +210,16 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
             {errors.dailyCap.message}
           </p>
         ) : (
-          <p className="text-muted-foreground text-xs">0 означає без власної стелі.</p>
+          <p className="text-muted-foreground text-xs">{tSchedule("dailyCapHint")}</p>
         )}
       </div>
 
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
-          Скасувати
+          {tActions("cancel")}
         </Button>
         <Button type="submit" disabled={updateNumber.isPending}>
-          {updateNumber.isPending ? "Збереження..." : "Зберегти"}
+          {updateNumber.isPending ? tStatus("saving") : tActions("save")}
         </Button>
       </DialogFooter>
     </form>
@@ -222,29 +227,21 @@ const NumberScheduleForm = ({ number, onSaved, onCancel }: NumberScheduleFormPro
 };
 
 export const NumberScheduleDialog = ({ number }: NumberScheduleDialogProps) => {
+  const t = useTranslations("numbers.schedule");
   const [isOpen, setIsOpen] = useState(false);
+  const title = t("title", { phone: number.phone });
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Розклад номера ${number.phone}`}
-          />
-        }
+        render={<Button type="button" variant="ghost" size="icon-sm" aria-label={title} />}
       >
         <Clock aria-hidden="true" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Розклад номера {number.phone}</DialogTitle>
-          <DialogDescription>
-            Години, дні та стеля стосуються вихідних дзвінків з цього номера. Вхідні приймаються
-            цілодобово.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <NumberScheduleForm
           number={number}

@@ -1,6 +1,7 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Alert,
@@ -27,49 +28,53 @@ interface WebhookSecretDialogProps {
   onClose: () => void;
 }
 
-export const WebhookSecretDialog = ({ revealed, onClose }: WebhookSecretDialogProps) => (
-  <Dialog
-    open={revealed !== null}
-    disablePointerDismissal
-    onOpenChange={(open) => {
-      if (!open) onClose();
-    }}
-  >
-    <DialogContent showCloseButton={false} className="sm:max-w-md">
-      {revealed && (
-        <>
-          <DialogHeader>
-            <DialogTitle>
-              {revealed.isReissued ? "Новий секрет вебхука" : "Вебхук підключено"}
-            </DialogTitle>
-            <DialogDescription className="break-all">{revealed.url}</DialogDescription>
-          </DialogHeader>
+const SIGNATURE_HEADER = "X-Calls4U-Signature";
 
-          <Alert variant="warning">
-            <TriangleAlert aria-hidden="true" />
-            <AlertTitle>Збережіть секрет зараз</AlertTitle>
-            <AlertDescription>
-              <p>
-                Ми показуємо його лише один раз. Вдруге його не буде, і якщо секрет загубиться,
-                доведеться перевипускати.
-              </p>
-              {revealed.isReissued && <p>Попередній секрет більше не діє.</p>}
-            </AlertDescription>
-          </Alert>
+export const WebhookSecretDialog = ({ revealed, onClose }: WebhookSecretDialogProps) => {
+  const t = useTranslations("integrations.webhook.secretDialog");
 
-          <CopyField label="Секрет" value={revealed.secret} masked />
+  return (
+    <Dialog
+      open={revealed !== null}
+      disablePointerDismissal
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent showCloseButton={false} className="sm:max-w-md">
+        {revealed && (
+          <>
+            <DialogHeader>
+              <DialogTitle>
+                {revealed.isReissued ? t("reissuedTitle") : t("createdTitle")}
+              </DialogTitle>
+              <DialogDescription className="break-all">{revealed.url}</DialogDescription>
+            </DialogHeader>
 
-          <p className="text-muted-foreground text-xs">
-            Цим секретом перевіряється підпис запиту в заголовку{" "}
-            <code className="font-mono">X-Calls4U-Signature</code>: HMAC-SHA256 від сирого тіла
-            запиту.
-          </p>
+            <Alert variant="warning">
+              <TriangleAlert aria-hidden="true" />
+              <AlertTitle>{t("saveNowTitle")}</AlertTitle>
+              <AlertDescription>
+                <p>{t("shownOnce")}</p>
+                {revealed.isReissued && <p>{t("previousRevoked")}</p>}
+              </AlertDescription>
+            </Alert>
 
-          <DialogFooter>
-            <Button onClick={onClose}>Я зберіг секрет</Button>
-          </DialogFooter>
-        </>
-      )}
-    </DialogContent>
-  </Dialog>
-);
+            <CopyField label={t("secretLabel")} value={revealed.secret} masked />
+
+            <p className="text-muted-foreground text-xs">
+              {t.rich("signatureHint", {
+                header: SIGNATURE_HEADER,
+                code: (chunks) => <code className="font-mono">{chunks}</code>,
+              })}
+            </p>
+
+            <DialogFooter>
+              <Button onClick={onClose}>{t("confirm")}</Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
+import { LOCALE_META } from "@/lib/i18n/config";
+import type { Weekday } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import type { DayStats } from "@dashboard/types";
 
@@ -21,14 +24,18 @@ const MIN_WIDTH = 320;
 const WEEK_LENGTH = 7;
 const MINUTES_PER_HOUR = 60;
 const PERCENT = 100;
-const WEEKDAYS = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+const SAVED_HOURS_FRACTION_DIGITS = 1;
+const WEEKDAYS_BY_UTC_DAY: readonly Weekday[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
-const formatLabel = (date: string, isWeek: boolean): string => {
-  const parsed = new Date(date);
-  if (isWeek) return WEEKDAYS[parsed.getUTCDay()];
-  const day = String(parsed.getUTCDate()).padStart(2, "0");
-  const month = String(parsed.getUTCMonth() + 1).padStart(2, "0");
-  return `${day}.${month}`;
+const DAY_MONTH_FORMAT: Intl.DateTimeFormatOptions = {
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "UTC",
+};
+
+const SAVED_HOURS_FORMAT: Intl.NumberFormatOptions = {
+  minimumFractionDigits: SAVED_HOURS_FRACTION_DIGITS,
+  maximumFractionDigits: SAVED_HOURS_FRACTION_DIGITS,
 };
 
 const smoothPath = (points: [number, number][]): string =>
@@ -40,6 +47,10 @@ const smoothPath = (points: [number, number][]): string =>
   }, "");
 
 export const CallsChart = ({ data, visibility }: CallsChartProps) => {
+  const t = useTranslations("overview.chart");
+  const tWeekdays = useTranslations("common.weekdays.short");
+  const locale = useLocale();
+  const intl = LOCALE_META[locale].intl;
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const [hovered, setHovered] = useState(-1);
@@ -58,12 +69,19 @@ export const CallsChart = ({ data, visibility }: CallsChartProps) => {
   if (days.length === 0) {
     return (
       <div ref={containerRef} className="py-14 text-center">
-        <p className="text-muted-foreground">Дані з&apos;являться після першого дзвінка</p>
+        <p className="text-muted-foreground">{t("empty")}</p>
       </div>
     );
   }
   const isWeek = days.length <= WEEK_LENGTH;
-  const labels = days.map((day) => formatLabel(day.date, isWeek));
+  const dayMonthFormat = new Intl.DateTimeFormat(intl, DAY_MONTH_FORMAT);
+  const formatLabel = (date: string): string => {
+    const parsed = new Date(date);
+    return isWeek
+      ? tWeekdays(WEEKDAYS_BY_UTC_DAY[parsed.getUTCDay()])
+      : dayMonthFormat.format(parsed);
+  };
+  const labels = days.map((day) => formatLabel(day.date));
   const calls = days.map((day) => day.calls);
   const goals = days.map((day) => day.meetings);
   const saved = days.map((day) => (day.talk_minutes ?? 0) / MINUTES_PER_HOUR);
@@ -86,7 +104,7 @@ export const CallsChart = ({ data, visibility }: CallsChartProps) => {
         className="[&_text]:fill-muted-foreground block w-full [&_text]:text-[11px]"
         viewBox={`0 0 ${width} ${HEIGHT}`}
         role="img"
-        aria-label="Активність дзвінків"
+        aria-label={t("label")}
       >
         <defs>
           <linearGradient id="chart-calls" x1="0" y1="0" x2="0" y2="1" className="text-primary">
@@ -202,9 +220,17 @@ export const CallsChart = ({ data, visibility }: CallsChartProps) => {
           style={{ left: `${tooltipLeft}%`, top: `calc(${tooltipTop}% - 10px)` }}
         >
           <b className="mb-1 block">{labels[hovered]}</b>
-          <TipRow dotClassName="bg-primary/30" text={`${calls[hovered]} дзвінків`} />
-          <TipRow dotClassName="bg-primary" text={`${goals[hovered]} досягнуто`} />
-          <TipRow dotClassName="bg-warning" text={`${saved[hovered].toFixed(1)} год/день`} />
+          <TipRow
+            dotClassName="bg-primary/30"
+            text={t("tooltip.calls", { count: calls[hovered] })}
+          />
+          <TipRow dotClassName="bg-primary" text={t("tooltip.goals", { count: goals[hovered] })} />
+          <TipRow
+            dotClassName="bg-warning"
+            text={t("tooltip.savedHours", {
+              hours: saved[hovered].toLocaleString(intl, SAVED_HOURS_FORMAT),
+            })}
+          />
         </div>
       )}
     </div>
