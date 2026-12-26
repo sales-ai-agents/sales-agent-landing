@@ -2,12 +2,12 @@
 
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 import { TourCard } from "./tour-card";
 import type { CardPosition } from "./tour-placement";
-import { tourSelector, useTourSteps } from "./tour-steps";
+import { TOUR_ROUTE, tourSelector, useTourSteps } from "./tour-steps";
 import { useScrollLock } from "./use-scroll-lock";
 import { TOUR_Z_INDEX, useSnakeEngine } from "./use-snake-engine";
 import { useTourKeyboard } from "./use-tour-keyboard";
@@ -27,6 +27,7 @@ export const TourOverlay = ({ accountId }: TourOverlayProps) => {
   const finish = useOnboardingStore((state) => state.finish);
   const settle = useOnboardingStore((state) => state.settle);
   const pathname = usePathname();
+  const router = useRouter();
   const cardRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
@@ -38,6 +39,7 @@ export const TourOverlay = ({ accountId }: TourOverlayProps) => {
 
   const close = (): void => {
     finish(accountId);
+    if (pathname !== TOUR_ROUTE) router.push(TOUR_ROUTE, { scroll: false });
     document.querySelector<HTMLElement>(tourSelector("help"))?.focus({ preventScroll: true });
     const snake = engine.current;
     if (snake) snake.end(settle);
@@ -47,6 +49,10 @@ export const TourOverlay = ({ accountId }: TourOverlayProps) => {
   const advance = (): void => {
     if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
     else close();
+  };
+
+  const handleBack = (): void => {
+    if (stepIndex > 0) goToStep(stepIndex - 1);
   };
 
   const handleNext = (): void => {
@@ -89,6 +95,7 @@ export const TourOverlay = ({ accountId }: TourOverlayProps) => {
         stepIndex={stepIndex}
         total={steps.length}
         nextRef={nextRef}
+        onBack={handleBack}
         onNext={handleNext}
         onSkip={close}
         style={{ zIndex: TOUR_Z_INDEX + 2 }}

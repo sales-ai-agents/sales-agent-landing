@@ -1,7 +1,8 @@
 import type { BlogPost } from "@/content/blog/types";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 
 export const agentVsAdminPost: BlogPost = {
-  slug: "agent-vs-admin",
+  slug: EMBEDDED_POST_SLUGS.agentVsAdmin,
   category: "Comparison",
   readMinutes: 6,
   cover: "vs",
@@ -10,7 +11,7 @@ export const agentVsAdminPost: BlogPost = {
   excerpt:
     "Where people are irreplaceable, and where an agent works faster, more accurately, and without days off. And why the best setup is both.",
   publishedAt: "2026-09-16",
-  updatedAt: "2026-09-16",
+  updatedAt: "2026-12-26",
   blocks: [
     {
       type: "lead",
@@ -38,7 +39,7 @@ export const agentVsAdminPost: BlogPost = {
     { type: "heading", text: "The economics" },
     {
       type: "paragraph",
-      text: "A receptionist has a work schedule, days off, and sick leave. An agent works 24/7 and is paid for by the minute of conversation, with plans starting at $29 a month. But the main savings aren't in salary, they're in time: an agent frees up to 70% of the time your manager used to spend on routine calls.",
+      text: "A receptionist has a work schedule, days off, and sick leave. An agent works 24/7 and is paid for by the minute of conversation, with plans starting at $5 a month. But the main savings aren't in salary, they're in time: an agent frees up to 70% of the time your manager used to spend on routine calls.",
     },
     {
       type: "quote",

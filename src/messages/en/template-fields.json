@@ -1,0 +1,24 @@
+{
+  "required": "required",
+  "hoursExample": "Mon–Fri 10:00–19:00",
+  "emptyHint": "The agent will skip empty fields.",
+  "missing": "Fill in the required fields: {fields}",
+  "addRow": "Add another",
+  "removeRow": "Remove this row",
+  "fillRest": "Use “{value}” for the rest ({count})",
+  "fullText": {
+    "label": "Full instructions"
+  },
+  "site": {
+    "label": "Your website address",
+    "placeholder": "mysalon.com",
+    "submit": "Fill in from the website",
+    "hint": "We will take services, prices, hours and the address from the website. It takes 10–30 seconds.",
+    "found": "{count, plural, one {# fact found on the website} other {# facts found on the website}}",
+    "progress": {
+      "open": "Opening the website...",
+      "read": "Reading services and prices...",
+      "compose": "Writing instructions for the agent..."
+    }
+  }
+}

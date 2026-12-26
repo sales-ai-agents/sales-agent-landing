@@ -35,10 +35,6 @@
       "title": "Key numbers",
       "text": "Plan minutes, calls, time saved and goals reached for the selected period"
     },
-    "agents": {
-      "title": "Agents",
-      "text": "An agent calls and answers your customers for you. Let's go in here"
-    },
     "createAgent": {
       "title": "This is where you create an agent",
       "text": "Pick a voice, a call goal and a number, and at the end the agent calls you for a test. Or ask Claude, and it will do it all for you"
@@ -75,9 +71,8 @@
     "label": "Assistant snake",
     "lines": {
       "welcome": { "say": "Sss… hi! I live here" },
-      "integrations": { "say": "Right here, in the menu", "tip": "Next up: your first minutes" },
-      "stats": { "say": "Nom! 20 minutes are yours", "tip": "Want to see an agent?" },
-      "agents": { "say": "Mm… a warm button", "tip": "Try pressing it" },
+      "integrations": { "say": "Right here, in the menu", "tip": "Now, the agent" },
+      "stats": { "say": "Nom! 20 minutes are yours", "tip": "One last thing" },
       "createAgent": { "say": "Hello? Agent speaking", "tip": "I'll hide now. Can you find me?" },
       "newAgent": { "say": "Peekaboo! Up here", "tip": "And who's going to call?" },
       "contacts": { "say": "Sss… so many people", "tip": "Shall we listen to the calls?" },

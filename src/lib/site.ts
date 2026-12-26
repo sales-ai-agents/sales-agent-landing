@@ -6,7 +6,7 @@ export const SITE_OG_IMAGE = "/opengraph-image.jpg";
 
 export const SITE_CONTACT = {
   email: "salesagentswork@gmail.com",
-  phone: "+380914810542",
+  phone: "+380733900413",
   telegram: "https://t.me/calls4u_ai",
 } as const;
 

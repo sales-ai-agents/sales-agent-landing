@@ -8,16 +8,25 @@ import { Button } from "@/components/ui";
 import type { CreateAgentFormData } from "@/lib/schemas";
 import { PhoneField } from "@/app/(site)/(app)/dashboard/agents/_components/connect-number/phone-field";
 import { InstructionFields } from "../../_components/instruction-fields";
+import type { TemplateDraftControl } from "../../_lib/use-template-draft";
 import { CallConfigSection } from "../../_components/call-config/call-config-section";
 import { useCallConfigForm } from "../../_components/call-config/use-call-config-form";
 
+const UPDATE_OPTIONS = { shouldValidate: true, shouldDirty: true } as const;
+
 interface StepInstructionsProps {
   form: UseFormReturn<CreateAgentFormData>;
+  template: TemplateDraftControl;
   isTesting: boolean;
   onTestCall: () => void;
 }
 
-export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructionsProps) => {
+export const StepInstructions = ({
+  form,
+  template,
+  isTesting,
+  onTestCall,
+}: StepInstructionsProps) => {
   const t = useTranslations("agentForm.steps.instructions");
   const tFields = useTranslations("common.fields");
   const {
@@ -27,7 +36,6 @@ export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructio
     control,
   } = form;
 
-  const instructions = watch("instructions");
   const reportFields = watch("reportFields");
   const testPhone = watch("testPhone");
 
@@ -37,19 +45,18 @@ export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructio
     <div className="space-y-6">
       <div>
         <h2 className="font-display text-xl font-bold">{t("title")}</h2>
-        <p className="text-muted-foreground mt-1 w-sm text-sm">{t("description")}</p>
+        <p className="text-muted-foreground mt-1 max-w-sm text-sm">{t("description")}</p>
       </div>
 
       <InstructionFields
-        showTemplates
-        values={{ instructions, reportFields }}
+        template={template}
+        reportFields={reportFields}
         instructionsError={errors.instructions?.message}
-        onChange={(next) => {
-          setValue("instructions", next.instructions, { shouldValidate: true, shouldDirty: true });
-          setValue("reportFields", next.reportFields, { shouldValidate: true, shouldDirty: true });
-        }}
-        onCallTypeChange={(callType) => {
-          setValue("callType", callType, { shouldDirty: true });
+        onReportFieldsChange={(next) => setValue("reportFields", next, UPDATE_OPTIONS)}
+        onTemplateApply={(next) => {
+          setValue("instructions", next.instructions, UPDATE_OPTIONS);
+          setValue("reportFields", next.reportFields, UPDATE_OPTIONS);
+          setValue("callType", next.callType, UPDATE_OPTIONS);
         }}
       />
 
@@ -62,7 +69,7 @@ export const StepInstructions = ({ form, isTesting, onTestCall }: StepInstructio
           </div>
           <div>
             <p className="text-sm font-semibold">{t("testCall.title")}</p>
-            <p className="text-muted-foreground w-xs text-xs">
+            <p className="text-muted-foreground max-w-xs text-xs">
               {t.rich("testCall.description", { br: () => <br /> })}
             </p>
           </div>

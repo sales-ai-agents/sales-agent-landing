@@ -34,7 +34,7 @@ const DashboardShell = ({ children }: { children: React.ReactNode }) => {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <DashboardHeader />
-        <main className="flex flex-1 flex-col gap-6 px-4 pb-10">
+        <main className="flex flex-1 flex-col gap-6 px-4 pb-28">
           <PendingPaymentBanner />
           {children}
         </main>

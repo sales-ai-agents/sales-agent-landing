@@ -24,7 +24,7 @@ export function BuilderCard() {
   const builder = useAgentBuilder(useNearViewport(cardRef));
 
   return (
-    <div className="bcard" data-r="" ref={cardRef}>
+    <div className="bcard" id="browser-call" data-r="" ref={cardRef}>
       <div className="bcard-top">
         <b>{card.title}</b>
         <span className="dots">

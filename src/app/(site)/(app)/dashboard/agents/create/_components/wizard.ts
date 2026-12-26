@@ -1,16 +1,14 @@
 import type { DeepPartial } from "react-hook-form";
 
 import {
-  buildCreateAgentBaseSchema,
-  contactSelectionIsValid,
-  numberSelectionIsValid,
+  buildCreateAgentSchema,
   type CallDirection,
   type CreateAgentFormData,
 } from "@/lib/schemas";
 
 export type WizardStep = "basics" | "callType" | "schedule" | "number" | "instructions";
 
-type CreateAgentBaseSchema = ReturnType<typeof buildCreateAgentBaseSchema>;
+type CreateAgentBaseSchema = ReturnType<typeof buildCreateAgentSchema>;
 
 type StepSchema = ReturnType<CreateAgentBaseSchema["pick"]>;
 
@@ -53,9 +51,5 @@ export const isStepValid = (
   values: DeepPartial<CreateAgentFormData>
 ): boolean => {
   const schema = stepSchemas[step];
-  if (schema && !schema.safeParse(values).success) return false;
-  if (step === "callType" && !contactSelectionIsValid(values)) return false;
-  if (step === "number" && !numberSelectionIsValid(values)) return false;
-
-  return true;
+  return !schema || schema.safeParse(values).success;
 };

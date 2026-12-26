@@ -1,7 +1,8 @@
 import type { BlogPost } from "@/content/blog/types";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 
 export const missedCallsPost: BlogPost = {
-  slug: "missed-calls",
+  slug: EMBEDDED_POST_SLUGS.missedCalls,
   category: "Economics",
   readMinutes: 5,
   cover: "econ",

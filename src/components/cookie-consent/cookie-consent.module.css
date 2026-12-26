@@ -240,16 +240,27 @@
     right: 10px;
     bottom: max(10px, env(safe-area-inset-bottom));
     width: auto;
-    padding: 18px 16px 14px;
-    border-radius: 22px;
-    font-size: 14px;
+    padding: 12px 14px 8px;
+    border-radius: 20px;
+    font-size: 13px;
+    line-height: 1.35;
   }
   .root .title {
-    font-size: 18px;
+    margin-bottom: 2px;
+    font-size: 15px;
+  }
+  .root .actions {
+    margin-top: 10px;
   }
   .root .button {
-    flex-basis: 100%;
+    flex: 1 1 0;
     min-height: 44px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .root .textButton {
+    margin-top: 2px;
+    font-size: 13px;
   }
 }
 

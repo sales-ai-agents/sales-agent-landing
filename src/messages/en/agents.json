@@ -78,10 +78,6 @@
       "paused": "Agent paused"
     },
     "createAgent": "Create agent",
-    "empty": {
-      "title": "No agents yet",
-      "description": "Create your first AI voice agent"
-    },
     "createCardDescription": "Choose a voice and a script, and your new agent will start calling",
     "filters": {
       "status": {
@@ -112,7 +108,7 @@
     "pendingHint": "Please wait, this will only take a few seconds",
     "phoneLabel": "Phone number for the test call",
     "submit": "Call me",
-    "started": "You'll get a call from +380 91 481 05 42 shortly. Please pick up."
+    "started": "You'll get a call shortly. Please pick up."
   },
   "notFound": {
     "title": "Agent not found",

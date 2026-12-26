@@ -2,6 +2,8 @@ export const SANTA_LINE_SLUG = "liniya-santa-klausa";
 
 export const SANTA_LINE_PUBLISHED_AT = "2026-12-20";
 
+export const SANTA_LINE_UPDATED_AT = "2026-12-26";
+
 export const SANTA_LINE_PHONE = "+380734990218";
 
 export const SANTA_LINE_LOCAL = "073 499 02 18";

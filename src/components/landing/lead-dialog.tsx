@@ -5,7 +5,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { useLandingCopy } from "@/components/landing/copy/provider";
 import { DialogShell } from "@/components/landing/dialog-shell";
 import type { FormDialogProps } from "@/components/landing/dialog-types";
-import { formatPhoneInput, extractSubscriberDigits } from "@/components/landing/phone";
+import { extractSubscriberDigits, formatPhoneInput } from "@/lib/ua-phone";
 import { PhoneInput } from "@/components/landing/phone-input";
 import { Arrow } from "@/components/landing/typography";
 import { buildLeadSchema } from "@/components/landing/schemas";

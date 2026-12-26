@@ -28,11 +28,7 @@ export const StepCallType = ({ form }: StepCallTypeProps) => {
   const t = useTranslations("agentForm");
   const tDirection = useTranslations("common.callDirection");
   const showApiError = useApiErrorToast();
-  const {
-    control,
-    watch,
-    formState: { errors },
-  } = form;
+  const { control, watch } = form;
 
   const [showAddContact, setShowAddContact] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -41,6 +37,7 @@ export const StepCallType = ({ form }: StepCallTypeProps) => {
   const tagOptions = (contactsData?.tags ?? []).map(({ tag }) => tag);
 
   const isOutbound = watch("callDirection") === "outbound";
+  const hasContacts = watch("contactIds").length > 0;
 
   const handleCreateContact = (data: ContactFormData, tags: string[]): void => {
     createContact.mutate(tags.length > 0 ? { ...data, tags } : data, {
@@ -126,8 +123,8 @@ export const StepCallType = ({ form }: StepCallTypeProps) => {
               <ContactPicker selectedIds={field.value} onChange={field.onChange} />
             )}
           />
-          {errors.contactIds && (
-            <p className="text-destructive text-sm">{errors.contactIds.message}</p>
+          {!hasContacts && (
+            <p className="text-muted-foreground text-sm">{t("steps.callType.contactsOptional")}</p>
           )}
         </div>
       )}

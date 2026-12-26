@@ -1,11 +1,8 @@
 import { z } from "zod";
 import type { ValidationCopy } from "@/components/landing/copy/client-types";
 import { formatMessage } from "@/lib/i18n/format";
-import {
-  FEEDBACK_MESSAGE_MAX_LENGTH,
-  LEAD_FIELD_MAX_LENGTH,
-  UA_SUBSCRIBER_DIGITS,
-} from "@/lib/schemas";
+import { FEEDBACK_MESSAGE_MAX_LENGTH, LEAD_FIELD_MAX_LENGTH } from "@/lib/schemas";
+import { UA_SUBSCRIBER_DIGITS } from "@/lib/ua-phone";
 
 const FEEDBACK_MESSAGE_MIN_LENGTH = 10;
 

@@ -2,6 +2,8 @@
   "sidebar": {
     "sectionsLabel": "Dashboard sections",
     "accountLabel": "Account",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "plan": {
       "caption": "Plan",
       "trialDaysLeft": "{count, plural, one {# day} other {# days}} free",

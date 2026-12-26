@@ -38,6 +38,7 @@ export const API_ENDPOINTS = {
   APP_VERIFICATION: `${API_BASE}/app/verification`,
   APP_VOICES: `${API_BASE}/app/voices`,
   APP_AGENT_TEMPLATES: `${API_BASE}/app/agent-templates`,
+  APP_AGENT_TEMPLATES_FROM_SITE: `${API_BASE}/app/agent-templates/from-site`,
   APP_NUMBERS: `${API_BASE}/app/numbers`,
   APP_NUMBERS_POOL: `${API_BASE}/app/numbers/pool`,
   APP_NUMBERS_CLAIM: `${API_BASE}/app/numbers/claim`,

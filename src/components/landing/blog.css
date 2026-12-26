@@ -253,6 +253,27 @@
   border-radius: clamp(24px, 3vw, 44px);
   aspect-ratio: 21/9;
 }
+.c4u .art-cover-art {
+  position: relative;
+}
+.c4u .art-cover-art .btn {
+  position: absolute;
+  right: clamp(14px, 2.4vw, 34px);
+  bottom: clamp(14px, 2.4vw, 34px);
+}
+.c4u .art-cover-art .btn svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 720px) {
+  .c4u .art-cover-art .btn {
+    top: 14px;
+    bottom: auto;
+    height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+}
 .c4u .art-layout {
   display: grid;
   grid-template-columns: minmax(0, 230px) minmax(0, 740px) minmax(0, 1fr);
@@ -443,6 +464,11 @@
   margin: 28px 0;
   font-size: 17px;
   line-height: 1.55;
+}
+.c4u .prose .note a {
+  color: var(--blue);
+  font-weight: 500;
+  text-underline-offset: 3px;
 }
 .c4u .prose .call-card {
   display: grid;

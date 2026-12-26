@@ -30,7 +30,7 @@ const POLICY_HREF = LEGAL_PAGES.cookiePolicy.href;
 const UK: CookieConsentCopy = {
   regionLabel: "Згода на cookie",
   title: "Cookie на сайті",
-  text: "Аналітичні та рекламні cookie показують нам, що працює на сайті, і допомагають показувати рекламу тим, кому вона корисна. Вмикаємо їх лише з вашої згоди, необхідні cookie працюють завжди.",
+  text: "Аналітичні й рекламні cookie вмикаємо лише з вашої згоди. Необхідні працюють завжди.",
   policyLabel: "Політика cookie",
   policyHref: legalPath("uk", POLICY_HREF),
   acceptAll: "Прийняти всі",
@@ -54,7 +54,7 @@ const UK: CookieConsentCopy = {
 const RU: CookieConsentCopy = {
   regionLabel: "Согласие на cookie",
   title: "Cookie на сайте",
-  text: "Аналитические и рекламные cookie показывают нам, что работает на сайте, и помогают показывать рекламу тем, кому она полезна. Включаем их только с вашего согласия, необходимые cookie работают всегда.",
+  text: "Аналитические и рекламные cookie включаем только с вашего согласия. Необходимые работают всегда.",
   policyLabel: "Политика cookie",
   policyHref: legalPath("ru", POLICY_HREF),
   acceptAll: "Принять все",
@@ -78,7 +78,7 @@ const RU: CookieConsentCopy = {
 const EN: CookieConsentCopy = {
   regionLabel: "Cookie consent",
   title: "Cookies on this site",
-  text: "Analytics and advertising cookies show us what works on the site and help us show ads to people who find them useful. We turn them on only with your consent; necessary cookies are always on.",
+  text: "We turn on analytics and advertising cookies only with your consent. Necessary cookies are always on.",
   policyLabel: "Cookie policy",
   policyHref: legalPath("en", POLICY_HREF),
   acceptAll: "Accept all",

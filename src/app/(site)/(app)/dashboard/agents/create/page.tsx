@@ -11,7 +11,6 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { PageHead } from "@/components/dashboard";
 import {
-  buildCreateAgentBaseSchema,
   buildCreateAgentSchema,
   type CreateAgentFormData,
   toAgentApiPayload,
@@ -22,6 +21,7 @@ import {
 import { useCreateAgent, useTestCall, useVoices, useNumbers } from "@dashboard/hooks";
 import { toApiCallFields } from "@/lib/call-config/schema";
 import { useApiErrorToast, useApiFormError } from "@/lib/hooks";
+import { useRequiredFieldsCheck, useTemplateDraft } from "../_lib/use-template-draft";
 import { StepIndicator } from "./_components/step-indicator";
 import { StepBasics } from "./_components/step-basics";
 import { StepCallType } from "./_components/step-call-type";
@@ -35,12 +35,12 @@ import {
   isStepValid,
   type WizardStep,
 } from "./_components/wizard";
-import { normalizeUaPhone } from "@/app/(site)/(app)/dashboard/agents/_components/connect-number/constants";
+import { normalizeUaPhone } from "@/lib/ua-phone";
 
 const DEFAULT_VALUES: CreateAgentFormData = {
   name: "",
   voice: "",
-  callDirection: "outbound",
+  callDirection: "inbound",
   contactIds: [],
   scheduleStart: DEFAULT_SCHEDULE_START,
   scheduleEnd: DEFAULT_SCHEDULE_END,
@@ -63,16 +63,13 @@ const CreateAgentPage = () => {
   const showApiError = useApiErrorToast();
 
   const schema = useMemo(() => buildCreateAgentSchema(tValidation), [tValidation]);
-  const stepSchemas = useMemo(
-    () => buildStepSchemas(buildCreateAgentBaseSchema(tValidation)),
-    [tValidation]
-  );
+  const stepSchemas = useMemo(() => buildStepSchemas(schema), [schema]);
 
   const { data: voices = [] } = useVoices();
   const { data: numbers = [] } = useNumbers();
 
-  const createAgent = useCreateAgent();
-  const testCall = useTestCall();
+  const createAgent = useCreateAgent("wizard");
+  const testCall = useTestCall("wizard");
 
   const [step, setStep] = useState(0);
 
@@ -82,11 +79,19 @@ const CreateAgentPage = () => {
     mode: "onChange",
   });
 
-  const { control, trigger, getValues } = form;
+  const { control, trigger, getValues, setValue, setError } = form;
   const applyFormError = useApiFormError(form.setError);
 
   const values = useWatch({ control });
   const callDirection = values.callDirection ?? DEFAULT_VALUES.callDirection;
+  const setInstructions = useCallback(
+    (instructions: string) =>
+      setValue("instructions", instructions, { shouldValidate: true, shouldDirty: true }),
+    [setValue]
+  );
+  const template = useTemplateDraft(values.instructions ?? "", setInstructions);
+  const { cleanText } = template;
+  const checkRequiredFields = useRequiredFieldsCheck(template.missing, setError);
 
   const steps = useMemo(() => getWizardSteps(callDirection), [callDirection]);
   const totalSteps = steps.length;
@@ -96,14 +101,15 @@ const CreateAgentPage = () => {
   const stepValid = isStepValid(stepSchemas, currentStepKey, values);
 
   const createAgentFromForm = useCallback(() => {
-    createAgent.mutate(toAgentApiPayload(getValues()), {
+    if (!checkRequiredFields()) return;
+    createAgent.mutate(toAgentApiPayload({ ...getValues(), instructions: cleanText }), {
       onSuccess: () => {
         toast.success(t("create.created"));
         router.push("/dashboard/agents");
       },
       onError: (error) => applyFormError(error, "agent"),
     });
-  }, [getValues, createAgent, applyFormError, router, t]);
+  }, [getValues, cleanText, checkRequiredFields, createAgent, applyFormError, router, t]);
 
   const handleSubmit = useCallback(
     async (event: React.FormEvent<HTMLFormElement>) => {
@@ -129,14 +135,14 @@ const CreateAgentPage = () => {
 
   const handleTestCall = useCallback(() => {
     const data = getValues();
-    if (!data.testPhone) return;
+    if (!data.testPhone || !checkRequiredFields()) return;
 
     testCall.mutate(
       {
         phone: normalizeUaPhone(data.testPhone),
         name: data.name,
         voice: data.voice,
-        instructions: data.instructions,
+        instructions: cleanText,
         ...(data.reportFields && { report_fields: data.reportFields }),
         ...(data.callType && { call_type: data.callType }),
         call_fields: toApiCallFields(data.callFields),
@@ -146,7 +152,7 @@ const CreateAgentPage = () => {
         onError: (error) => showApiError(error, "agent"),
       }
     );
-  }, [getValues, testCall, tAgents, showApiError]);
+  }, [getValues, cleanText, checkRequiredFields, testCall, tAgents, showApiError]);
 
   const renderStep = () => {
     switch (currentStepKey) {
@@ -162,6 +168,7 @@ const CreateAgentPage = () => {
         return (
           <StepInstructions
             form={form}
+            template={template}
             isTesting={testCall.isPending}
             onTestCall={handleTestCall}
           />

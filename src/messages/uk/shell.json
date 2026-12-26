@@ -2,6 +2,8 @@
   "sidebar": {
     "sectionsLabel": "Розділи кабінету",
     "accountLabel": "Акаунт",
+    "openMenu": "Відкрити меню",
+    "closeMenu": "Закрити меню",
     "plan": {
       "caption": "Тариф",
       "trialDaysLeft": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}} безкоштовно",

@@ -1,7 +1,9 @@
 "use client";
 
 import { useId } from "react";
+import { trackProps } from "@/components/landing/click-tracking";
 import { useLandingCopy } from "@/components/landing/copy/provider";
+import { BROWSER_CALL_HASH } from "@/components/landing/data";
 import { useFormDialog } from "@/components/landing/form-dialog-provider";
 import { cn } from "@/lib/utils";
 import { PhoneInput } from "@/components/landing/phone-input";
@@ -52,6 +54,13 @@ export function HeroCallCard() {
           </button>
         ) : null}
       </div>
+      <a
+        className="call-browser"
+        href={BROWSER_CALL_HASH}
+        {...trackProps("test_call_start_click", { location: "landing_hero_browser" })}
+      >
+        {card.browserCall}
+      </a>
       <div className="call-foot">
         <span className="call-foot-lead">
           <span className="avatars">

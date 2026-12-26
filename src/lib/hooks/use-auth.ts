@@ -4,6 +4,7 @@ import { apiPost, apiGet, apiPatch, apiDelete, ApiError } from "@/lib/api-client
 import { API_ENDPOINTS, apiUrl } from "@/lib/api-config";
 import { trackEvent } from "@/lib/analytics";
 import { setAuthToken, clearAuthToken } from "@/lib/auth-token";
+import { readSignupSource } from "@/lib/signup-source";
 import type {
   Account,
   AuthResponse,
@@ -60,7 +61,8 @@ export const useRegister = () => {
   const queryClient = useQueryClient();
 
   return useMutation<AuthResponse, ApiError, RegisterParams>({
-    mutationFn: (params) => apiPost<AuthResponse>(API_ENDPOINTS.AUTH_REGISTER, params),
+    mutationFn: (params) =>
+      apiPost<AuthResponse>(API_ENDPOINTS.AUTH_REGISTER, { ...params, ...readSignupSource() }),
     onSuccess: (data) => {
       if (data.token) setAuthToken(data.token);
       queryClient.setQueryData<Account>(AUTH_QUERY_KEY, data.account);
@@ -88,11 +90,12 @@ export const useSocialLogin = () => {
   const queryClient = useQueryClient();
 
   return useMutation<AuthResponse, ApiError, SocialLoginParams>({
-    mutationFn: (params) => apiPost<AuthResponse>(API_ENDPOINTS.AUTH_SOCIAL, params),
+    mutationFn: (params) =>
+      apiPost<AuthResponse>(API_ENDPOINTS.AUTH_SOCIAL, { ...params, ...readSignupSource() }),
     onSuccess: (data, params) => {
       if (data.token) setAuthToken(data.token);
       queryClient.setQueryData<Account>(AUTH_QUERY_KEY, data.account);
-      trackEvent("login", { method: params.provider });
+      trackEvent(data.created ? "sign_up" : "login", { method: params.provider });
     },
   });
 };
@@ -196,7 +199,8 @@ export const useEmailConfirm = () => {
 
   return useMutation<EmailConfirmResponse, ApiError, EmailConfirmParams>({
     mutationFn: (params) => apiPost<EmailConfirmResponse>(API_ENDPOINTS.AUTH_EMAIL_CONFIRM, params),
-    onSuccess: () => {
+    onSuccess: ({ verified }) => {
+      if (verified) trackEvent("email_confirmed", { method: "code" });
       queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
     },
   });

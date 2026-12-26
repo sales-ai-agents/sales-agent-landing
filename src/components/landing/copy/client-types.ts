@@ -33,6 +33,7 @@ export interface HeroCardCopy {
   readonly titleLead: string;
   readonly titleAccent: string;
   readonly submit: string;
+  readonly browserCall: string;
   readonly getEstimate: string;
   readonly avatars: readonly [string, string, string];
   readonly footLead: string;

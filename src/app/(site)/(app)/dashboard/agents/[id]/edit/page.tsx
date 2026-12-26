@@ -33,6 +33,7 @@ import {
 import { useAgent, useUpdateAgent, useDeleteAgent, useVoices, useNumbers } from "@dashboard/hooks";
 import { useApiErrorToast, useApiFormError } from "@/lib/hooks";
 import type { AgentDetail } from "@dashboard/types";
+import { useRequiredFieldsCheck, useTemplateDraft } from "../../_lib/use-template-draft";
 import AgentNotFound from "@/app/(site)/(app)/dashboard/agents/[id]/not-found";
 import { AgentHeader } from "./_components/agent-header";
 import { SectionBasics } from "./_components/section-basics";
@@ -87,12 +88,24 @@ const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
   });
   const applyFormError = useApiFormError(form.setError);
 
-  const isOutbound = useWatch({ control: form.control, name: "callDirection" }) === "outbound";
+  const { control, setValue, setError } = form;
+  const [callDirection, instructions] = useWatch({
+    control,
+    name: ["callDirection", "instructions"],
+  });
+  const isOutbound = callDirection === "outbound";
+  const setInstructions = useCallback(
+    (next: string) => setValue("instructions", next, { shouldValidate: true, shouldDirty: true }),
+    [setValue]
+  );
+  const template = useTemplateDraft(instructions, setInstructions);
+  const checkRequiredFields = useRequiredFieldsCheck(template.missing, setError);
 
   const handleSave = useCallback(
     (data: EditAgentFormData) => {
+      if (!checkRequiredFields()) return;
       updateAgent.mutate(
-        { id: agent.id, ...toAgentApiPayload(data) },
+        { id: agent.id, ...toAgentApiPayload({ ...data, instructions: template.cleanText }) },
         {
           onSuccess: () => {
             toast.success(tCommon("status.saved"));
@@ -102,7 +115,15 @@ const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
         }
       );
     },
-    [updateAgent, agent.id, applyFormError, router, tCommon]
+    [
+      updateAgent,
+      agent.id,
+      applyFormError,
+      router,
+      tCommon,
+      checkRequiredFields,
+      template.cleanText,
+    ]
   );
 
   const handleDelete = useCallback(() => {
@@ -136,7 +157,7 @@ const EditAgentForm = ({ agent }: { agent: AgentDetail }) => {
           <SectionCalls form={form} />
           {isOutbound && <SectionSchedule form={form} />}
           <SectionNumber form={form} numbers={numbers} />
-          <SectionInstructions form={form} />
+          <SectionInstructions form={form} template={template} />
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <Dialog>

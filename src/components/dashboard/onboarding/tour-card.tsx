@@ -13,6 +13,7 @@ interface TourCardProps extends ComponentProps<"div"> {
   stepIndex: number;
   total: number;
   nextRef: RefObject<HTMLButtonElement | null>;
+  onBack: () => void;
   onNext: () => void;
   onSkip: () => void;
 }
@@ -23,6 +24,7 @@ export const TourCard = ({
   stepIndex,
   total,
   nextRef,
+  onBack,
   onNext,
   onSkip,
   className,
@@ -82,8 +84,13 @@ export const TourCard = ({
             ))}
           </div>
         )}
-        <div className="mt-1 flex justify-end border-t pt-3">
-          <Button ref={nextRef} type="button" size="sm" onClick={onNext}>
+        <div className="mt-1 flex items-center gap-2 border-t pt-3">
+          {stepIndex > 0 && (
+            <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+              {tActions("back")}
+            </Button>
+          )}
+          <Button ref={nextRef} type="button" size="sm" className="ml-auto" onClick={onNext}>
             {isLast ? tActions("done") : tActions("next")}
           </Button>
         </div>

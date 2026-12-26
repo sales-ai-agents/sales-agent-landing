@@ -19,6 +19,7 @@ const blockToMarkdown = (block: PostBlock, locale: Locale): string => {
     case "lead":
     case "paragraph":
     case "note":
+    case "promo":
       return block.text;
     case "heading":
       return `### ${block.text}`;

@@ -7745,7 +7745,14 @@ export interface paths {
             };
         };
         put?: never;
-        /** Створити агента */
+        /**
+         * Створити агента
+         * @description Номер можна не передавати (`number_id: 0`). Якщо це перший агент акаунта,
+         *     він на вхідні (`call_direction: inbound`), а номер в акаунті один — ми
+         *     прив'яжемо його самі; на тріалі номер при цьому видається з пулу. Тож
+         *     після створення перечитай агента й `GET /app/numbers`, а не показуй
+         *     «номер не підключено» зі старих даних.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -8909,10 +8916,15 @@ export interface paths {
                                 agents?: number;
                                 /** @description скільки номерів включено; 0 = без обмеження */
                                 numbers?: number;
-                                /** @description з них від Calls4U (з пулу): Start 1, Pro/Pro+ 3. Понад це — $5/міс з балансу */
+                                /** @description з них від Calls4U (з пулу): Lite і Start 1, Pro/Pro+ 3. Понад це — $5/міс з балансу */
                                 pool_numbers?: number;
-                                /** @description До скількох доповнюється баланс при кожній оплаті періоду ($5 Start, $20 Pro). Не «додається»: лишилось $9 — докладаємо $11 до $20. Підпис на картці: «$20 балансу на дзвінки». */
+                                /** @description До скількох доповнюється баланс при кожній оплаті періоду ($5 Start, $20 Pro, 0 Lite — рядок про баланс не показуй). Не «додається»: лишилось $9 — докладаємо $11 до $20. Підпис на картці: «$20 балансу на дзвінки». */
                                 balance_usd?: number;
+                                /**
+                                 * @description хвилина понад тариф: Lite 0.15, решта 0.1
+                                 * @example 0.15
+                                 */
+                                minute_price_usd?: number;
                                 /** @description тариф включає чат-бота (Pro+) */
                                 chatbot?: boolean;
                                 /** @description Тариф видно, але купити ще не можна. Кнопку малювати «Незабаром»; checkout на нього відповість `plan_unavailable`. Зараз таких тарифів немає (Pro+ у продажу з 27.11.2026). */
@@ -9579,7 +9591,10 @@ export interface paths {
                             ok?: boolean;
                             /** @example 12.4 */
                             balance_usd?: number;
-                            /** @example 0.1 */
+                            /**
+                             * @description за тарифом акаунта: Lite 0.15, решта 0.1
+                             * @example 0.1
+                             */
                             minute_price_usd?: number;
                             /** @example 5 */
                             extra_number_price_usd?: number;
@@ -12489,6 +12504,8 @@ export interface components {
         };
         AuthSuccess: {
             ok?: boolean;
+            /** @description лише `/auth/social`: true — акаунт щойно створено (реєстрація), false — вхід */
+            created?: boolean;
             account?: components["schemas"]["Account"];
             /**
              * @description Є ЛИШЕ там, де кукі не спрацює: localhost, прев'ю-домен, запит

@@ -4,6 +4,7 @@ import { BlogFilter } from "@/components/blog/blog-filter";
 import { buildBlogIndexGraph } from "@/components/blog/structured-data";
 import { trackProps } from "@/components/landing/click-tracking";
 import { getLandingCopy } from "@/components/landing/copy";
+import { CALL_FORM_HASH } from "@/components/landing/data";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { Arrow, MetaRow } from "@/components/landing/typography";
@@ -92,7 +93,7 @@ async function BlogIndex({ locale }: { locale: Locale }) {
                 <p>{page.ctaText}</p>
                 <a
                   className="btn btn-white"
-                  href={`${homePath(locale)}#top`}
+                  href={`${homePath(locale)}${CALL_FORM_HASH}`}
                   {...trackProps("blog_cta_click", { location: "blog_index" })}
                 >
                   {page.ctaButton} <Arrow />

@@ -6,13 +6,16 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button, Input, Label } from "@/components/ui";
+import { AuthHeader, authLink } from "@/components/auth/auth-header";
 import { PasswordInput } from "@/components/auth/password-input";
-import { SocialLoginButtons } from "@/components/auth/social-login-buttons";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { buildSignInSchema, type SignInFormData } from "@/lib/schemas";
 import { useApiErrorToast, useLogin } from "@/lib/hooks";
+import { DASHBOARD_HOME_ROUTE } from "@/lib/routes";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -40,7 +43,7 @@ export default function SignInPage() {
     login.mutate(data, {
       onSuccess: () => {
         toast.success(t("shared.signInSuccess"));
-        router.replace("/dashboard");
+        router.replace(DASHBOARD_HOME_ROUTE);
       },
       onError: (error) => {
         showApiError(error, "auth");
@@ -49,19 +52,13 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="w-full max-w-md">
-      <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">{t("signIn.title")}</h2>
-        <p className="text-muted-foreground mt-2 text-lg">
-          {t.rich("shared.noAccount", {
-            link: (chunks) => (
-              <Link href="/sign-up" className="text-primary font-medium hover:underline">
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
-      </div>
+    <>
+      <AuthHeader
+        title={t("signIn.title")}
+        switchPrompt={t.rich("shared.noAccount", { link: authLink("/sign-up") })}
+      />
+
+      <SocialSignIn />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="flex flex-col gap-2">
@@ -69,8 +66,8 @@ export default function SignInPage() {
           <Input
             id="email"
             type="email"
-            placeholder="you@example.com"
-
+            autoComplete="email"
+            placeholder={t("shared.emailPlaceholder")}
             {...register("email")}
           />
           {errors.email && (
@@ -81,8 +78,21 @@ export default function SignInPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="password">{tCommon("fields.password")}</Label>
-          <PasswordInput id="password" placeholder="******************" {...register("password")} />
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="password">{tCommon("fields.password")}</Label>
+            <Link
+              href="/forgot-password"
+              className="text-primary text-sm font-medium hover:underline"
+            >
+              {t("signIn.forgotPassword")}
+            </Link>
+          </div>
+          <PasswordInput
+            id="password"
+            autoComplete="current-password"
+            placeholder="******************"
+            {...register("password")}
+          />
           {errors.password && (
             <p role="alert" className="text-destructive text-sm">
               {errors.password.message}
@@ -90,31 +100,11 @@ export default function SignInPage() {
           )}
         </div>
 
-        <div className="flex items-center justify-between">
-          <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-sm select-none">
-            <input
-              type="checkbox"
-              className="text-primary focus:ring-primary border-border h-4 w-4 rounded"
-              defaultChecked
-            />
-            <span>{t("signIn.rememberMe")}</span>
-          </label>
-          <Link
-            href="/forgot-password"
-            className="text-primary text-sm font-medium hover:underline"
-          >
-            {t("signIn.forgotPassword")}
-          </Link>
-        </div>
-
         <Button type="submit" className="w-full" size="lg" disabled={login.isPending}>
+          {login.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
           {login.isPending ? t("signIn.submitting") : t("signIn.submit")}
         </Button>
       </form>
-
-      <div className="mt-6">
-        <SocialLoginButtons />
-      </div>
-    </div>
+    </>
   );
 }

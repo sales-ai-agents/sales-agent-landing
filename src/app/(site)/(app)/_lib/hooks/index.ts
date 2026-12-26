@@ -1,5 +1,6 @@
 export {
   useAgents,
+  useHasAgents,
   useAgent,
   useCreateAgent,
   useToggleAgentStatus,
@@ -50,7 +51,7 @@ export type { NumbersAllowance, NumbersClaimMeta, OutboundCallerId } from "./use
 export { useStats } from "./use-stats";
 export { usePreviewContacts, useUploadContacts } from "./use-upload-contacts";
 export { useVoices } from "./use-voices";
-export { useAgentTemplates } from "./use-agent-templates";
+export { FILL_FROM_SITE_KEY, useAgentTemplates, useFillFromSite } from "./use-agent-templates";
 export {
   useChat,
   useCreateBusinessLink,

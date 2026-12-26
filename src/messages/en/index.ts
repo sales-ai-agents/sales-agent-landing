@@ -22,9 +22,11 @@ import numbers from "./numbers.json";
 import onboarding from "./onboarding.json";
 import overview from "./overview.json";
 import plans from "./plans.json";
+import quickStart from "./quick-start.json";
 import settings from "./settings.json";
 import shell from "./shell.json";
 import telegram from "./telegram.json";
+import templateFields from "./template-fields.json";
 import textAgents from "./text-agents.json";
 import validation from "./validation.json";
 
@@ -51,9 +53,11 @@ const messages = {
   onboarding,
   overview,
   plans,
+  quickStart,
   settings,
   shell,
   telegram,
+  templateFields,
   textAgents,
   validation,
 } satisfies Messages;

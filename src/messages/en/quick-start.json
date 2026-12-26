@@ -1,0 +1,45 @@
+{
+  "head": {
+    "word": "start",
+    "title": "Create your agent",
+    "description": "Enter your website address: we will take services, prices and hours from it. Then the agent will call you, so you can hear how it works."
+  },
+  "source": {
+    "title": "1. What will the agent do?",
+    "noSite": "No website, or only an Instagram page?",
+    "manual": "Fill it in myself",
+    "replaceDialog": {
+      "title": "Start from another template?",
+      "description": "The details from your website and the fields you filled in will be cleared.",
+      "confirm": "Start over"
+    }
+  },
+  "details": {
+    "title": "2. What the agent knows about your business",
+    "description": "Add what is missing. The agent will skip empty fields.",
+    "tooLong": "The instructions are too long: {length} characters out of {max}. Remove the lines you do not need."
+  },
+  "call": {
+    "title": "3. Hear your agent",
+    "voiceLabel": "Agent voice",
+    "phoneLabel": "Your phone number",
+    "phoneInvalid": "Enter the full number: 9 digits after +380.",
+    "submit": "Call me",
+    "submitAgain": "Call again",
+    "calling": "Calling...",
+    "hint": "The call arrives within 30 seconds and uses your minutes. For now we can only call +380 numbers.",
+    "confirmEmail": {
+      "text": "Confirm your email {email} so that the agent can call you. What you have entered will be kept.",
+      "action": "Confirm email"
+    },
+    "links": {
+      "confirmEmail": "Confirm email",
+      "choosePlan": "Choose a plan"
+    },
+    "saveHint": "You can change the agent at any time after saving.",
+    "save": "Save the agent",
+    "saving": "Saving...",
+    "saved": "The agent is saved"
+  },
+  "wizard": "Set up manually, step by step"
+}

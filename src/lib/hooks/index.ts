@@ -19,6 +19,7 @@ export {
 } from "./use-auth";
 
 export { useAccountTimeZone } from "./use-account-time-zone";
+export { useIsInAppBrowser } from "./use-in-app-browser";
 export { useApiErrorToast, useApiFormError } from "./use-api-error-toast";
 export { useErrorMessages } from "./use-error-messages";
 export type { ErrorMessages } from "./use-error-messages";

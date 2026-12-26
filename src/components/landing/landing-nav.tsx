@@ -6,7 +6,7 @@ import Image from "next/image";
 import { AnchorLink } from "@/components/landing/anchor-link";
 import { trackProps } from "@/components/landing/click-tracking";
 import { useLandingCopy } from "@/components/landing/copy/provider";
-import { NAV_ITEMS, resolveNavHref, SIGN_IN_URL } from "@/components/landing/data";
+import { CALL_FORM_HASH, NAV_ITEMS, resolveNavHref, SIGN_IN_URL } from "@/components/landing/data";
 import { LanguageSwitcher } from "@/components/landing/language-switcher";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +86,7 @@ export function LandingNav({ basePath = "" }: LandingNavProps) {
           </a>
           <AnchorLink
             className="btn btn-blue"
-            href={`${basePath}#top`}
+            href={`${basePath}${CALL_FORM_HASH}`}
             data-focus-phone=""
             {...trackProps("test_call_start_click", { location: "landing_nav" })}
           >

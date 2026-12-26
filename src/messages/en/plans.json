@@ -8,6 +8,7 @@
       "upTo": "Up to {count} AI agents"
     },
     "balanceRefill": "Balance topped up to {amount} with every payment",
+    "overage": "Then {price} per minute",
     "callLog": "Call log",
     "callResults": "View call results",
     "basicScript": "Basic script setup",

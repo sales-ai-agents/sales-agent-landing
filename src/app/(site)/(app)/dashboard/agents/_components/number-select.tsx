@@ -8,14 +8,21 @@ import type { AgentNumber } from "@dashboard/types";
 
 interface NumberSelectProps {
   id?: string;
+  isInbound?: boolean;
   value: number;
   numbers: AgentNumber[];
   onChange: (value: number) => void;
 }
 
-export const NumberSelect = ({ id, value, numbers, onChange }: NumberSelectProps) => {
+export const NumberSelect = ({
+  id,
+  isInbound = false,
+  value,
+  numbers,
+  onChange,
+}: NumberSelectProps) => {
   const t = useTranslations("agentForm.numberSelect");
-  const defaultNumberLabel = t("default");
+  const defaultNumberLabel = t(isInbound ? "notConnected" : "default");
 
   const renderLabel = (selected: string | null): string =>
     numbers.find((number) => String(number.id) === selected)?.phone ?? defaultNumberLabel;

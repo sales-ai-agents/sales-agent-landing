@@ -21,7 +21,7 @@ export const refundPolicyEn: LegalTranslation = {
         "Fees paid for a subscription are non-refundable, including where the paid period was only partially used, where the Service was not used during the paid period for reasons outside the Service Provider's control, or where the Client decides to stop using the Service early."
       ),
       paragraph(
-        "This policy exists because every new user receives a free 3-day trial period before purchasing a paid subscription, during which they can evaluate the Service before paying. By purchasing a paid subscription, the user confirms their informed decision to continue using the Service on a paid basis."
+        "This policy exists because every new user receives a free trial period of 14 (fourteen) days or 20 (twenty) minutes of calls, whichever comes first, before purchasing a paid subscription, during which they can evaluate the Service before paying. By purchasing a paid subscription, the user confirms their informed decision to continue using the Service on a paid basis."
       )
     ),
     section(

@@ -61,11 +61,7 @@ export const CLAUDE_PAGE_EN: ClaudePage = {
         },
         {
           type: "paragraph",
-          content: [
-            "You need a Calls4U account. Sign up at ",
-            SIGN_UP_LINK,
-            "; the trial is free.",
-          ],
+          content: ["You need a Calls4U account. Sign up at ", SIGN_UP_LINK, "."],
         },
       ],
     },

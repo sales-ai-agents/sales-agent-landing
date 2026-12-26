@@ -34,7 +34,8 @@
       "description": "Choose which calls the agent will handle.",
       "importContacts": "Import contacts",
       "addContact": "Add contact",
-      "contactAdded": "Contact added"
+      "contactAdded": "Contact added",
+      "contactsOptional": "You can add contacts later. Until then the agent will not call anyone."
     },
     "schedule": {
       "description": "Set when the agent calls and how many contacts it handles per day",
@@ -56,7 +57,7 @@
         "connect": "Connect a number"
       },
       "empty": "No suitable numbers yet. Connect one on the “Connect a number” tab.",
-      "requiredHint": "Choose at least one number to continue.",
+      "optionalHint": "You can connect a number later, in the agent settings.",
       "sip": {
         "title": "Connect your PBX (SIP)",
         "description": "Once connected, the agent will answer calls to your number",
@@ -125,7 +126,8 @@
   },
   "numberSelect": {
     "placeholder": "Choose a number",
-    "default": "Default number"
+    "default": "Default number",
+    "notConnected": "No number connected yet"
   },
   "timeField": {
     "hoursLabel": "{label}, hours",

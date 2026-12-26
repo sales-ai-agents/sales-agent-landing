@@ -1,7 +1,8 @@
 import type { BlogPost } from "@/content/blog/types";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 
 export const scenariosPost: BlogPost = {
-  slug: "scenarios",
+  slug: EMBEDDED_POST_SLUGS.scenarios,
   category: "Guides",
   readMinutes: 6,
   cover: "five",

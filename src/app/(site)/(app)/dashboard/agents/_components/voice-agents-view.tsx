@@ -1,28 +1,19 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
-import { Bot, Loader2, Plus, PhoneCall } from "lucide-react";
+import { Loader2, PhoneCall } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import Link from "next/link";
-
 import {
   Button,
-  buttonVariants,
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
 } from "@/components/ui";
-import {
-  FilterSelect,
-  PageEmpty,
-  PageError,
-  PageLoading,
-  type FilterOption,
-} from "@/components/dashboard";
+import { FilterSelect, PageError, PageLoading, type FilterOption } from "@/components/dashboard";
 import { useAgents, useToggleAgentStatus, useTestCall } from "@dashboard/hooks";
 import { useApiErrorToast } from "@/lib/hooks";
 import { LOCALE_META } from "@/lib/i18n/config";
@@ -33,7 +24,7 @@ import { CreateAgentCard } from "./create-agent-card";
 import { CampaignsSection } from "./campaigns/campaigns-section";
 import { StartCampaignDialog } from "./campaigns/start-campaign-dialog";
 import { PhoneField } from "./connect-number/phone-field";
-import { isValidUaPhone, normalizeUaPhone } from "./connect-number/constants";
+import { isValidUaPhone, normalizeUaPhone } from "@/lib/ua-phone";
 
 const SORT_BY_EFFICIENCY = 0;
 const SORT_BY_CALLS = 1;
@@ -79,7 +70,7 @@ export const VoiceAgentsView = () => {
   const { data: agents = [], isLoading, error, refetch } = useAgents({ stats: true, days });
 
   const toggleStatus = useToggleAgentStatus();
-  const testCall = useTestCall();
+  const testCall = useTestCall("agents_list");
 
   const [campaignAgent, setCampaignAgent] = useState<Agent | null>(null);
   const [testPhone, setTestPhone] = useState("");
@@ -161,26 +152,6 @@ export const VoiceAgentsView = () => {
     sort,
     LOCALE_META[locale].intl
   );
-
-  if (agents.length === 0) {
-    return (
-      <PageEmpty
-        icon={Bot}
-        title={t("voiceList.empty.title")}
-        description={<p>{t("voiceList.empty.description")}</p>}
-        action={
-          <Link
-            data-tour="createAgent"
-            className={buttonVariants()}
-            href="/dashboard/agents/create"
-          >
-            <Plus aria-hidden="true" />
-            {t("voiceList.createAgent")}
-          </Link>
-        }
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col gap-6">

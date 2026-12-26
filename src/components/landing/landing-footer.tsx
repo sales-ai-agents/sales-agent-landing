@@ -14,6 +14,7 @@ import {
   resolveNavHref,
 } from "@/components/landing/data";
 import { FormDialogTrigger } from "@/components/landing/form-dialog-trigger";
+import { LEGAL_PAGES } from "@/lib/constants";
 import type { Locale } from "@/lib/i18n/config";
 import { claudePath, legalPath } from "@/lib/i18n/paths";
 import { SITE_SOCIAL } from "@/lib/site";
@@ -91,6 +92,7 @@ export function LandingFooter({ locale, basePath = "" }: LandingFooterProps) {
             <a href={SITE_SOCIAL.instagram} target="_blank" rel="me noopener noreferrer">
               Instagram
             </a>
+            <a href={legalPath(locale, LEGAL_PAGES.contacts.href)}>{footer.contactsPage}</a>
             <FormDialogTrigger kind="lead" source="landing_footer" className="foot-link">
               {footer.leaveRequest}
             </FormDialogTrigger>

@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useApiErrorToast, useSocialLogin } from "@/lib/hooks";
-import { GITHUB_STATE_KEY } from "@/components/auth/social-login-buttons";
+import { GITHUB_STATE_KEY } from "@/components/auth/github-login-button";
+import { DASHBOARD_HOME_ROUTE } from "@/lib/routes";
 
 function GitHubCallbackContent() {
   const router = useRouter();
@@ -54,7 +55,7 @@ function GitHubCallbackContent() {
       {
         onSuccess: () => {
           toast.success(t("shared.signInSuccess"));
-          router.replace("/dashboard");
+          router.replace(DASHBOARD_HOME_ROUTE);
         },
         onError: (err) => {
           showApiError(err, "auth");

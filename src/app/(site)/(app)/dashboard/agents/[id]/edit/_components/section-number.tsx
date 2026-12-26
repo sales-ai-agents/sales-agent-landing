@@ -22,8 +22,11 @@ export const SectionNumber = ({ form, numbers }: SectionNumberProps) => {
   const {
     control,
     setValue,
+    watch,
     formState: { errors },
   } = form;
+
+  const callDirection = watch("callDirection");
 
   const handleConnected = (numberId: number): void => {
     setValue("numberId", numberId, { shouldValidate: true, shouldDirty: true });
@@ -51,6 +54,7 @@ export const SectionNumber = ({ form, numbers }: SectionNumberProps) => {
           render={({ field }) => (
             <NumberSelect
               id="connected-number"
+              isInbound={callDirection === "inbound"}
               value={field.value}
               numbers={numbers}
               onChange={field.onChange}

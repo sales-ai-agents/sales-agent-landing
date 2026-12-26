@@ -39,6 +39,7 @@ export const EN_FOOTER: FooterCopy = {
   navTitle: "Navigation",
   documentsTitle: "Documents",
   contactsTitle: "Contacts",
+  contactsPage: "All contacts",
   leaveRequest: "Leave a request",
   claudeLink: "Calls4U for Claude",
   rights: "All rights reserved.",
@@ -120,7 +121,7 @@ export const EN_FAQ: FaqCopy = {
     {
       question: "How much does it cost?",
       answer:
-        "You can start for free: Trial gives you 20 talk minutes with no card. Paid plans start at $29 per month. You pay only for the talk minutes you use, and all scenarios, CRM integrations and a test balance are already included in the plans.",
+        "Plans start at $5 per month and include talk minutes. If you need more, each extra minute costs $0.10 from your balance, or $0.15 on Lite. Scenarios and CRM integrations are included in the plans.",
     },
   ],
 };
@@ -170,6 +171,7 @@ export const EN_BLOG_PAGES: BlogPagesCopy = {
     sideCtaText: "One test call and you will hear how a conversation with your customers sounds.",
     ctaButton: "Start a test call",
     sideCtaButton: "Test call",
+    callButton: "Call",
     related: "Related reading",
     allArticles: "All articles →",
   },

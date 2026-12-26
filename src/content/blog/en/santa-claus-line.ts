@@ -7,6 +7,7 @@ import {
   SANTA_LINE_PHONE,
   SANTA_LINE_PUBLISHED_AT,
   SANTA_LINE_SLUG,
+  SANTA_LINE_UPDATED_AT,
 } from "@/content/blog/santa-line";
 import type { BlogPost } from "@/content/blog/types";
 
@@ -35,7 +36,7 @@ export const santaClausLinePost: BlogPost = {
     ...SANTA_LINE_KEYWORDS,
   ],
   publishedAt: SANTA_LINE_PUBLISHED_AT,
-  updatedAt: SANTA_LINE_PUBLISHED_AT,
+  updatedAt: SANTA_LINE_UPDATED_AT,
   blocks: [
     {
       type: "lead",
@@ -47,6 +48,11 @@ export const santaClausLinePost: BlogPost = {
       phone: SANTA_LINE_PHONE,
       display: SANTA_LINE_LOCAL,
       text: `Tap the number to call from your phone. Calling from outside Ukraine? Dial ${SANTA_LINE_INTERNATIONAL_NOWRAP}.`,
+    },
+    {
+      type: "promo",
+      text: "Santa is voiced by a Calls4U AI agent. The same kind of agent answers calls and books clients for salons, clinics and shops.",
+      linkLabel: "Hear it on your own phone",
     },
     { type: "heading", text: "How to call Santa Claus" },
     {
@@ -61,6 +67,10 @@ export const santaClausLinePost: BlogPost = {
         "Tell him your name so Santa knows who he is talking to.",
         "Say which gift you would like and ask Santa your questions.",
       ],
+    },
+    {
+      type: "note",
+      text: "A call lasts up to three minutes, and each phone number can call once a day. Decide in advance what matters most to tell Santa.",
     },
     { type: "heading", text: "What to tell Santa" },
     {
@@ -147,6 +157,10 @@ export const santaClausLinePost: BlogPost = {
           question: "When can I call Santa?",
           answer:
             "The line is open 24/7, so you can call whenever it suits you: in the morning, after school or in the evening before bed.",
+        },
+        {
+          question: "How long can we talk to Santa?",
+          answer: "Up to three minutes. Each phone number can call Santa once a day.",
         },
         {
           question: "Can I call Santa Claus from outside Ukraine?",

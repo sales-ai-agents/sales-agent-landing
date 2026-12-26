@@ -3,11 +3,10 @@
 import { Controller, type UseFormReturn } from "react-hook-form";
 import { useTranslations } from "next-intl";
 
-import { Input, Label, RadioGroup, RadioGroupItem } from "@/components/ui";
-import { cn } from "@/lib/utils";
+import { Input, Label } from "@/components/ui";
 import type { CreateAgentFormData } from "@/lib/schemas";
 import type { Voice } from "@dashboard/types";
-import { VoiceSampleButton } from "../../_components/voice-sample-button";
+import { VoicePicker } from "../../_components/voice-picker";
 
 interface StepBasicsProps {
   form: UseFormReturn<CreateAgentFormData>;
@@ -51,42 +50,12 @@ export const StepBasics = ({ form, voices }: StepBasicsProps) => {
           control={control}
           name="voice"
           render={({ field }) => (
-            <RadioGroup
-              aria-label={t("basics.chooseVoice")}
-              value={field.value || null}
-              onValueChange={(value) => field.onChange(value ?? "")}
-              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-            >
-              {voices.map((voice) => {
-                const isSelected = field.value === voice.key;
-
-                return (
-                  <Label
-                    key={voice.key}
-                    htmlFor={`voice-${voice.key}`}
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 transition-colors",
-                      isSelected
-                        ? "border-primary bg-primary/5"
-                        : "border-border hover:border-primary/50"
-                    )}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <RadioGroupItem
-                        id={`voice-${voice.key}`}
-                        value={voice.key}
-                        className="hidden"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{voice.name}</p>
-                        <p className="text-muted-foreground truncate text-xs">{voice.label}</p>
-                      </div>
-                    </div>
-                    <VoiceSampleButton voice={voice} />
-                  </Label>
-                );
-              })}
-            </RadioGroup>
+            <VoicePicker
+              label={t("basics.chooseVoice")}
+              voices={voices}
+              value={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
         {errors.voice && <p className="text-destructive text-sm">{errors.voice.message}</p>}

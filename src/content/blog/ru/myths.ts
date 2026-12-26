@@ -1,7 +1,8 @@
 import type { BlogPost } from "@/content/blog/types";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 
 export const mythsPost: BlogPost = {
-  slug: "myths",
+  slug: EMBEDDED_POST_SLUGS.myths,
   category: "Мифы",
   readMinutes: 5,
   cover: "myth",
@@ -10,7 +11,7 @@ export const mythsPost: BlogPost = {
   excerpt:
     "«Агент наговорит лишнего», «это сложно», «я ничего не контролирую» — проверяем каждый миф.",
   publishedAt: "2026-09-30",
-  updatedAt: "2026-09-30",
+  updatedAt: "2026-12-26",
   blocks: [
     {
       type: "lead",
@@ -34,7 +35,7 @@ export const mythsPost: BlogPost = {
     { type: "heading", text: "Миф 4. «Это дорого»" },
     {
       type: "paragraph",
-      text: "Тарифы начинаются от $29 в месяц, а платите вы только за использованные минуты разговоров. Сценарии, интеграции и тестовый баланс уже включены.",
+      text: "Тарифы начинаются от $5 в месяц, и минуты разговоров уже входят в цену тарифа. Сценарии и интеграции тоже включены.",
     },
     { type: "heading", text: "Миф 5. «Нельзя сначала проверить»" },
     {

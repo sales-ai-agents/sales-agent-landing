@@ -1,10 +1,11 @@
 import { EMBEDDED_POSTS } from "@/content/blog/embedded";
 import { fetchRemotePost, fetchRemoteSummaries } from "@/content/blog/remote/client";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 import type { BlogPost, BlogPostSummary } from "@/content/blog/types";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_META, type Locale } from "@/lib/i18n/config";
 import { CLAUDE_PAGE_SLUG } from "@/lib/i18n/paths";
 
-const EMBEDDED_SLUGS: readonly string[] = EMBEDDED_POSTS[DEFAULT_LOCALE].map((post) => post.slug);
+const EMBEDDED_SLUGS: readonly string[] = Object.values(EMBEDDED_POST_SLUGS);
 
 const RESERVED_SLUGS: ReadonlySet<string> = new Set([...EMBEDDED_SLUGS, CLAUDE_PAGE_SLUG]);
 

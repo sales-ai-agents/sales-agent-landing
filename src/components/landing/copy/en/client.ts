@@ -54,6 +54,7 @@ export const EN_CLIENT: ClientCopy = {
     titleLead: "Enter your number: the agent ",
     titleAccent: "will call in 20 seconds",
     submit: "Start a test call",
+    browserCall: "No Ukrainian number? Talk to the agent in your browser",
     getEstimate: "Get an estimate",
     avatars: ["O", "I", "S"],
     footLead: "Already tested by ",
@@ -84,7 +85,7 @@ export const EN_CLIENT: ClientCopy = {
       },
     ],
   },
-  testCallSuccess: "You'll receive a call from +380 91 481 05 42 shortly — please answer.",
+  testCallSuccess: "You'll receive a call from +380 73 390 04 13 shortly — please answer.",
   testCallInvalid: "Enter the 9 digits of your number after +380.",
   finalForm: {
     submit: "Start the call",

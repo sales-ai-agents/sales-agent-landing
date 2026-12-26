@@ -27,7 +27,7 @@ export const serviceTermsEn: LegalTranslation = {
         "To start using the Service, the user registers an account on the calls4u.ai website."
       ),
       paragraph(
-        "Every new user receives a free 3-day trial period from the moment of registration, during which the basic features of the Service are available."
+        "Every new user receives a free trial period of 14 (fourteen) days from the moment of registration or 20 (twenty) minutes of calls, whichever comes first, during which the basic features of the Service are available."
       ),
       paragraph(
         "To continue using the Service after the trial, the user purchases a paid subscription by choosing a plan and a billing period (monthly or annual). The subscription is set up and paid for online through the account."

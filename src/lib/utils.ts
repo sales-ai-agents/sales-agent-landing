@@ -12,17 +12,6 @@ export function formatDuration(sec: number | null): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function formatUaPhoneDigits(digits: string): string {
-  const cleaned = digits.replace(/\D/g, "").slice(0, 9);
-
-  if (cleaned.length <= 2) return cleaned;
-  if (cleaned.length <= 5) return `${cleaned.slice(0, 2)} ${cleaned.slice(2)}`;
-  if (cleaned.length <= 7)
-    return `${cleaned.slice(0, 2)} ${cleaned.slice(2, 5)} ${cleaned.slice(5)}`;
-
-  return `${cleaned.slice(0, 2)} ${cleaned.slice(2, 5)} ${cleaned.slice(5, 7)} ${cleaned.slice(7)}`;
-}
-
 export function formatUaPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   if (digits.length < 12) return phone;

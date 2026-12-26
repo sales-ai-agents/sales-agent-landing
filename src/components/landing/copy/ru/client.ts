@@ -53,6 +53,7 @@ export const RU_CLIENT: ClientCopy = {
     titleLead: "Введите номер — агент ",
     titleAccent: "позвонит за 20 секунд",
     submit: "Запустить тестовый звонок",
+    browserCall: "Без номера: поговорить с агентом в браузере",
     getEstimate: "Получить расчёт",
     avatars: ["Е", "И", "С"],
     footLead: "Уже протестировали ",
@@ -77,7 +78,7 @@ export const RU_CLIENT: ClientCopy = {
       { speaker: "agent", text: "Изменила адрес. Курьер будет в четверг с 10:00 до 14:00." },
     ],
   },
-  testCallSuccess: "Сейчас вам позвонит +380 91 481 05 42 — ответьте, пожалуйста.",
+  testCallSuccess: "Сейчас вам позвонит +380 73 390 04 13 — ответьте, пожалуйста.",
   testCallInvalid: "Введите 9 цифр номера после +380.",
   finalForm: {
     submit: "Запустить звонок",

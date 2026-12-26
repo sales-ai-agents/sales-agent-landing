@@ -148,17 +148,15 @@ export const EN_PRICING: PricingCopy = {
   lead: "Every plan includes ready-to-use talk minutes, AI agents and a call log. Start with a free test call.",
   plans: [
     {
-      id: "trial",
-      tagline: "Free trial",
-      name: "Trial",
-      price: "$0",
-      period: "/ no payment",
-      subtitle: "Connect an agent and try it on your own customers before you pay",
-      features: ["20 talk minutes", "1 AI agent", "Ready-made scenarios", "No time limit"],
-      ctaLabel: "Start the Trial",
-      ctaTone: "blue",
-      variant: "trial",
-      badge: "No card required",
+      id: "lite",
+      tagline: "To start small",
+      name: "Lite",
+      price: "$5",
+      period: "/ month",
+      subtitle: "For a few calls a week",
+      features: ["20 talk minutes", "1 AI agent", "1 phone number", "Then $0.15 per minute"],
+      ctaLabel: "Try it free",
+      ctaTone: "ghost",
     },
     {
       id: "start",
@@ -218,7 +216,7 @@ export const EN_PRICING: PricingCopy = {
       badge: "Best value",
     },
   ],
-  note: "You pay only for the minutes you use. Scenarios, CRM integrations and a test balance are already included.",
+  note: "Talk minutes are included in the plan price. If you need more, each extra minute costs $0.10 from your balance, or $0.15 on Lite. Scenarios and CRM integrations are included.",
 };
 
 export const EN_SECURITY: SecurityCopy = {

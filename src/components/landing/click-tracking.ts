@@ -5,6 +5,7 @@ export const TRACKED_EVENTS = [
   "pricing_plan_click",
   "test_call_start_click",
   "blog_cta_click",
+  "article_call_click",
   "contact_click",
 ] as const satisfies readonly AnalyticsEvent[];
 

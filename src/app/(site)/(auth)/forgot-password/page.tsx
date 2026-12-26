@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
 
   if (step === "reset") {
     return (
-      <div className="w-full max-w-md">
+      <div>
         <div className="mb-8">
           <h2 className="font-display text-2xl font-bold sm:text-3xl">
             {t("forgotPassword.reset.title")}
@@ -165,12 +165,12 @@ export default function ForgotPasswordPage() {
               onChange={setOtp}
               aria-label={t("shared.code.ariaLabel")}
             >
-              <InputOTPGroup className="gap-2">
+              <InputOTPGroup className="w-full gap-1.5 sm:gap-2">
                 {Array.from({ length: RESET_CODE_LENGTH }).map((_, i) => (
                   <InputOTPSlot
                     key={i}
                     index={i}
-                    className="h-12 w-12 rounded-xl border text-base"
+                    className="h-12 w-full max-w-12 min-w-0 rounded-xl border text-base"
                   />
                 ))}
               </InputOTPGroup>
@@ -181,6 +181,7 @@ export default function ForgotPasswordPage() {
             <Label htmlFor="password">{t("forgotPassword.reset.newPassword")}</Label>
             <PasswordInput
               id="password"
+              autoComplete="new-password"
               placeholder="******************"
               {...resetForm.register("password")}
             />
@@ -199,6 +200,7 @@ export default function ForgotPasswordPage() {
             <Label htmlFor="confirmPassword">{t("forgotPassword.reset.confirmPassword")}</Label>
             <PasswordInput
               id="confirmPassword"
+              autoComplete="new-password"
               placeholder="******************"
               {...resetForm.register("confirmPassword")}
             />
@@ -264,7 +266,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="w-full max-w-md">
+    <div>
       <div className="mb-8">
         <h2 className="font-display text-2xl font-bold sm:text-3xl">
           {t("forgotPassword.request.title")}

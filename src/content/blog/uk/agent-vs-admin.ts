@@ -1,7 +1,8 @@
 import type { BlogPost } from "@/content/blog/types";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 
 export const agentVsAdminPost: BlogPost = {
-  slug: "agent-vs-admin",
+  slug: EMBEDDED_POST_SLUGS.agentVsAdmin,
   category: "Порівняння",
   readMinutes: 6,
   cover: "vs",
@@ -9,7 +10,7 @@ export const agentVsAdminPost: BlogPost = {
   excerpt:
     "Де людина незамінна, а де агент працює швидше, точніше і без вихідних. І чому найкраща схема — разом.",
   publishedAt: "2026-09-16",
-  updatedAt: "2026-09-16",
+  updatedAt: "2026-12-26",
   blocks: [
     {
       type: "lead",
@@ -37,7 +38,7 @@ export const agentVsAdminPost: BlogPost = {
     { type: "heading", text: "Економіка" },
     {
       type: "paragraph",
-      text: "Адміністратор має робочий графік, вихідні й лікарняні. Агент працює 24/7 і оплачується за хвилини розмов — тарифи починаються від $29 на місяць. Але головна економія не в зарплаті, а в часі: агент звільняє до 70% часу менеджера, який раніше йшов на рутинні дзвінки.",
+      text: "Адміністратор має робочий графік, вихідні й лікарняні. Агент працює 24/7 і оплачується за хвилини розмов — тарифи починаються від $5 на місяць. Але головна економія не в зарплаті, а в часі: агент звільняє до 70% часу менеджера, який раніше йшов на рутинні дзвінки.",
     },
     { type: "quote", text: "Агент бере рутину. Людина — розмови, де потрібна людина." },
     { type: "heading", text: "Найкраща схема — разом" },

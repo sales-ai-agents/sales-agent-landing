@@ -1,5 +1,6 @@
 import { trackProps } from "@/components/landing/click-tracking";
 import { getLandingCopy } from "@/components/landing/copy";
+import { CALL_FORM_HASH } from "@/components/landing/data";
 import { Arrow } from "@/components/landing/typography";
 import type { Locale } from "@/lib/i18n/config";
 import { homePath } from "@/lib/i18n/paths";
@@ -19,7 +20,7 @@ export function ArticleBottomCta({ locale, slug }: ArticleCtaProps) {
       <p>{article.bottomCtaText}</p>
       <a
         className="btn btn-white"
-        href={`${homePath(locale)}#top`}
+        href={`${homePath(locale)}${CALL_FORM_HASH}`}
         {...trackProps("blog_cta_click", { location: "article_bottom", slug })}
       >
         {article.ctaButton} <Arrow />
@@ -38,7 +39,7 @@ export function ArticleSideCta({ locale, slug }: ArticleCtaProps) {
       <p>{article.sideCtaText}</p>
       <a
         className="btn btn-white"
-        href={`${homePath(locale)}#top`}
+        href={`${homePath(locale)}${CALL_FORM_HASH}`}
         {...trackProps("blog_cta_click", { location: "article_side", slug })}
       >
         {article.sideCtaButton} <Arrow />

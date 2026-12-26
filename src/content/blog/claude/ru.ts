@@ -63,11 +63,7 @@ export const CLAUDE_PAGE_RU: ClaudePage = {
         },
         {
           type: "paragraph",
-          content: [
-            "Нужен аккаунт Calls4U: зарегистрироваться можно на ",
-            SIGN_UP_LINK,
-            ", пробный период бесплатный.",
-          ],
+          content: ["Нужен аккаунт Calls4U: зарегистрироваться можно на ", SIGN_UP_LINK, "."],
         },
       ],
     },

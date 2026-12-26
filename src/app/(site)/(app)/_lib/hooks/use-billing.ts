@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryKey, UseQueryResult } from "@tanstack/react-query";
 
+import { trackEvent } from "@/lib/analytics";
 import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/api-client";
 import { API_ENDPOINTS, apiUrl } from "@/lib/api-config";
 import { resolvePaymentOutcome } from "@dashboard/payment-status";
@@ -63,7 +64,8 @@ export const useCheckout = () => {
   const queryClient = useQueryClient();
   return useMutation<CheckoutResponse, Error, CheckoutRequest>({
     mutationFn: (params) => apiPost<CheckoutResponse>(API_ENDPOINTS.APP_BILLING_CHECKOUT, params),
-    onSuccess: () => {
+    onSuccess: ({ plan, period, amount_uah: value }) => {
+      trackEvent("begin_checkout", { plan, period, value, currency: "UAH" });
       queryClient.invalidateQueries({ queryKey: ["billing", "history"] });
     },
   });

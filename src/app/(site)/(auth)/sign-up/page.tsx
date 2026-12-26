@@ -1,35 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 
 import { Button, Checkbox, Input, Label } from "@/components/ui";
+import { AuthHeader, authLink } from "@/components/auth/auth-header";
+import { LEGAL_LINK_TAGS } from "@/components/auth/legal-links";
 import { PasswordHints } from "@/components/auth/password-hints";
 import { PasswordInput } from "@/components/auth/password-input";
-import { SocialLoginButtons } from "@/components/auth/social-login-buttons";
+import { SocialSignIn } from "@/components/auth/social-sign-in";
 import { buildSignUpSchema, type SignUpFormData } from "@/lib/schemas";
-import { LEGAL_PAGES } from "@/lib/constants";
-import { legalPath } from "@/lib/i18n/paths";
 import { useApiErrorToast, useEmailCode, useRegister } from "@/lib/hooks";
-
-interface LegalLinkProps {
-  href: string;
-  children: ReactNode;
-}
-
-const LegalLink = ({ href, children }: LegalLinkProps) => {
-  const locale = useLocale();
-  return (
-    <Link href={legalPath(locale, href)} className="text-primary hover:underline">
-      {children}
-    </Link>
-  );
-};
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rules";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -54,12 +40,12 @@ export default function SignUpPage() {
       name: "",
       email: "",
       password: "",
-      termsAccepted: false,
       marketingConsent: false,
     },
   });
 
   const passwordValue = watch("password", "");
+  const isSubmitting = registerMutation.isPending || emailCode.isPending;
 
   const onSubmit = (data: SignUpFormData): void => {
     registerMutation.mutate(
@@ -84,25 +70,20 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="w-full max-w-md">
-      <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold sm:text-3xl">{t("signUp.title")}</h2>
-        <p className="text-muted-foreground mt-2 text-lg">
-          {t.rich("signUp.haveAccount", {
-            link: (chunks) => (
-              <Link href="/sign-in" className="text-primary font-medium hover:underline">
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
-      </div>
+    <>
+      <AuthHeader
+        title={t("signUp.title")}
+        switchPrompt={t.rich("signUp.haveAccount", { link: authLink("/sign-in") })}
+      />
+
+      <SocialSignIn consent={t.rich("signUp.consent", LEGAL_LINK_TAGS)} />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="flex flex-col gap-2">
           <Label htmlFor="name">{t("signUp.nameLabel")}</Label>
           <Input
             id="name"
+            autoComplete="name"
             placeholder={t("signUp.namePlaceholder")}
 
             {...register("name")}
@@ -119,6 +100,7 @@ export default function SignUpPage() {
           <Input
             id="email"
             type="email"
+            autoComplete="email"
             placeholder={t("shared.emailPlaceholder")}
 
             {...register("email")}
@@ -132,7 +114,12 @@ export default function SignUpPage() {
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">{tCommon("fields.password")}</Label>
-          <PasswordInput id="password" placeholder="******************" {...register("password")} />
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            placeholder={t("signUp.passwordPlaceholder", { min: PASSWORD_MIN_LENGTH })}
+            {...register("password")}
+          />
           {errors.password && (
             <p role="alert" className="text-destructive text-sm">
               {errors.password.message}
@@ -140,89 +127,32 @@ export default function SignUpPage() {
           )}
         </div>
 
-        <PasswordHints value={passwordValue} />
+        {passwordValue && <PasswordHints value={passwordValue} />}
 
-        <div className="space-y-3">
-          <div className="flex flex-col gap-1.5">
-            <Label
-              htmlFor="terms-accepted"
-              className="group/field-label text-muted-foreground flex items-start gap-3 text-xs leading-relaxed font-normal"
-            >
-              <Controller
-                control={control}
-                name="termsAccepted"
-                render={({ field }) => (
-                  <Checkbox
-                    id="terms-accepted"
-                    className="mt-0.5"
-                    checked={field.value}
-                    onCheckedChange={(checked) => field.onChange(checked)}
-                    aria-invalid={errors.termsAccepted ? true : undefined}
-                  />
-                )}
-              />
-              <span>
-                {t.rich("signUp.termsConsent", {
-                  offer: (chunks) => <LegalLink href={LEGAL_PAGES.offer.href}>{chunks}</LegalLink>,
-                  serviceTerms: (chunks) => (
-                    <LegalLink href={LEGAL_PAGES.serviceTerms.href}>{chunks}</LegalLink>
-                  ),
-                  privacyPolicy: (chunks) => (
-                    <LegalLink href={LEGAL_PAGES.privacyPolicy.href}>{chunks}</LegalLink>
-                  ),
-                  cookiePolicy: (chunks) => (
-                    <LegalLink href={LEGAL_PAGES.cookiePolicy.href}>{chunks}</LegalLink>
-                  ),
-                })}
-              </span>
-            </Label>
-            {errors.termsAccepted && (
-              <p role="alert" className="text-destructive text-sm">
-                {errors.termsAccepted.message}
-              </p>
-            )}
-          </div>
-
-          <Label
-            htmlFor="marketing-consent"
-            className="group/field-label text-muted-foreground flex items-start gap-3 text-xs leading-relaxed font-normal"
-          >
-            <Controller
-              control={control}
-              name="marketingConsent"
-              render={({ field }) => (
-                <Checkbox
-                  id="marketing-consent"
-                  className="mt-0.5"
-                  checked={field.value}
-                  onCheckedChange={(checked) => field.onChange(checked)}
-                />
-              )}
-            />
-            <span>{t("signUp.marketingConsent")}</span>
-          </Label>
-        </div>
-
-        <Button
-          type="submit"
-          className="w-full"
-          size="lg"
-          disabled={registerMutation.isPending || emailCode.isPending}
+        <Label
+          htmlFor="marketing-consent"
+          className="text-muted-foreground flex items-start gap-3 text-xs leading-relaxed font-normal"
         >
-          {registerMutation.isPending || emailCode.isPending ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              {t("signUp.submitting")}
-            </>
-          ) : (
-            t("signUp.submit")
-          )}
+          <Controller
+            control={control}
+            name="marketingConsent"
+            render={({ field }) => (
+              <Checkbox
+                id="marketing-consent"
+                className="mt-0.5"
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked)}
+              />
+            )}
+          />
+          <span>{t("signUp.marketingConsent")}</span>
+        </Label>
+
+        <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {isSubmitting ? t("signUp.submitting") : t("signUp.submit")}
         </Button>
       </form>
-
-      <div className="mt-6">
-        <SocialLoginButtons />
-      </div>
-    </div>
+    </>
   );
 }

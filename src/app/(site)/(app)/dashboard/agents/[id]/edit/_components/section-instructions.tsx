@@ -5,14 +5,16 @@ import { useTranslations } from "next-intl";
 
 import type { EditAgentFormData } from "@/lib/schemas";
 import { InstructionFields } from "../../../_components/instruction-fields";
+import type { TemplateDraftControl } from "../../../_lib/use-template-draft";
 import { CallConfigSection } from "../../../_components/call-config/call-config-section";
 import { useCallConfigForm } from "../../../_components/call-config/use-call-config-form";
 
 interface SectionInstructionsProps {
   form: UseFormReturn<EditAgentFormData>;
+  template: TemplateDraftControl;
 }
 
-export const SectionInstructions = ({ form }: SectionInstructionsProps) => {
+export const SectionInstructions = ({ form, template }: SectionInstructionsProps) => {
   const t = useTranslations("agentForm.edit.sections.instructions");
   const {
     setValue,
@@ -20,7 +22,6 @@ export const SectionInstructions = ({ form }: SectionInstructionsProps) => {
     formState: { errors },
   } = form;
 
-  const instructions = watch("instructions");
   const reportFields = watch("reportFields");
   const callConfig = useCallConfigForm(form);
 
@@ -28,13 +29,12 @@ export const SectionInstructions = ({ form }: SectionInstructionsProps) => {
     <section className="space-y-4">
       <h2 className="text-lg font-medium">{t("title")}</h2>
       <InstructionFields
-        showTemplates={false}
-        values={{ instructions, reportFields }}
+        template={template}
+        reportFields={reportFields}
         instructionsError={errors.instructions?.message}
-        onChange={(next) => {
-          setValue("instructions", next.instructions, { shouldValidate: true, shouldDirty: true });
-          setValue("reportFields", next.reportFields, { shouldValidate: true, shouldDirty: true });
-        }}
+        onReportFieldsChange={(next) =>
+          setValue("reportFields", next, { shouldValidate: true, shouldDirty: true })
+        }
       />
       <CallConfigSection {...callConfig} />
     </section>

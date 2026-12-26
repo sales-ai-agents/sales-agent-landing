@@ -6,6 +6,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { Providers } from "@/app/providers";
 import { Toaster } from "@/components/ui";
 import { GoogleAnalytics } from "@/app/google-analytics";
+import { SignupSourceTracker } from "@/components/signup-source-tracker";
 import { pickMessages } from "@/lib/i18n/pick-messages";
 import { buildOgImage, NOINDEX_ROBOTS } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -65,6 +66,7 @@ export default async function RootLayout({
     >
       <body suppressHydrationWarning>
         <GoogleAnalytics locale={locale} />
+        <SignupSourceTracker />
         <NextIntlClientProvider messages={pickMessages(messages, SITE_NAMESPACES)}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

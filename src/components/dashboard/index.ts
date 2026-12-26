@@ -3,6 +3,7 @@ export { AudioPlayer } from "./audio-player";
 export { CallsChart, CHART_SERIES } from "./calls-chart";
 export type { ChartSeries, ChartSeriesVisibility } from "./calls-chart";
 export { ChangePlanDialog } from "./change-plan-dialog";
+export { ConfirmEmailButton } from "./confirm-email-button";
 export { DashboardHeader } from "./header";
 export { ExportContactsDialog } from "./export-contacts-dialog";
 export { ImportContactsDialog } from "./import-contacts-dialog";

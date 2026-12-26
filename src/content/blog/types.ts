@@ -41,6 +41,13 @@ export interface CallBlock {
   readonly text: string;
 }
 
+/** A short bridge from a non-business article to the product, with a link to the test call form. */
+export interface PromoBlock {
+  readonly type: "promo";
+  readonly text: string;
+  readonly linkLabel: string;
+}
+
 export type PostBlock =
   | { readonly type: "lead"; readonly text: string }
   | { readonly type: "heading"; readonly text: string }
@@ -55,6 +62,7 @@ export type PostBlock =
       readonly speakers?: DialogSpeakers;
     }
   | CallBlock
+  | PromoBlock
   | { readonly type: "faq"; readonly items: readonly FaqEntry[] };
 
 export interface BlogPostSummary {

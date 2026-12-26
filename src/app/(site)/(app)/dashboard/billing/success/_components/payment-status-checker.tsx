@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { Button, Card, CardContent } from "@/components/ui";
+import { trackEvent } from "@/lib/analytics";
 import { ApiError } from "@/lib/api-client";
 import { useFormatters, useMe } from "@/lib/hooks";
 import { usePaymentStatus } from "@dashboard/hooks";
@@ -30,6 +31,26 @@ interface PaymentStatusCheckerProps {
 
 const BILLING_ROUTE = "/dashboard/billing";
 const SIGN_IN_ROUTE = "/sign-in";
+const TRACKED_PURCHASES_KEY = "c4u_tracked_purchases";
+const TRACKED_PURCHASES_LIMIT = 20;
+
+const readTrackedPurchases = (): string[] => {
+  const stored: unknown = JSON.parse(window.localStorage.getItem(TRACKED_PURCHASES_KEY) ?? "[]");
+  return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string") : [];
+};
+
+/** The success page can be reopened, but `purchase` must be sent once per invoice. */
+const claimPurchaseEvent = (invoiceId: string): boolean => {
+  try {
+    const tracked = readTrackedPurchases();
+    if (tracked.includes(invoiceId)) return false;
+    const next = [...tracked, invoiceId].slice(-TRACKED_PURCHASES_LIMIT);
+    window.localStorage.setItem(TRACKED_PURCHASES_KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return true;
+  }
+};
 
 const StatusLayout = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-[60vh] items-center justify-center">
@@ -81,6 +102,19 @@ const PaymentStatusChecker = ({
       onTerminalStatus?.();
     }
   }, [isAccountMismatch, isNotFound, isTerminal, onTerminalStatus, router]);
+
+  const paidPlan = outcome === "paid" ? data?.plan : undefined;
+  const paidAmount = data?.amount_uah ?? 0;
+
+  useEffect(() => {
+    if (!paidPlan || !claimPurchaseEvent(invoiceId)) return;
+    trackEvent("purchase", {
+      transaction_id: invoiceId,
+      plan: paidPlan,
+      value: paidAmount,
+      currency: "UAH",
+    });
+  }, [paidPlan, paidAmount, invoiceId]);
 
   if (isAccountLoading) return <ConfirmingState />;
   if (isAccountMismatch) return <AccountMismatchState />;

@@ -4771,6 +4771,12 @@ paths:
     post:
       tags: [agents]
       summary: Створити агента
+      description: |
+        Номер можна не передавати (`number_id: 0`). Якщо це перший агент акаунта,
+        він на вхідні (`call_direction: inbound`), а номер в акаунті один — ми
+        прив'яжемо його самі; на тріалі номер при цьому видається з пулу. Тож
+        після створення перечитай агента й `GET /app/numbers`, а не показуй
+        «номер не підключено» зі старих даних.
       requestBody:
         required: true
         content:
@@ -5683,15 +5689,21 @@ paths:
                         pool_numbers:
                           {
                             type: integer,
-                            description: "з них від Calls4U (з пулу): Start 1, Pro/Pro+ 3. Понад це — $5/міс з балансу",
+                            description: "з них від Calls4U (з пулу): Lite і Start 1, Pro/Pro+ 3. Понад це — $5/міс з балансу",
                           }
                         balance_usd:
                           type: number
                           description: >
                             До скількох доповнюється баланс при кожній оплаті
-                            періоду ($5 Start, $20 Pro). Не «додається»: лишилось
+                            періоду ($5 Start, $20 Pro, 0 Lite — рядок про баланс не показуй). Не «додається»: лишилось
                             $9 — докладаємо $11 до $20. Підпис на картці: «$20
                             балансу на дзвінки».
+                        minute_price_usd:
+                          {
+                            type: number,
+                            examples: [0.15],
+                            description: "хвилина понад тариф: Lite 0.15, решта 0.1",
+                          }
                         chatbot: { type: boolean, description: "тариф включає чат-бота (Pro+)" }
                         coming_soon:
                           type: boolean
@@ -6156,7 +6168,12 @@ paths:
                 properties:
                   ok: { type: boolean }
                   balance_usd: { type: number, examples: [12.4] }
-                  minute_price_usd: { type: number, examples: [0.1] }
+                  minute_price_usd:
+                    {
+                      type: number,
+                      examples: [0.1],
+                      description: "за тарифом акаунта: Lite 0.15, решта 0.1",
+                    }
                   extra_number_price_usd: { type: number, examples: [5] }
                   plan_balance_usd:
                     { type: number, description: "до скількох доповнює тариф; 0 — тріал" }
@@ -8243,6 +8260,9 @@ components:
       type: object
       properties:
         ok: { type: boolean }
+        created:
+          type: boolean
+          description: "лише `/auth/social`: true — акаунт щойно створено (реєстрація), false — вхід"
         account: { $ref: "#/components/schemas/Account" }
         token:
           type: string

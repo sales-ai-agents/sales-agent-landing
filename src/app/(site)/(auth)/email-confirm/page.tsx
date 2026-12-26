@@ -10,6 +10,7 @@ import { Loader2, Mail } from "lucide-react";
 import { Button, InputOTP, InputOTPGroup, InputOTPSlot, Label } from "@/components/ui";
 import { useApiErrorToast, useEmailCode, useEmailConfirm, useMe } from "@/lib/hooks";
 import { ApiError } from "@/lib/api-client";
+import { DASHBOARD_HOME_ROUTE } from "@/lib/routes";
 
 const RESEND_COOLDOWN_SEC = 60;
 
@@ -71,7 +72,7 @@ export default function EmailConfirmPage() {
       onSuccess: (response) => {
         if (response.already_verified) {
           toast.success(t("emailConfirm.alreadyVerified"));
-          router.replace("/dashboard");
+          router.replace(DASHBOARD_HOME_ROUTE);
         } else {
           setCode("");
           toast.success(t("shared.newCodeSent"));
@@ -85,7 +86,7 @@ export default function EmailConfirmPage() {
   };
 
   return (
-    <div className="w-full max-w-md">
+    <div>
       <div className="mb-8">
         <h2 className="font-display text-2xl font-bold sm:text-3xl">{t("emailConfirm.title")}</h2>
         <p className="text-muted-foreground mt-2 text-base">{t("emailConfirm.description")}</p>
@@ -115,9 +116,13 @@ export default function EmailConfirmPage() {
             disabled={emailConfirm.isPending}
             aria-label={t("shared.code.ariaLabel")}
           >
-            <InputOTPGroup className="gap-2">
+            <InputOTPGroup className="w-full gap-1.5 sm:gap-2">
               {Array.from({ length: 6 }).map((_, i) => (
-                <InputOTPSlot key={i} index={i} className="h-12 w-12 rounded-xl border text-base" />
+                <InputOTPSlot
+                  key={i}
+                  index={i}
+                  className="h-12 w-full max-w-12 min-w-0 rounded-xl border text-base"
+                />
               ))}
             </InputOTPGroup>
           </InputOTP>
@@ -152,7 +157,7 @@ export default function EmailConfirmPage() {
       </div>
 
       <Link
-        href="/dashboard"
+        href={DASHBOARD_HOME_ROUTE}
         className="text-primary mt-8 block text-sm font-medium hover:underline"
       >
         {t("emailConfirm.backToDashboard")}

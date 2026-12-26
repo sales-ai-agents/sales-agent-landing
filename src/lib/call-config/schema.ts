@@ -5,6 +5,9 @@ import type { Translator } from "@/lib/i18n/types";
 export const CALL_TYPE_IDS = ["booking", "support", "sales"] as const;
 export type CallTypeId = (typeof CALL_TYPE_IDS)[number];
 
+export const toCallTypeId = (id: string): CallTypeId | null =>
+  CALL_TYPE_IDS.find((callType) => callType === id) ?? null;
+
 export const CALL_FIELD_TYPES = ["text", "longText", "phone", "dateTime"] as const;
 export type CallFieldType = (typeof CALL_FIELD_TYPES)[number];
 

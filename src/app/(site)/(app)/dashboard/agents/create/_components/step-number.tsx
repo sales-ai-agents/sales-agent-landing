@@ -34,8 +34,6 @@ export const StepNumber = ({ form, numbers }: StepNumberProps) => {
     [numbers, callDirection]
   );
 
-  const showRequiredHint = availableNumbers.length > 0 && !selectedNumberId;
-
   const handleConnected = (numberId: number): void => {
     form.setValue("numberId", numberId, { shouldValidate: true, shouldDirty: true });
   };
@@ -79,15 +77,13 @@ export const StepNumber = ({ form, numbers }: StepNumberProps) => {
               )}
             />
           )}
-          {showRequiredHint && (
-            <p className="text-muted-foreground mt-3 text-sm">{t("requiredHint")}</p>
-          )}
         </TabsContent>
 
         <TabsContent value="connect" className="mt-4">
           <StepNumberConnect onConnected={handleConnected} />
         </TabsContent>
       </Tabs>
+      {!selectedNumberId && <p className="text-muted-foreground text-sm">{t("optionalHint")}</p>}
     </div>
   );
 };

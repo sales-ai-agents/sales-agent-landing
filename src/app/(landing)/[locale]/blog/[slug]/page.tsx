@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArticleBody, getHeadings } from "@/components/blog/article-body";
+import { ArticleCover } from "@/components/blog/article-cover";
 import { ArticleBottomCta, ArticleSideCta } from "@/components/blog/article-cta";
 import { ArticleToc } from "@/components/blog/article-toc";
 import { CopyLinkButton } from "@/components/blog/copy-link-button";
@@ -12,7 +13,6 @@ import { FinalCtaSection } from "@/components/landing/final-cta-section";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { PostCard } from "@/components/landing/post-card";
-import { PostCoverArt } from "@/components/landing/post-cover";
 import { MetaRow, NoWrapAiTerms } from "@/components/landing/typography";
 import { JsonLd } from "@/components/landing/json-ld";
 import {
@@ -23,7 +23,7 @@ import {
   getPosts,
   getRelatedPosts,
 } from "@/content/blog/posts";
-import { isLocale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { formatMessage } from "@/lib/i18n/format";
 import { blogPath, homePath, languageAlternates, postPath, postUrl } from "@/lib/i18n/paths";
 import {
@@ -91,7 +91,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const post = await getPostBySlug(locale, slug);
-  if (!post) notFound();
+  if (!post) {
+    const hasOriginal = locale !== DEFAULT_LOCALE && (await getPostBySlug(DEFAULT_LOCALE, slug));
+    if (hasOriginal) redirect(postPath(DEFAULT_LOCALE, slug));
+    notFound();
+  }
 
   const relatedPosts = getRelatedPosts(await getPosts(locale), post, RELATED_POSTS_COUNT);
   const copy = getLandingCopy(locale);
@@ -124,14 +128,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
         </header>
 
-        <div className="wrap art-cover">
-          <PostCoverArt cover={post.cover} copy={copy.client.blog.covers} />
-        </div>
+        <ArticleCover post={post} copy={copy.client.blog.covers} callLabel={article.callButton} />
 
         <div className="wrap art-layout">
           <ArticleToc items={getHeadings(post.blocks)} />
           <article className="prose" data-article-body="">
-            <ArticleBody blocks={post.blocks} speakers={copy.client.speakers} />
+            <ArticleBody blocks={post.blocks} speakers={copy.client.speakers} locale={locale} />
             <ArticleBottomCta locale={locale} slug={slug} />
           </article>
           <aside className="art-side">

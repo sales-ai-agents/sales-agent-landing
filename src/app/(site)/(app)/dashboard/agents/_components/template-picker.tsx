@@ -23,6 +23,7 @@ interface TemplatePickerProps<TTemplate extends TemplateOption> {
   selectedId: string | null;
   onSelect: (template: TTemplate) => void;
   getIcon?: (template: TTemplate) => LucideIcon;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ export const TemplatePicker = <TTemplate extends TemplateOption>({
   selectedId,
   onSelect,
   getIcon,
+  disabled = false,
   className,
 }: TemplatePickerProps<TTemplate>) => {
   const t = useTranslations("agents.templatePicker");
@@ -49,17 +51,20 @@ export const TemplatePicker = <TTemplate extends TemplateOption>({
             key={template.id}
             type="button"
             aria-pressed={isSelected}
+            disabled={disabled}
             onClick={() => onSelect(template)}
             className={cn(
-              "flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-4 text-left transition-colors",
+              "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:flex-col sm:items-start sm:gap-2 sm:p-4",
               isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"
             )}
           >
-            <span className="bg-primary/10 flex h-9 w-9 items-center justify-center rounded-lg">
+            <span className="bg-primary/10 flex size-9 shrink-0 items-center justify-center rounded-lg">
               <Icon className="text-primary h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-sm font-semibold">{template.title}</span>
-            <span className="text-muted-foreground text-xs">{template.subtitle}</span>
+            <span className="flex min-w-0 flex-col gap-0.5 sm:gap-2">
+              <span className="text-sm font-semibold">{template.title}</span>
+              <span className="text-muted-foreground text-xs">{template.subtitle}</span>
+            </span>
           </button>
         );
       })}

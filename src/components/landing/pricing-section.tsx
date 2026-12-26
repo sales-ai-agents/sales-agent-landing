@@ -8,7 +8,6 @@ import { Arrow, CopyHeading, MetaRow } from "@/components/landing/typography";
 const DEFAULT_HIGHLIGHTED_FEATURES: readonly number[] = [0];
 
 const PLAN_VARIANT_CLASS = {
-  trial: "trial",
   featured: "hot",
 } as const;
 

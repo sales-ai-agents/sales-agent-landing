@@ -5,7 +5,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { useDemoCall } from "@/components/landing/api/use-demo-call";
 import { useLandingCopy } from "@/components/landing/copy/provider";
 import { trackEvent } from "@/lib/analytics";
-import { formatPhoneInput, SUBSCRIBER_DIGITS } from "@/components/landing/phone";
+import { formatPhoneInput, UA_SUBSCRIBER_DIGITS } from "@/lib/ua-phone";
 
 export type TestCallStatus = "idle" | "ok" | "error";
 
@@ -29,7 +29,7 @@ export function useTestCall(location: string) {
   const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const digits = value.replace(/\D/g, "");
-    if (digits.length !== SUBSCRIBER_DIGITS) {
+    if (digits.length !== UA_SUBSCRIBER_DIGITS) {
       setInvalid(true);
       return;
     }

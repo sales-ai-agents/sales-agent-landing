@@ -1,10 +1,11 @@
 import Lenis from "lenis";
+import { CALL_FORM_HASH } from "@/components/landing/data";
 import type { Cleanup } from "./shared";
 
 const NAV_OFFSET = -84;
 const SCROLL_DURATION = 1.4;
 const TOP_HASH = "#top";
-const HERO_PHONE_SELECTOR = "#heroForm [data-phone]";
+const CALL_FORM_PHONE_SELECTOR = `${CALL_FORM_HASH} [data-phone]`;
 
 type ScrollTarget = HTMLElement | 0;
 
@@ -22,8 +23,22 @@ const elementFromHash = (hash: string): HTMLElement | null => {
   }
 };
 
-const focusHeroPhone = (): void => {
-  document.querySelector<HTMLInputElement>(HERO_PHONE_SELECTOR)?.focus({ preventScroll: true });
+const fitsFirstScreen = (form: HTMLElement): boolean => {
+  const submit = form.querySelector("[type=submit]") ?? form;
+  return submit.getBoundingClientRect().bottom + window.scrollY <= window.innerHeight;
+};
+
+/** On a wide screen the form is already in view at the top, on a phone it has to be scrolled to. */
+const resolveTarget = (hash: string): ScrollTarget | null => {
+  if (hash === TOP_HASH) return 0;
+  const element = elementFromHash(hash);
+  return element && hash === CALL_FORM_HASH && fitsFirstScreen(element) ? 0 : element;
+};
+
+const focusCallPhone = (): void => {
+  document
+    .querySelector<HTMLInputElement>(CALL_FORM_PHONE_SELECTOR)
+    ?.focus({ preventScroll: true });
 };
 
 const focusAnchorTarget = (hash: string): void => {
@@ -34,7 +49,7 @@ const focusAnchorTarget = (hash: string): void => {
 };
 
 const settle = ({ hash, focusPhone }: ScrollRequest): void => {
-  if (focusPhone) focusHeroPhone();
+  if (focusPhone) focusCallPhone();
   else focusAnchorTarget(hash);
 };
 
@@ -53,7 +68,7 @@ const resolveRequest = (event: MouseEvent): ScrollRequest | null => {
   const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href*="#"]');
   if (!anchor || !isSamePageLink(anchor)) return null;
   const { hash } = new URL(anchor.href, window.location.href);
-  const target = hash === TOP_HASH ? 0 : elementFromHash(hash);
+  const target = resolveTarget(hash);
   if (target === null) return null;
   return { hash, target, focusPhone: anchor.hasAttribute("data-focus-phone") };
 };
@@ -85,6 +100,7 @@ export function startSmoothScroll(reduce: boolean): Cleanup {
     else scrollInstantly(request);
   };
 
+  if (window.location.hash === CALL_FORM_HASH) focusCallPhone();
   document.addEventListener("click", onClick);
   return () => {
     document.removeEventListener("click", onClick);

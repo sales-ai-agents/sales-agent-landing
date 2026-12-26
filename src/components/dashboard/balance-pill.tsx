@@ -24,7 +24,7 @@ export const BalancePill = () => {
       : 0;
   return (
     <>
-      <div className="bg-card flex items-center gap-1 rounded-full p-1 pr-1.5 shadow-xs">
+      <div className="bg-card flex items-center gap-1 rounded-full p-1 shadow-xs sm:pr-1.5">
         <Link
           href="/dashboard/balance"
           aria-label={t("linkLabel")}
@@ -46,11 +46,12 @@ export const BalancePill = () => {
           type="button"
           size="sm"
           variant="secondary"
+          className="max-sm:hidden"
           aria-label={t("topUpLabel")}
           onClick={() => setIsTopUpOpen(true)}
         >
           <Plus aria-hidden="true" />
-          <span className="hidden sm:inline">{t("topUp")}</span>
+          <span>{t("topUp")}</span>
         </Button>
       </div>
       {isTopUpOpen && <TopUpDialog onClose={() => setIsTopUpOpen(false)} />}

@@ -30,6 +30,7 @@ export interface BillingPlan {
   numbers?: number;
   pool_numbers?: number;
   balance_usd?: number;
+  minute_price_usd?: number;
   chatbot?: boolean;
   coming_soon?: boolean;
 }

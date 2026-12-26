@@ -6,6 +6,7 @@ import {
   SANTA_LINE_PHONE,
   SANTA_LINE_PUBLISHED_AT,
   SANTA_LINE_SLUG,
+  SANTA_LINE_UPDATED_AT,
 } from "@/content/blog/santa-line";
 import type { BlogPost } from "@/content/blog/types";
 
@@ -36,7 +37,7 @@ export const santaClausLinePost: BlogPost = {
     ...SANTA_LINE_KEYWORDS,
   ],
   publishedAt: SANTA_LINE_PUBLISHED_AT,
-  updatedAt: SANTA_LINE_PUBLISHED_AT,
+  updatedAt: SANTA_LINE_UPDATED_AT,
   blocks: [
     {
       type: "lead",
@@ -48,6 +49,11 @@ export const santaClausLinePost: BlogPost = {
       phone: SANTA_LINE_PHONE,
       display: SANTA_LINE_LOCAL,
       text: `Натисніть на номер, щоб подзвонити з телефона. Якщо ви за кордоном, набирайте ${SANTA_LINE_INTERNATIONAL_NOWRAP}.`,
+    },
+    {
+      type: "promo",
+      text: "Санту озвучує голосовий ШІ-агент Calls4U. Такий самий агент приймає дзвінки й записує клієнтів у салонах, клініках і магазинах.",
+      linkLabel: "Почути його на своєму номері",
     },
     { type: "heading", text: "Як подзвонити Санта Клаусу" },
     {
@@ -62,6 +68,10 @@ export const santaClausLinePost: BlogPost = {
         "Назвіть своє імʼя, щоб Санта знав, з ким говорить.",
         "Розкажіть, який подарунок хочете отримати, і поставте Санті свої запитання.",
       ],
+    },
+    {
+      type: "note",
+      text: "Одна розмова триває до трьох хвилин, а з одного номера можна подзвонити раз на день. Тож заздалегідь вирішіть, про що найважливіше розповісти Санті.",
     },
     { type: "heading", text: "Що розповісти Санті" },
     {
@@ -148,6 +158,10 @@ export const santaClausLinePost: BlogPost = {
           question: "Коли можна подзвонити Санті?",
           answer:
             "Лінія працює цілодобово, тож подзвонити можна в будь-який зручний час: зранку, після садочка чи школи або ввечері перед сном.",
+        },
+        {
+          question: "Скільки триває розмова із Сантою?",
+          answer: "До трьох хвилин. З одного номера можна подзвонити Санті один раз на день.",
         },
         {
           question: "Чи можна подзвонити Санта Клаусу з-за кордону?",

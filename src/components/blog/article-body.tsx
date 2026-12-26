@@ -1,8 +1,10 @@
 import { Fragment } from "react";
+import { ArticlePromo } from "@/components/blog/article-promo";
 import { CallCard } from "@/components/blog/call-card";
 import { PostFaq } from "@/components/blog/post-faq";
 import type { DialogSpeakers, PostBlock } from "@/content/blog/types";
 import { NoWrapAiTerms } from "@/components/landing/typography";
+import type { Locale } from "@/lib/i18n/config";
 
 export const getHeadingId = (position: number): string => `section-${position}`;
 
@@ -11,7 +13,16 @@ export const getHeadings = (blocks: readonly PostBlock[]): { id: string; label: 
     .filter((block) => block.type === "heading")
     .map((block, index) => ({ id: getHeadingId(index + 1), label: block.text }));
 
-function renderBlock(block: PostBlock, headingPosition: number, speakers: DialogSpeakers) {
+interface BlockContext {
+  readonly speakers: DialogSpeakers;
+  readonly locale: Locale;
+}
+
+function renderBlock(
+  block: PostBlock,
+  headingPosition: number,
+  { speakers, locale }: BlockContext
+) {
   switch (block.type) {
     case "lead":
       return <p className="lead-p">{block.text}</p>;
@@ -60,6 +71,8 @@ function renderBlock(block: PostBlock, headingPosition: number, speakers: Dialog
           text={block.text}
         />
       );
+    case "promo":
+      return <ArticlePromo text={block.text} linkLabel={block.linkLabel} locale={locale} />;
     case "faq":
       return <PostFaq items={block.items} />;
   }
@@ -72,18 +85,19 @@ const countHeadingsUpTo = (blocks: readonly PostBlock[]): number[] =>
     return positions;
   }, []);
 
-interface ArticleBodyProps {
+interface ArticleBodyProps extends BlockContext {
   blocks: readonly PostBlock[];
-  speakers: DialogSpeakers;
 }
 
-export function ArticleBody({ blocks, speakers }: ArticleBodyProps) {
+export function ArticleBody({ blocks, speakers, locale }: ArticleBodyProps) {
   const headingPositions = countHeadingsUpTo(blocks);
 
   return (
     <>
       {blocks.map((block, index) => (
-        <Fragment key={index}>{renderBlock(block, headingPositions[index], speakers)}</Fragment>
+        <Fragment key={index}>
+          {renderBlock(block, headingPositions[index], { speakers, locale })}
+        </Fragment>
       ))}
     </>
   );

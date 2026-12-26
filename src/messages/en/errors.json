@@ -24,6 +24,7 @@
     "provider_not_configured": "This sign-in method is temporarily unavailable.",
     "confirm_required": "Type DELETE to confirm.",
     "invalid_code": "The code is incorrect or has expired.",
+    "email_and_code_required": "Enter your email and the code from the email.",
     "bad_code": "Incorrect code.",
     "code_expired": "The code has expired. Request a new one.",
     "code_required": "Request a confirmation code first.",
@@ -65,6 +66,17 @@
     "agent_in_use": "An active campaign is using this agent. Stop the campaign first, then delete the agent.",
     "invalid_contact_ids": "Invalid contact list.",
     "verification_required": "Campaigns unlock once your business is verified. Inbound and test calls already work."
+  },
+  "siteFill": {
+    "invalid_url": "This does not look like a website address. Example: mysalon.com.",
+    "social_not_supported": "We cannot read Instagram or Facebook pages. Enter a website or fill in the fields yourself.",
+    "private_address": "This address is not reachable from the internet. Enter a public website.",
+    "unknown_template": "This template is no longer available. Choose another one.",
+    "site_unreachable": "The website did not respond. Check the address or fill in the fields yourself.",
+    "site_empty": "There is too little text on the website. Fill in the fields yourself.",
+    "fill_failed": "We found no prices, hours or address on the website. Fill in the fields yourself.",
+    "llm_unavailable": "Website reading is not working right now. Try again in a few minutes or fill in the fields yourself.",
+    "too_many_requests": "Too many attempts within an hour. Try later or fill in the fields yourself."
   },
   "chat": {
     "plan_required": "Telegram is available on the PRO+ plan. Upgrade your plan to continue.",

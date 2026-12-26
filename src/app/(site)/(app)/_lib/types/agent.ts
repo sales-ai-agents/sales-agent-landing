@@ -144,6 +144,23 @@ export interface AgentTemplatesResponse {
   report_fields_hint: string;
 }
 
+export interface FillFromSiteParams {
+  url: string;
+  template_id: string;
+}
+
+export interface FillFromSiteResponse {
+  ok: boolean;
+  template_id: string;
+  instructions: string;
+  report_fields: string;
+  call_direction: Exclude<CallDirection, "">;
+  company: string;
+  facts: string[];
+  missing: string[];
+  pages: string[];
+}
+
 export interface VoicesResponse {
   ok: boolean;
   voices: Voice[];

@@ -34,7 +34,6 @@ export const buildSignUpSchema = (t: ValidationTranslator) =>
     name: z.string().min(NAME_MIN_LENGTH, t("nameMinLength", { min: NAME_MIN_LENGTH })),
     email: buildEmailField(t),
     password: buildPasswordField(t),
-    termsAccepted: z.boolean().refine((value) => value, t("termsRequired")),
     marketingConsent: z.boolean(),
   });
 
@@ -108,14 +107,6 @@ const buildAgentConfigShape = (t: ValidationTranslator) => ({
   callFields: buildCallFieldsSchema(t),
 });
 
-export const contactSelectionIsValid = (data: {
-  callDirection?: CallDirection;
-  contactIds?: (number | undefined)[];
-}): boolean => data.callDirection === "inbound" || (data.contactIds?.length ?? 0) > 0;
-
-export const numberSelectionIsValid = (data: { numberId?: number }): boolean =>
-  (data.numberId ?? 0) > 0;
-
 const isWeekday = (value: string): value is Weekday =>
   (WEEKDAYS as readonly string[]).includes(value);
 
@@ -125,28 +116,17 @@ export const parseWorkingDays = (value: string): Weekday[] =>
     .map((day) => day.trim())
     .filter(isWeekday);
 
-export const buildCreateAgentBaseSchema = (t: ValidationTranslator) =>
+export const buildCreateAgentSchema = (t: ValidationTranslator) =>
   z.object({
     ...buildAgentConfigShape(t),
     testPhone: z.string(),
   });
 
-export const buildCreateAgentSchema = (t: ValidationTranslator) =>
-  buildCreateAgentBaseSchema(t)
-    .refine(contactSelectionIsValid, { path: ["contactIds"], message: t("contactsRequired") })
-    .refine(numberSelectionIsValid, { path: ["numberId"], message: t("numberRequired") });
+export type CreateAgentFormData = z.infer<ReturnType<typeof buildCreateAgentSchema>>;
 
-export type CreateAgentFormData = z.infer<ReturnType<typeof buildCreateAgentBaseSchema>>;
+export const buildEditAgentSchema = (t: ValidationTranslator) => z.object(buildAgentConfigShape(t));
 
-export const buildEditAgentBaseSchema = (t: ValidationTranslator) =>
-  z.object(buildAgentConfigShape(t));
-
-export const buildEditAgentSchema = (t: ValidationTranslator) =>
-  buildEditAgentBaseSchema(t)
-    .refine(contactSelectionIsValid, { path: ["contactIds"], message: t("contactsRequired") })
-    .refine(numberSelectionIsValid, { path: ["numberId"], message: t("numberRequired") });
-
-export type EditAgentFormData = z.infer<ReturnType<typeof buildEditAgentBaseSchema>>;
+export type EditAgentFormData = z.infer<ReturnType<typeof buildEditAgentSchema>>;
 
 export interface AgentApiPayload {
   name: string;
@@ -200,4 +180,3 @@ export type ContactFormData = z.infer<ReturnType<typeof buildContactSchema>>;
 export const FEEDBACK_MESSAGE_MAX_LENGTH = 1000;
 
 export const LEAD_FIELD_MAX_LENGTH = 500;
-export const UA_SUBSCRIBER_DIGITS = 9;

@@ -5,7 +5,7 @@ import { CLAUDE_PAGE_RU } from "./ru";
 import type { ClaudePage } from "./types";
 import { CLAUDE_PAGE_UK } from "./uk";
 
-export const CLAUDE_PAGE_UPDATED_AT = "2026-11-18";
+export const CLAUDE_PAGE_UPDATED_AT = "2026-12-26";
 
 const CLAUDE_PAGES: Readonly<Record<Locale, ClaudePage>> = {
   uk: CLAUDE_PAGE_UK,

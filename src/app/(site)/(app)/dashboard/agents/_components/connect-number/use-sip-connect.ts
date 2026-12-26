@@ -12,7 +12,7 @@ import {
 } from "@dashboard/hooks";
 import type { AgentNumber } from "@dashboard/types";
 
-import { isValidUaPhone, normalizeUaPhone } from "./constants";
+import { isValidUaPhone, normalizeUaPhone } from "@/lib/ua-phone";
 import { useVerifyPolling } from "./use-verify-polling";
 
 interface UseSipConnectOptions {

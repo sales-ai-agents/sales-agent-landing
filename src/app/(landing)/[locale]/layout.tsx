@@ -6,6 +6,7 @@ import { getClientCopy } from "@/components/landing/copy";
 import { LandingCopyProvider } from "@/components/landing/copy/provider";
 import { LANDING_FONT_CLASSES } from "@/components/landing/fonts";
 import { LandingProviders } from "@/components/landing/providers";
+import { SignupSourceTracker } from "@/components/signup-source-tracker";
 import { isLocale, LOCALES, LOCALE_META } from "@/lib/i18n/config";
 import { SITE_URL } from "@/lib/site";
 
@@ -32,6 +33,7 @@ export default async function LandingRootLayout({ children, params }: LandingRoo
           locale={locale}
           bannerClassName={LANDING_FONT_CLASSES}
         />
+        <SignupSourceTracker />
         <LandingProviders>
           <LandingCopyProvider locale={locale} copy={getClientCopy(locale)}>
             {children}

@@ -173,9 +173,9 @@ export interface VideoSectionCopy extends SectionIntro {
   readonly metaRight: string;
 }
 
-export type PlanCtaTone = "ghost" | "white" | "blue";
+export type PlanCtaTone = "ghost" | "white";
 
-export type PlanVariant = "trial" | "featured";
+export type PlanVariant = "featured";
 
 export interface PricingPlanCopy {
   readonly id: string;
@@ -254,6 +254,7 @@ export interface FooterCopy {
   readonly navTitle: string;
   readonly documentsTitle: string;
   readonly contactsTitle: string;
+  readonly contactsPage: string;
   readonly leaveRequest: string;
   readonly claudeLink: string;
   readonly rights: string;
@@ -290,6 +291,7 @@ export interface BlogArticleCopy {
   readonly sideCtaText: string;
   readonly ctaButton: string;
   readonly sideCtaButton: string;
+  readonly callButton: string;
   readonly related: string;
   readonly allArticles: string;
 }

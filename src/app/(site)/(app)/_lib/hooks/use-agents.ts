@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient, type Query } from "@tanstack/react-query";
 
+import { trackEvent, type AgentEventSource } from "@/lib/analytics";
 import { apiGet, apiPost, apiPatch, apiDelete } from "@/lib/api-client";
 import { API_ENDPOINTS, apiUrl } from "@/lib/api-config";
 import type {
@@ -41,6 +42,12 @@ export const useAgents = (options?: UseAgentsOptions) => {
   });
 };
 
+/** `undefined` until the list has loaded. */
+export const useHasAgents = (): boolean | undefined => {
+  const { data } = useAgents();
+  return data && data.length > 0;
+};
+
 export const useAgent = (id: string) => {
   return useQuery<AgentDetail | null>({
     queryKey: ["agents", "detail", id],
@@ -52,16 +59,20 @@ export const useAgent = (id: string) => {
   });
 };
 
-export const useCreateAgent = () => {
+export const useCreateAgent = (source: AgentEventSource) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: CreateAgentParams): Promise<CreateAgentResponse> => {
       return apiPost<CreateAgentResponse>(API_ENDPOINTS.APP_AGENTS, data);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["agents"] });
-      queryClient.invalidateQueries({ queryKey: ["numbers"] });
+    // Awaited: the server may bind a number to the first agent, so both lists must be fresh.
+    onSuccess: async () => {
+      trackEvent("agent_created", { source });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["agents"] }),
+        queryClient.invalidateQueries({ queryKey: ["numbers"] }),
+      ]);
     },
   });
 };
@@ -132,10 +143,11 @@ export const useUpdateAgent = () => {
   });
 };
 
-export const useTestCall = () => {
+export const useTestCall = (source: AgentEventSource) => {
   return useMutation({
     mutationFn: async (params: TestCallParams) => {
       return apiPost(API_ENDPOINTS.APP_TEST_CALL, params);
     },
+    onSuccess: () => trackEvent("agent_test_call", { source }),
   });
 };

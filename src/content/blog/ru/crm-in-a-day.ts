@@ -1,7 +1,8 @@
 import type { BlogPost } from "@/content/blog/types";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 
 export const crmInADayPost: BlogPost = {
-  slug: "crm-in-a-day",
+  slug: EMBEDDED_POST_SLUGS.crmInADay,
   category: "Инструкции",
   readMinutes: 4,
   cover: "crm",

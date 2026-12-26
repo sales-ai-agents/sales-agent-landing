@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 
+import { DASHBOARD_HOME_ROUTE, DASHBOARD_ROUTE } from "@/lib/routes";
 import type { SnakeMood, SnakeScene, SnakeSceneKind } from "./snake/types";
 
 /** Values of `data-tour`; sidebar items get their navigation key from `DASHBOARD_NAV_ITEMS`. */
 type TourTarget =
   | "integrations"
   | "stats"
-  | "agents"
   | "createAgent"
   | "newAgent"
   | "contacts"
@@ -17,10 +17,7 @@ type TourTarget =
 
 export const tourSelector = (target: TourTarget): string => `[data-tour="${target}"]`;
 
-const OVERVIEW_ROUTE = "/dashboard";
-const AGENTS_ROUTE = "/dashboard/agents";
-
-export const TOUR_START_ROUTE = OVERVIEW_ROUTE;
+export const TOUR_ROUTE = DASHBOARD_HOME_ROUTE;
 
 type TourChip = "claudeChat" | "claudeCode" | "minutes" | "calls" | "goals";
 
@@ -44,28 +41,17 @@ interface TourStepConfig {
 }
 
 const TOUR_STEPS = [
-  { id: "welcome", route: OVERVIEW_ROUTE, intro: true, scene: "stage", mood: "talk" },
+  { id: "welcome", route: TOUR_ROUTE, intro: true, scene: "stage", mood: "talk" },
   {
     id: "integrations",
-    route: OVERVIEW_ROUTE,
+    route: TOUR_ROUTE,
     target: tourSelector("integrations"),
     chips: ["claudeChat", "claudeCode"],
     scene: "wrap",
   },
   {
-    id: "stats",
-    route: OVERVIEW_ROUTE,
-    target: tourSelector("stats"),
-    compactTarget: `${tourSelector("stats")} > :first-child`,
-    chips: ["minutes", "calls", "goals"],
-    scene: "wrap",
-    mood: "think",
-    gulp: true,
-  },
-  { id: "agents", route: OVERVIEW_ROUTE, target: tourSelector("agents"), scene: "guard" },
-  {
     id: "createAgent",
-    route: AGENTS_ROUTE,
+    route: TOUR_ROUTE,
     target: tourSelector("createAgent"),
     scene: "wrap",
     mood: "talk",
@@ -73,30 +59,40 @@ const TOUR_STEPS = [
   },
   {
     id: "newAgent",
-    route: AGENTS_ROUTE,
+    route: TOUR_ROUTE,
     target: tourSelector("newAgent"),
     scene: "drop",
     headset: true,
   },
   {
     id: "contacts",
-    route: AGENTS_ROUTE,
+    route: TOUR_ROUTE,
     target: tourSelector("contacts"),
     scene: "wrap",
     headset: true,
   },
   {
     id: "callLogs",
-    route: AGENTS_ROUTE,
+    route: TOUR_ROUTE,
     target: tourSelector("callLogs"),
     scene: "wrap",
     mood: "listen",
     headset: true,
   },
-  { id: "numbers", route: AGENTS_ROUTE, target: tourSelector("numbers"), scene: "sleep" },
+  { id: "numbers", route: TOUR_ROUTE, target: tourSelector("numbers"), scene: "sleep" },
+  {
+    id: "stats",
+    route: DASHBOARD_ROUTE,
+    target: tourSelector("stats"),
+    compactTarget: `${tourSelector("stats")} > :first-child`,
+    chips: ["minutes", "calls", "goals"],
+    scene: "wrap",
+    mood: "think",
+    gulp: true,
+  },
   {
     id: "help",
-    route: OVERVIEW_ROUTE,
+    route: TOUR_ROUTE,
     target: tourSelector("help"),
     scene: "home",
     mood: "talk",

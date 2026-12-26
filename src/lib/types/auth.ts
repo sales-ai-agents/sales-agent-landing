@@ -31,6 +31,7 @@ export interface AuthResponse {
   ok: boolean;
   account: Account;
   token?: string;
+  created?: boolean;
 }
 
 export interface LoginParams {

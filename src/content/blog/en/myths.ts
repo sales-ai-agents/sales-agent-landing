@@ -1,7 +1,8 @@
 import type { BlogPost } from "@/content/blog/types";
+import { EMBEDDED_POST_SLUGS } from "@/content/blog/slugs";
 
 export const mythsPost: BlogPost = {
-  slug: "myths",
+  slug: EMBEDDED_POST_SLUGS.myths,
   category: "Myths",
   readMinutes: 5,
   cover: "myth",
@@ -9,7 +10,7 @@ export const mythsPost: BlogPost = {
   excerpt:
     "“The agent will say too much,” “it's complicated,” “I won't have any control”: we test each myth.",
   publishedAt: "2026-09-30",
-  updatedAt: "2026-09-30",
+  updatedAt: "2026-12-26",
   blocks: [
     {
       type: "lead",
@@ -33,7 +34,7 @@ export const mythsPost: BlogPost = {
     { type: "heading", text: "Myth 4. “It's expensive”" },
     {
       type: "paragraph",
-      text: "Plans start at $29 a month, and you pay only for the conversation minutes you use. Scripts, integrations, and a test balance are already included.",
+      text: "Plans start at $5 a month, and conversation minutes are included in the plan price. Scripts and integrations are included too.",
     },
     { type: "heading", text: "Myth 5. “You can't test it first”" },
     {
